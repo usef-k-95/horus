@@ -31,18 +31,19 @@ Options are records of kind `investment_option`, generated with the Green Book o
 
 ## Appraisal method
 
-Appraisal kind `business_case`, `pathway: public_investment_business_case`.
+Appraisal kind `business_case`, `pathway: public_investment_business_case`; method in `../appraisal/business-case.md`.
 
-- Standards applied: `HMT-Green-Book-2026` (and the 2022 edition where the build has not yet confirmed changes) and `Five-Case-Model`; `OMB-A4-2023` as method for the discount-rate justification and the accounting statement; `IMF-PIMA-2018` for institutional context; the client's or lender's appraisal manual where one applies, recorded alongside.
+- Required on every option, at the depth `proportionality_level` sets: cost-benefit (or cost-effectiveness), distributional, sensitivity and impact simulation (`../appraisal-standard.md`, `../impact-simulation.md`); gaps are recorded as the standard says.
+- Standards applied: `HMT-Green-Book-2026` (discount schedule, health uprating, welfare weights at 1.25, optimism bias on costs and benefits) and `Five-Case-Model` with HM Treasury's combined business case guidance (2026); `OMB-A4-2003` as method for discount-rate sensitivity and the accounting statement; `IMF-PIMA-2018` for institutional context (for Egypt, the 2024 assessment); the client's or lender's appraisal manual where one applies, recorded alongside.
 - Methodology: `cba` as the default for the economic case; `cea` where benefits cannot be credibly monetised; `proportionality_level` tied to the business-case stage (`standard` for strategic outline, `full` for outline).
-- Toolkit modules: `cba` for discounting, NPV, benefit-cost ratio and payback over the agreed horizon; `fivecase` for the appraisal summary table, optimism-bias uplifts and affordability; `montecarlo` for probabilistic ranges and tornado charts on cost and demand; `distribution` for incidence by place and group with Green Book weights where justified; `scenarios` for demand scenarios; `cea` where used; `report` for the summary table and charts.
+- Toolkit: one specification (`../appraisal/model-specification.md`): cost lines with `optimism_bias` by project type, benefit lines with their own adjustment, residual values, demand from an `adoption` or `stock_flow` component, transfers separated, the budget view in real and nominal terms for the financial case, groups by place or income, Monte Carlo and switching values; `fivecase` for appraisal summary rows outside the model.
 - Method-specific block, required: `five_case {strategic, economic (appraisal summary table path), commercial, financial (affordability), management}` each with `status` and `summary`, plus `optimism_bias_uplift`.
 - Impact dimensions typically monetised or rated: `economic_output`, `fiscal_cost`, `fiscal_revenue`, `consumer_welfare`, `employment`, `environment`, `health_and_safety`, `distributional_equity`, `administrative_feasibility`.
-- Common blocks: `baseline`, `impacts[]` with `present_value: true`, `summary {npv {central, low, high}, bcr}`, `distributional`, `feasibility`, `sensitivity {method: switching_values|monte_carlo}`, `risks` of scope `fiscal` and `implementation`, `monitoring` with benefits realisation indicators; `discount_rate` and `optimism_bias_uplift` as agreed `assumptions`.
+- Common blocks as on every pathway, with `impacts[]` at present value, `risks` of scope `fiscal` and `implementation`, `monitoring` with benefits realisation indicators, and `discount_rate` and `optimism_bias_uplift` as agreed `assumptions`.
 
 ## Stakeholder emphasis
 
-The finance ministry's appraisal and budget functions (Agree or Decide on affordability; their manual is the binding standard); the sponsor and its minister; the procurement authority and the market of potential suppliers (commercial case); lenders and development finance institutions with their own appraisal requirements; operators who will run the asset; users and affected communities, including those displaced or disadvantaged (distributional); subnational governments where the asset sits; the legislature for multi-year commitments. The decision-maker lens tracks the budget calendar closely: a business case that misses the submission date waits a year.
+The finance ministry's appraisal and budget functions (Agree or Decide on affordability; their manual is the binding standard); the sponsor and its minister; the procurement authority and the market of potential suppliers (commercial case); lenders and development finance institutions with their own appraisal requirements; operators who will run the asset; users and affected communities, including those displaced or disadvantaged (distributional); subnational governments where the asset sits; the legislature for multi-year commitments. The decision-maker lens tracks the budget calendar closely: a business case that misses the submission date waits a year. Scan and consultation rules: `horus-method/references/stakeholder-scan-and-consultation.md`; the appraisal's distributional groups are the scan's affected groups.
 
 ## Core Tier-2 deliverables and structures
 
@@ -68,7 +69,7 @@ Framing and diagnosis: `roamef-and-strategic-case`, `hypothesis-driven-problem-s
 
 ## Benchmark documents
 
-BENCHMARKS.md B6 (HM Treasury Green Book 2022 and 2026; Five Case Model; discount schedule and optimism bias), B9 (IMF staff paper and board paper structures; PIMA), B7 (OMB Circular A-4 as method for discounting and uncertainty), B8 (World Bank project and policy document conventions), B13 (Government Outcomes Lab value-for-money toolkit), C1 to C4 (decision memo conventions, including financial impact in the issue statement). The catalogue flags published UK outline business cases as a gap to close before this pack is finalised, and requires the Green Book 2026 to be checked for discount-rate changes.
+BENCHMARKS.md B6 (HM Treasury Green Book 2026; Five Case Model; discount schedule and optimism bias), B9 (IMF staff paper and board paper structures; PIMA), B7 (OMB Circular A-4 as method for discounting and uncertainty), B8 (World Bank project and policy document conventions), B13 (Government Outcomes Lab value-for-money toolkit), C1 to C4 (decision memo conventions, including financial impact in the issue statement). The catalogue flags published UK outline business cases as a gap to close.
 
 ## Typical pitfalls
 
@@ -79,3 +80,4 @@ BENCHMARKS.md B6 (HM Treasury Green Book 2022 and 2026; Five Case Model; discoun
 - Funding route chosen before value for money is established; private finance treated as free money.
 - A management case that names no delivery organisation, or a project in a system that cannot release funding predictably, without saying so.
 - Missing the budget calendar; timing is a date in the decision memo.
+- GDP effects, Keynesian multipliers or jobs counted as benefits; the Green Book counts none of them and assumes full displacement of jobs.

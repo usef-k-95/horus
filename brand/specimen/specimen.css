@@ -1,0 +1,24 @@
+@import url("../fonts/fonts.css");
+@import url("../assets/tokens.css");
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+.slide{width:1920px;height:1080px;position:relative;background:var(--bg);color:var(--body);font-family:var(--h-font-sans);overflow:hidden;padding:0 86px}
+.eyebrow{position:absolute;top:56px;inset-inline-start:86px;font:500 22px/1 var(--h-font-mono);letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+.title{position:absolute;top:104px;inset-inline:86px 240px;font:700 56px/1.12 var(--h-font-sans);color:var(--title);letter-spacing:-.005em}
+.grid{position:absolute;top:296px;inset-inline:86px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.card{background:var(--panel);border:1px solid var(--rule);padding:30px 32px 26px;height:324px;display:flex;flex-direction:column}
+.num{font:600 26px/1 var(--h-font-sans);font-stretch:125%;color:var(--accent)}
+.card h3{font:600 32px/1.2 var(--h-font-sans);color:var(--title);margin-top:16px}
+.card p{font:400 23px/1.36 var(--h-font-sans);margin-top:14px}
+.outs{margin-top:auto;border-top:1px solid var(--rule-strong);padding-top:14px;font:500 20px/1.2 var(--h-font-sans);color:var(--accent)}
+.foot{position:absolute;bottom:38px;inset-inline:86px;display:flex;align-items:center;gap:60px;font:400 18px/1 var(--h-font-mono);color:var(--muted)}
+.foot img{height:22px}.foot .src{flex:1}.foot .conf{letter-spacing:.3em}.foot .pg{font-weight:500;color:var(--accent)}
+/* Arabic */
+[lang=ar] .eyebrow{font:500 24px/1 var(--h-font-ar);letter-spacing:0}
+[lang=ar] .eyebrow b{font:500 22px/1 var(--h-font-mono);letter-spacing:.1em}
+[lang=ar] .title{font:700 50px/1.38 var(--h-font-ar-display);top:98px;letter-spacing:0}
+[lang=ar] .card h3{font:600 31px/1.35 var(--h-font-ar-display)}
+[lang=ar] .card p{font:400 23px/1.62 var(--h-font-ar)}
+[lang=ar] .outs{font:500 20px/1.4 var(--h-font-ar)}
+[lang=ar] .foot{font:400 18px/1 var(--h-font-ar)}[lang=ar] .foot .conf{letter-spacing:0}
+[lang=ar] .foot .pg, [lang=ar] .foot bdi{font-family:var(--h-font-mono)}

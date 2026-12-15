@@ -4,6 +4,8 @@ How Horus appraises operating-model and governance options for an entity or a sy
 
 When Horus uses this: institutional and operating-model pathway, phase P4, appraisal kind `operating_model`; also when another pathway's preferred option needs a new institutional home (a regulator for a new regime, a delivery unit, a programme agency).
 
+The four analyses and proportionality of `../appraisal-standard.md` apply: the cost delta is the cost side of the cost-benefit analysis and service-level effects are valued where credible; the distributional analysis covers the staff and service users the transition affects; the simulation projects the backlog or service level under each model (`stock_flow` in `model-specification.md`).
+
 ## What is being appraised
 
 Options of kind `operating_model`: archetypes (ministry department, executive agency, independent regulator, shared-service or network model, regulator-operator split, corporatised entity, outsourced or partnership model) and their governance variants (board composition, reporting line, decision rights, funding model), plus transition paths (big bang, phased by function, pilot entity). The baseline is the current model with the dysfunctions the `institutional_diagnostic` analysis found, projected forward: overlaps persist, vacancies stay unfilled, the backlog grows at its current rate.
@@ -30,7 +32,7 @@ List every instrument the option needs with its type (constitutional provision, 
 
 ### Cost delta
 
-Cost against the baseline, not absolute cost: the recurring opex delta (staff, premises, systems, board and oversight costs, duplicated functions removed), the one-off transition cost (severance or transfer, recruitment, IT migration, legal and change support, dual running), and any revenue effect (fees, cost recovery). Use ranges; the main drivers (headcount, pay scales, systems) are `assumptions` records. Discount with `cba.present_value` over the horizon if options differ in timing; otherwise show year by year. Record in `operating_model.cost_delta` with the price base year and in the `fiscal_cost` impact row. Apply an uplift for optimism on transition costs where the client has a record of over-runs, and say what uplift and why.
+Cost against the baseline, not absolute cost: the recurring opex delta (staff, premises, systems, board and oversight costs, duplicated functions removed), the one-off transition cost (severance or transfer, recruitment, IT migration, legal and change support, dual running), and any revenue effect (fees, cost recovery). Use ranges; the main drivers (headcount, pay scales, systems) are `assumptions` records. Discount with `cba.present_value` over the horizon if options differ in timing; otherwise show year by year. Record in `operating_model.cost_delta` with the price base year and in the `fiscal_cost` impact row. Adjust transition costs and durations for optimism bias (the client's record of over-runs first, the generic Green Book ranges otherwise; `business-case.md`) and say what adjustment and why.
 
 ## Political feasibility and the reaction matrix
 

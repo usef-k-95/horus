@@ -1,0 +1,80 @@
+<section class="sec" id="exhibits" aria-labelledby="exhibits-t">
+  <p class="kicker">08 · Exhibits</p>
+  <h2 class="sec-title" id="exhibits-t">An exhibit is a claim you can check: one thing in gold, the rest in grey, labelled where it stands</h2>
+  <p class="lede">Charts, tables and diagrams are the proof on every body slide and every document page. They share one language. It is the language of the whole system: gold is scarce, structure is a hairline, and nothing is there only to decorate. {{chart-source}}</p>
+
+  <div class="block">
+    <h3>The rules of the exhibit</h3>
+    <ol class="rows rules-x">
+{{chart-rules}}
+    </ol>
+  </div>
+
+  <div class="block">
+    <h3>Comparing options: bars</h3>
+    <p>Bars compare a handful of options on one measure. Gold marks the option the title is about; the others are one grey. The value sits on the bar. A bracket states the difference that the title claims. The Arabic chart reads right to left; the values do not change.</p>
+    <figure class="fig">
+      <div class="xpair">
+        <div class="plate ground" lang="ar" dir="rtl"><p class="xt">صافي القيمة الحالية على مدى عشر سنوات، بمليارات الجنيهات</p>{{chart npv ar}}<p class="xs">المصدر: نموذج التكلفة والعائد، الحالة الأساسية. أرقام توضيحية.</p></div>
+        <div class="plate ground" lang="en"><p class="xt">Net present value over ten years, EGP billion</p>{{chart npv en}}<p class="xs">Source: cost-benefit model, central case. Illustrative figures.</p></div>
+      </div>
+      <figcaption><b>FIG 8.1</b>Bars start at zero and carry no axis, no grid and no legend: the labels are under the bars.</figcaption>
+    </figure>
+  </div>
+  <div class="block">
+    <h3>Over time: lines</h3>
+    <p>A line shows a path over time. The option the title is about is the thick gold line, the other options are thinner greys, and the counterfactual (what happens without the decision) is dashed. Each line is named at its end, not in a legend.</p>
+    <figure class="fig">
+      <div class="xpair">
+        <div class="plate ground" lang="ar" dir="rtl"><p class="xt">نسبة المنشآت التي تصدر فواتير إلكترونية، بالنسبة المئوية</p>{{chart adoption ar}}<p class="xs">المصدر: نموذج التبنّي، 2026 إلى 2030. أرقام توضيحية.</p></div>
+        <div class="plate ground" lang="en"><p class="xt">Share of firms issuing e-invoices, per cent</p>{{chart adoption en}}<p class="xs">Source: adoption model, 2026 to 2030. Illustrative figures.</p></div>
+      </div>
+      <figcaption><b>FIG 8.2</b>Time runs left to right in both languages: a time axis is never mirrored. Everything around it is.</figcaption>
+    </figure>
+  </div>
+  <div class="block">
+    <h3>Building a number: the bridge</h3>
+    <p>A waterfall shows how one number is built from its parts. The start is a grey total, each step is a floating bar joined by a dashed line, and the result is the gold total.</p>
+    <figure class="fig">
+      <div class="xpair">
+        <div class="plate ground" lang="ar" dir="rtl"><p class="xt">من العوائد إلى صافي القيمة الحالية، بمليارات الجنيهات</p>{{chart bridge ar}}<p class="xs">المصدر: نموذج التكلفة والعائد، الحالة الأساسية. أرقام توضيحية.</p></div>
+        <div class="plate ground" lang="en"><p class="xt">From benefits to net present value, EGP billion</p>{{chart bridge en}}<p class="xs">Source: cost-benefit model, central case. Illustrative figures.</p></div>
+      </div>
+      <figcaption><b>FIG 8.3</b>Steps in grey, totals in grey, the result in gold. Negative values carry a true minus sign.</figcaption>
+    </figure>
+  </div>
+  <div class="block">
+    <h3>On paper</h3>
+    <p>The same exhibit on paper keeps its roles and changes its values: the gold becomes the deep gold, the greys darken so that each still reads against white.</p>
+    <figure class="fig">
+      <div class="xpair">
+        <div class="plate h-theme-paper" lang="ar" dir="rtl"><p class="xt">صافي القيمة الحالية على مدى عشر سنوات، بمليارات الجنيهات</p>{{chart npv ar}}<p class="xs">المصدر: نموذج التكلفة والعائد، الحالة الأساسية. أرقام توضيحية.</p></div>
+        <div class="plate h-theme-paper" lang="en"><p class="xt">Net present value over ten years, EGP billion</p>{{chart npv en}}<p class="xs">Source: cost-benefit model, central case. Illustrative figures.</p></div>
+      </div>
+      <figcaption><b>FIG 8.4</b>Paper theme. Documents and the PDF note use this form.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>The exhibit palette</h3>
+    <p>Read from the renderer's own theme file, so the manual and the charts it produces cannot drift. The ramp is one family of greys; there is no second hue to learn. Where a chart needs equal series with no hero (rare), a separate categorical set exists, and it is used only then.</p>
+    <figure class="fig">
+      <div class="xswatches">
+        <div class="plate ground"><span class="label gold label-rule">Obsidian</span>{{chart-swatches obsidian}}</div>
+        <div class="plate h-theme-paper"><span class="label label-rule">Paper</span>{{chart-swatches paper}}</div>
+      </div>
+      <figcaption><b>FIG 8.5</b>Hover a chip for its contrast against its ground. Gain and loss colours are for waterfalls and deltas only.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>What an exhibit never has</h3>
+    <ul class="plain">
+      <li><b>Decoration:</b> gradients, shadows, 3D, rounded bars, icons in place of labels.</li>
+      <li><b>A rainbow:</b> more than one hue to tell categories apart. Use order, position and direct labels.</li>
+      <li><b>Two axes:</b> a second value axis on the same plot.</li>
+      <li><b>A pie chart</b> with more than two parts, or any chart whose parts do not add to a whole.</li>
+      <li><b>An unlabelled figure:</b> every exhibit names its unit and its source, and marks illustrative figures as illustrative.</li>
+    </ul>
+  </div>
+</section>

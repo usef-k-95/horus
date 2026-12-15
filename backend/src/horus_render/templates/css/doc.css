@@ -1,0 +1,177 @@
+/* Horus render: A4 documents and notes, as the brand manual sets the page (section 09).
+   One text column of 160 mm between margins of 25 mm. A running header carries the status on the
+   start side and the classification on the end side; the footer carries the lockup and "Page x of y".
+   Every size is in points; nothing is set below 8 pt. Paragraphs are numbered continuously. The cover
+   of a document is obsidian with the dial; a note has no cover. paginate.js fills the sheets. */
+
+@page{size:210mm 297mm;margin:0}
+html{background:#D9D8D3}
+body{margin:0}
+#flow{display:none}
+.book{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0}
+@media print{html{background:none}.book{display:block;padding:0;gap:0}}
+
+.sheet{position:relative;width:210mm;height:297mm;flex:none;overflow:hidden;background:var(--bg);color:var(--body);
+  font:400 10.5pt/1.5 var(--f-text);text-align:start;break-after:page;break-inside:avoid}
+.sheet:lang(ar){font-size:11pt;line-height:1.85}
+.sheet:last-child{break-after:auto}
+.sheet b,.sheet strong{font-weight:600;color:var(--title)}
+
+/* ---- running header, body, footer ---------------------------------------------------------- */
+.run-head{position:absolute;top:11mm;inset-inline:25mm;display:flex;justify-content:space-between;align-items:center;gap:8mm;
+  padding-bottom:3mm;border-bottom:1px solid var(--rule);white-space:nowrap;
+  font:500 8pt/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--label)}
+.run-head:lang(ar){font:400 9pt/1.2 var(--f-label);letter-spacing:0}
+.run-head .st{color:var(--accent)}
+.sheet-body{position:absolute;top:26mm;bottom:24mm;inset-inline:25mm;overflow:hidden}
+.run-foot{position:absolute;bottom:10mm;inset-inline:25mm;display:flex;align-items:center;gap:6mm;padding-top:3mm;border-top:1px solid var(--rule);
+  white-space:nowrap;font:400 8pt/1 var(--f-mono);letter-spacing:.04em;color:var(--label)}
+.run-foot:lang(ar){font:400 9pt/1.2 var(--f-label);letter-spacing:0}
+.run-foot .lockup{height:4.2mm;width:auto;flex:none}
+.run-foot .rf-ill{letter-spacing:.16em;text-transform:uppercase}
+.run-foot .pg{margin-inline-start:auto}
+
+/* ---- the tracker, titles, headings, paragraphs --------------------------------------------- */
+.tk{font:500 8pt/1.3 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.tk:lang(ar){font:500 9.5pt/1.5 var(--f-label);letter-spacing:0}
+.dh1{margin-top:4mm;font:700 20pt/1.12 var(--f-display);letter-spacing:-.005em;color:var(--title);text-wrap:balance}
+.dh1:lang(ar){font:700 18pt/1.5 var(--f-display);letter-spacing:0}
+.sheet-body>.sec-head,.sheet-body>.sum-head,.sheet-body>.note-head{margin-top:9mm}
+.sheet-body>:first-child{margin-top:0!important}
+.lead{margin-top:4mm;font:400 10.6pt/1.5 var(--f-text);color:var(--title)}
+.lead:lang(ar){font-size:11pt;line-height:1.85}
+.dh2{margin-top:7mm;font:700 14pt/1.25 var(--f-display);color:var(--title)}
+.dh2:lang(ar){line-height:1.6}
+.sheet-body h3{margin-top:5mm;font:600 11pt/1.3 var(--f-display);color:var(--title)}
+.sheet-body h3:lang(ar){line-height:1.6}
+.sheet-body>p,.sheet-body>.co p,.sheet-body>.co ul{margin-top:2.6mm}
+.np{position:relative;padding-inline-start:7mm}
+.np::before{content:attr(data-no);position:absolute;inset-inline-start:0;top:0;font:400 8pt/2 var(--f-mono);color:var(--label)}
+.np:lang(ar)::before{line-height:2.54}
+.np.cont,.sheet-body>p.cont{margin-top:0}
+.sheet-body>ul,.sheet-body>ol{margin-top:2.6mm}
+
+/* square bullets and numbered lists */
+.sheet .points{display:flex;flex-direction:column;gap:1.4mm}
+.sheet .points li{position:relative;padding-inline-start:7mm}
+.sheet .points li::before{content:"";position:absolute;inset-inline-start:.6mm;top:.56em;width:1.7mm;height:1.7mm;background:var(--accent)}
+.sheet .points li:lang(ar)::before{top:.78em}
+.sheet .nums{list-style:decimal;padding-inline-start:7mm;display:flex;flex-direction:column;gap:1.4mm}
+.sheet .nums:lang(ar){list-style:decimal}
+body[data-numerals=arab] .sheet .nums{list-style:arabic-indic}
+.sheet .nums li::marker{font:500 8.5pt var(--f-mono);color:var(--accent)}
+
+/* ---- exhibits: full text width, caption, unit, source -------------------------------------- */
+.exh{margin-top:5mm}
+.exh-cap{display:block;margin-bottom:2mm;font:700 10pt/1.35 var(--f-display);color:var(--title)}
+.exh-cap:lang(ar){font-size:10.5pt;line-height:1.6}
+.exh-no{font:500 8pt/1.3 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-inline-end:2.5mm}
+.exh-no:lang(ar){font:600 9.5pt/1.5 var(--f-label);letter-spacing:0}
+.exh-unit{display:inline-block;unicode-bidi:isolate;font:400 9pt/1.4 var(--f-text);color:var(--label)}   /* a plain space before it, so a unit that wraps starts flush with the caption */
+.exh-unit::before{content:"(";}
+.exh-unit::after{content:")";}
+.exh .chart-flow{display:block}
+.exh .chart-flow>svg{width:100%;height:auto}
+.exh-src{margin-top:1.6mm;font:400 8pt/1.5 var(--f-mono);color:var(--label)}
+.exh-src:lang(ar){font:400 9pt/1.6 var(--f-label)}
+.exh-src>span+span::before{content:" · "}
+
+/* tables: a header fill and hairlines, no verticals */
+.sheet .xt{width:100%;font:400 9pt/1.4 var(--f-text);color:var(--body)}
+.sheet .xt:lang(ar){font-size:9.6pt;line-height:1.6}
+.sheet .xt thead th{padding:1.6mm 2mm;background:var(--panel);border-bottom:1px solid var(--rule-strong);vertical-align:bottom;
+  font:500 8pt/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+.sheet .xt:lang(ar) thead th{font:500 9pt/1.4 var(--f-label);letter-spacing:0}
+.sheet .xt tbody th,.sheet .xt tbody td{padding:1.8mm 2mm;border-bottom:1px solid var(--rule);font-size:inherit;line-height:inherit;vertical-align:top}
+.sheet .xt tbody th{font-weight:600;color:var(--title)}
+.sheet .xt td.n,.sheet .xt th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet .xt thead th.n{white-space:normal}
+.sheet .xt.xt-lead thead th:first-child{width:36%}   /* a label column beside figures takes the room the figures do not need */
+.sheet .xt tr.hl th,.sheet .xt tr.hl td{background:var(--accent-wash)}
+.sheet .xt tr.hl th{box-shadow:inset 2.2pt 0 0 var(--accent)}
+.sheet[dir=rtl] .xt tr.hl th,[dir=rtl] .sheet .xt tr.hl th{box-shadow:inset -2.2pt 0 0 var(--accent)}
+.sheet .xt tr.total th,.sheet .xt tr.total td{border-top:1px solid var(--rule-strong);font-weight:600;color:var(--title)}
+.sheet .xt td .harvey,.sheet .xt th .harvey{width:11pt;height:11pt;vertical-align:-2pt;margin-inline-end:1.6mm;display:inline-block}
+.exh.cont .exh-cap::after{content:" (" attr(data-cont) ")"}
+
+/* ---- callout: the only tinted panel on a body page ------------------------------------------ */
+.co{margin-top:5mm;padding:3mm 4mm 3.2mm;background:var(--panel);border-inline-start:2.2pt solid var(--accent)}
+.co .tk{display:block;margin-bottom:1.6mm}
+.co-title{font:700 10.5pt/1.45 var(--f-display);color:var(--title)}
+.co-title:lang(ar){font-size:11pt;line-height:1.7}
+.co p{font:400 10.5pt/1.5 var(--f-text);color:var(--title)}
+.co p:lang(ar){font-size:11pt;line-height:1.8}
+.co .co-title+p{margin-top:1mm}
+.co .points{margin-top:1.6mm;color:var(--title)}
+
+/* key figures: large numerals over a hairline */
+.figs{margin-top:5mm;display:grid;gap:5mm}
+.figs-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.figs-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.figs-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fig{display:flex;flex-direction:column;gap:1mm;padding-top:2.4mm;border-top:1px solid var(--rule-strong)}
+.fig-v{font:600 19pt/1.1 var(--f-sans);font-stretch:125%;color:var(--accent)}
+.fig-v :is(.lat,.num){font:inherit}
+.fig-l{font-size:9.5pt;line-height:1.45;color:var(--body)}
+.fig-l:lang(ar){font-size:10pt;line-height:1.65}
+.fig-s{font:400 8pt/1.4 var(--f-mono);color:var(--label)}
+.fig-s:lang(ar){font:400 9pt/1.5 var(--f-label)}
+
+/* a quotation from a consultation */
+.qt{margin-top:5mm;padding-inline-start:5mm;border-inline-start:1px solid var(--accent)}
+.qt p{font:500 11pt/1.55 var(--f-display);color:var(--title)}
+.qt p:lang(ar){font-size:11.5pt;line-height:1.85}
+.qt cite{display:block;margin-top:1.4mm;font:400 8pt/1.4 var(--f-mono);letter-spacing:.06em;color:var(--label)}
+.qt cite:lang(ar){font:400 9pt/1.5 var(--f-label);letter-spacing:0}
+
+/* contents, references, the closing line */
+.toc .tk{margin-bottom:2mm}
+.toc ol{border-top:1px solid var(--rule-strong)}
+.toc li{display:grid;grid-template-columns:9mm 1fr 12mm;align-items:baseline;padding:1.6mm 0;border-bottom:1px solid var(--rule);font-size:10pt}
+.toc-no{font:500 8pt/1 var(--f-mono);color:var(--accent)}
+.toc-t{color:var(--title)}
+.toc-pg{text-align:end;font:400 8.5pt/1 var(--f-mono);color:var(--label)}
+.refs{margin-top:2.6mm;padding-inline-start:7mm;list-style:decimal;font-size:9pt;line-height:1.5;color:var(--body)}
+.refs:lang(ar){font-size:9.5pt;line-height:1.7}
+.refs li{padding-inline-start:1mm}
+.refs li+li{margin-top:1mm}
+.refs li::marker{font:400 8pt var(--f-mono);color:var(--label)}
+.colophon{margin-top:7mm;padding-top:3mm;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:center;gap:2mm 5mm;font-size:9pt;color:var(--label)}
+.colophon .lockup{height:5mm;width:auto}
+.col-ill{flex-basis:100%;font-size:8.5pt;line-height:1.5;color:var(--label)}
+.sheet-body>.col-ill{margin-top:6mm}
+
+/* ---- the note: no cover; its first line is the title ---------------------------------------- */
+.note-to{margin-top:2.4mm;display:flex;flex-wrap:wrap;gap:1mm 6mm;font:400 9pt/1.5 var(--f-mono);color:var(--label)}
+.note-to:lang(ar){font:400 9.5pt/1.6 var(--f-label)}
+.nh{margin-top:5mm}
+.ask-text{margin-top:2.6mm}
+.ask-table{margin-top:3mm}
+.note-src{margin-top:6mm}
+.note-src .tk{margin-bottom:1mm}
+
+/* ---- the obsidian cover of a document ------------------------------------------------------- */
+.cover{background:var(--h-obsidian);color:var(--h-text)}
+.cv-xh{position:absolute;inset-inline:0;top:100mm;height:0;border-top:1px solid var(--h-rule-strong)}
+.cv-dial{position:absolute;width:140mm;height:140mm;top:30mm;inset-inline-end:-6mm}
+.cv-dial svg{width:100%;height:100%}
+.cv-dial .d-con{stroke:var(--h-rule-strong);stroke-width:2;stroke-dasharray:7 8;fill:none}
+.cv-dial .d-guide{stroke:var(--h-rule-strong);stroke-width:2;stroke-dasharray:2 9}
+.cv-dial .d-ring{stroke:var(--h-gold);stroke-width:2.6;fill:none}
+.cv-dial .d-major{stroke:var(--h-gold);stroke-width:3.6;fill:none}
+.cv-dial .d-minor{stroke:#4C525C;stroke-width:2;fill:none}
+.cv-dial .d-mark{color:var(--h-gold)}
+.cv-lockup{position:absolute;top:16mm;inset-inline-start:18mm;height:9mm;width:auto}
+.cv-stack{position:absolute;inset-inline:18mm;top:176mm;bottom:30mm;display:flex;flex-direction:column}
+.cv-main{flex:none;padding-bottom:6mm}
+.cv-main .tk{color:var(--h-gold)}
+.cv-title{margin-top:5mm;max-width:150mm;font:700 28pt/1.16 var(--f-display);letter-spacing:-.006em;color:var(--h-white);text-wrap:balance}
+.cv-title:lang(ar){font:700 25pt/1.45 var(--f-display);letter-spacing:0}
+.cv-sub{margin-top:5mm;max-width:140mm;font:400 12pt/1.45 var(--f-text);color:var(--h-text)}
+.cv-sub:lang(ar){line-height:1.75}
+.cv-meta{flex:none;margin-top:auto;padding-top:4mm;border-top:1px solid var(--h-rule-strong);font:400 9pt/1.7 var(--f-mono);color:var(--h-label)}
+.cv-meta:lang(ar){font:400 10pt/1.8 var(--f-label)}
+.cv-meta p>span+span::before{content:" · "}
+.cv-foot{position:absolute;inset-inline:18mm;bottom:14mm;font:400 8pt/1 var(--f-mono);letter-spacing:.26em;text-transform:uppercase;color:var(--h-muted)}
+.cv-foot:lang(ar){font:400 9pt/1.2 var(--f-label);letter-spacing:0}
+.cv-foot>span+span::before{content:" · "}

@@ -1,0 +1,80 @@
+# Sample decision note (English, A4, one to two pages). Fictional engagement, illustrative figures.
+# It is the PDF note attached to an email: the email names it and says how long it is.
+# The economics are those of the appraisal toolkit's worked example (python -m horus_appraisal example).
+# Recovered VAT is a transfer: it is left out of the net present social value and shown as the effect on
+# the budget. The cost of a one-year delay is derived by moving every flow of option B a year later.
+# Render: python -m horus_render note note-en.yaml --out <folder>
+kind: note
+lang: en
+theme: paper
+max_pages: 2
+meta:
+  kicker: "Decision note"
+  title: "We ask the committee to approve the phased mandate on 22 December so that the first wave can start in January 2028"
+  short_title: "Phased mandate decision"
+  to: "Members of the e-invoicing programme steering committee"
+  from: "Horus"
+  client: "E-invoicing programme steering committee"
+  date: 2026-12-13
+  classification: confidential
+  status: draft_for_discussion
+  reference: "HRS-EX-003"
+  illustrative: true
+
+lede: "We ask the committee for three decisions at its meeting on 22 December: approve the phased mandate with a free tool, instruct the ministry to draft the ministerial decree within 30 days, and set aside EGP 850 million in the 2027 budget. Of the three options, it gives society the most value, about EGP 4.2 billion over ten years, and brings nine in ten firms onto e-invoicing by 2031."
+
+figures:
+  - value: "3%"
+    label: "of the 470,000 medium, small and micro firms issue e-invoices today"
+  - value: "90%"
+    label: "of them would issue e-invoices by 2031 with the recommended option"
+  - value: "EGP 4.2 bn"
+    label: "net present social value over ten years, recovered VAT excluded"
+
+blocks:
+  - heading: "Why the decision is needed now"
+    items:
+      - "Only 3% of the 470,000 medium, small and micro firms issue e-invoices; if joining stays voluntary, 7% will by 2031 and 15% by 2036."
+      - "Cost holds firms back: commercial software costs a micro firm EGP 1,500 a year and saves it time worth EGP 1,080, while the free tool costs it EGP 300."
+      - "Upgrading the platform and building the free tool take a year, so the first wave can start in January 2028 only if the money is in the 2027 budget."
+  - heading: "What we recommend"
+    items:
+      - "A mandate by firm size: medium firms from 2028, small firms from 2029 and micro firms from 2030, each with two years to reach full compliance."
+      - "A free government tool that works on a phone, help desks in 33 centres from 2027 to 2029, a first year without penalties and no retroactive audits."
+      - "Recovered VAT, EGP 7.3 billion, is a transfer from firms to the treasury, not a gain to society: the budget gains EGP 6.3 billion net and breaks even in 2030, while micro and small firms pay more than they save."
+
+exhibit:
+  type: bar
+  title: "Net present social value of each option against the reference case"
+  unit: "EGP billion, 2027 to 2036, 2026 prices"
+  categories: ["A · Voluntary, with incentives", "B · Phased mandate, free tool", "C · Immediate mandate"]
+  series:
+    - name: "Net present social value"
+      values: [2.09, 4.15, -1.54]
+  highlight: "B · Phased mandate, free tool"
+  sort: none
+  height: 200
+  source: "Horus cost-benefit model, central case; real discount rate 10%; recovered VAT excluded as a transfer. Illustrative figures."
+
+ask:
+  title: "What we ask, and by when"
+  items:
+    - what: "**Decision:** approve option B as the basis of the draft ministerial decree"
+      who: "Steering committee"
+      by: "22 December 2026"
+    - what: "**Decision:** set aside EGP 850 million in the 2027 budget, EGP 760 million at 2026 prices"
+      who: "Steering committee and Ministry of Finance"
+      by: "22 December 2026"
+    - what: "Terms of reference for the free tool and the platform upgrade"
+      who: "Tax authority"
+      by: "5 January 2027"
+    - what: "Draft ministerial decree and executive regulations"
+      who: "Ministry legal department"
+      by: "12 January 2027"
+  if_late: "If the decision slips beyond 22 December, the first wave moves to January 2029. Moving every flow of option B a year later, we estimate that society loses about EGP 0.9 billion of net present social value, the budget gains about EGP 1.2 billion less, and break-even moves to 2031."
+
+sources:
+  - "E-invoicing register, tax authority, 2026 extract."
+  - "Small-firm survey, Horus, October 2026, 1,240 respondents."
+  - "Horus cost-benefit model and assumptions register, version 4."
+  - "Policy paper on e-invoicing for small and medium firms, Horus, version 0.4, December 2026."

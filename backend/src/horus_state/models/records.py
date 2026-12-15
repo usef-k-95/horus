@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import date as date_type, datetime
+from datetime import date as date_type, datetime, timezone
 from typing import Any, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
+from ..language import fill_engagement_language, primary_of
 from .common import Envelope, StrictModel
 from .enums import (
     ActionClass,
@@ -116,7 +117,27 @@ class Team(StrictModel):
     worker_models: WorkerModels = Field(default_factory=WorkerModels)
 
 
+# Autonomy profiles: one level per action class. `auto` and `notify` act at once and leave a `not_required`
+# approval for the audit trail (`notify` also tells the operator: a blind copy of every email, and the log);
+# `approve` waits for the Supervisor's decision; `human` means a person performs the action.
 DEFAULT_AUTONOMY: dict[str, str] = {
+    ActionClass.research_and_analysis.value: AutonomyLevel.auto.value,
+    ActionClass.state_write.value: AutonomyLevel.auto.value,
+    ActionClass.deliverable_production.value: AutonomyLevel.auto.value,
+    ActionClass.interview_plan.value: AutonomyLevel.notify.value,
+    ActionClass.interview_conduct.value: AutonomyLevel.auto.value,
+    ActionClass.stakeholder_email.value: AutonomyLevel.notify.value,
+    ActionClass.client_pm_email.value: AutonomyLevel.notify.value,
+    ActionClass.decision_maker_email.value: AutonomyLevel.notify.value,
+    ActionClass.tier0_tier1_release.value: AutonomyLevel.notify.value,
+    ActionClass.tier2_release.value: AutonomyLevel.notify.value,
+    ActionClass.gate_transition.value: AutonomyLevel.notify.value,
+    ActionClass.gate_meeting.value: AutonomyLevel.auto.value,
+    ActionClass.meeting_scheduling.value: AutonomyLevel.notify.value,
+}
+# The behaviour before schema 0.4 (then called "default"): the Supervisor approves emails, plans, scheduling,
+# releases and gates, and leads the gate meetings.
+SUPERVISED_AUTONOMY: dict[str, str] = {
     ActionClass.research_and_analysis.value: AutonomyLevel.auto.value,
     ActionClass.state_write.value: AutonomyLevel.auto.value,
     ActionClass.deliverable_production.value: AutonomyLevel.auto.value,
@@ -132,7 +153,7 @@ DEFAULT_AUTONOMY: dict[str, str] = {
     ActionClass.meeting_scheduling.value: AutonomyLevel.approve.value,
 }
 SHADOW_AUTONOMY: dict[str, str] = {
-    **DEFAULT_AUTONOMY,
+    **SUPERVISED_AUTONOMY,
     ActionClass.interview_plan.value: AutonomyLevel.notify.value,
     ActionClass.stakeholder_email.value: AutonomyLevel.notify.value,
     ActionClass.client_pm_email.value: AutonomyLevel.notify.value,
@@ -140,15 +161,51 @@ SHADOW_AUTONOMY: dict[str, str] = {
     ActionClass.meeting_scheduling.value: AutonomyLevel.notify.value,
     ActionClass.gate_meeting.value: AutonomyLevel.auto.value,
 }
+AUTONOMY_PROFILES: dict[str, dict[str, str]] = {"default": DEFAULT_AUTONOMY, "supervised": SUPERVISED_AUTONOMY, "shadow": SHADOW_AUTONOMY}
+
+
+def profile_for_levels(levels: dict) -> str:
+    """The name of the profile whose table equals these levels, else "custom"."""
+    plain = {str(getattr(k, "value", k)): str(getattr(v, "value", v)) for k, v in (levels or {}).items()}
+    for name, table in AUTONOMY_PROFILES.items():
+        if plain == table:
+            return name
+    return "custom"
 
 
 class AutonomySettings(StrictModel):
-    profile: Literal["default", "shadow", "custom"] = "default"
+    profile: Literal["default", "supervised", "shadow", "custom"] = "default"
     levels: dict[ActionClass, AutonomyLevel] = Field(default_factory=lambda: dict(DEFAULT_AUTONOMY))
 
 
+class LanguageSettings(StrictModel):
+    """The engagement's language switch. `primary` decides the language of everything that reaches people."""
+
+    primary: Literal["ar", "en"] = "ar"
+    spoken_variety: str = "ar-EG"
+    numerals: Literal["latn", "arab"] = "latn"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _variety_follows_primary(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            primary = data.get("primary") or "ar"
+            variety = str(data.get("spoken_variety") or "").strip()
+            if primary in ("ar", "en") and (not variety or primary_of(variety) != primary):
+                data = {**data, "spoken_variety": "ar-EG" if primary == "ar" else "en"}
+        return data
+
+
+class EmailSettings(StrictModel):
+    """Safeguards and the signature for outbound email. The caps hold at every autonomy level and need no consent."""
+
+    daily_send_cap: int = Field(default=50, ge=0)  # emails per engagement in any 24 hours
+    per_recipient_daily_cap: int = Field(default=8, ge=0)  # emails to one address in any 24 hours
+    signature: dict[str, str] = Field(default_factory=dict)  # by language ("ar", "en"); empty means the built-in block
+
+
 class MeetingSettings(StrictModel):
-    default_language: str = "en"
+    default_language: str = "ar"
     disclosure_jurisdiction: Optional[str] = None
     recording_retention: str = "delete_after_verification"
     off_record_handling: Literal["remove", "flag"] = "remove"
@@ -177,6 +234,8 @@ class ResearchBudget(StrictModel):
 
 class Settings(StrictModel):
     autonomy: AutonomySettings = Field(default_factory=AutonomySettings)
+    language: LanguageSettings = Field(default_factory=LanguageSettings)
+    email: EmailSettings = Field(default_factory=EmailSettings)
     meetings: MeetingSettings = Field(default_factory=MeetingSettings)
     evidence: EvidenceSettings = Field(default_factory=EvidenceSettings)
     research_budget: ResearchBudget = Field(default_factory=ResearchBudget)
@@ -199,7 +258,7 @@ class Engagement(Envelope):
     client: Client
     policy_domain: list[str] = Field(default_factory=list)
     pathway: PathwayInfo = Field(default_factory=PathwayInfo)
-    languages: list[str] = Field(default_factory=lambda: ["en"])
+    languages: list[str] = Field(default_factory=lambda: ["ar"])
     currency: str = "USD"
     price_base_year: int = 2026
     fiscal_year_start: str = "01-01"
@@ -212,6 +271,13 @@ class Engagement(Envelope):
     counters: dict[str, int] = Field(default_factory=dict)
     last_checkpoint: Optional[Ref] = None
     workspace: Workspace = Field(default_factory=Workspace)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _language_switch(cls, data: Any) -> Any:
+        """Keep the language switch complete on every write. A record from before schema 0.4 has no
+        `settings.language`: it is derived from the record's own `languages[0]`, so it stays as it was."""
+        return fill_engagement_language(data) if isinstance(data, dict) else data
 
 
 class Objective(StrictModel):
@@ -466,6 +532,10 @@ class Stakeholder(Envelope):
     kind: StakeholderKind = StakeholderKind.person
     organisation: Optional[Ref] = None
     title: Optional[str] = None
+    # How Horus addresses this person in meetings and letters. Set only from what states it (an official biography,
+    # the person's own words, their signature) and cite it in sources; never from a guess, a photograph or a voice.
+    gender: Optional[Literal["male", "female"]] = None
+    form_of_address: Optional[str] = None  # for example "معالي الوزيرة" or "الدكتور أحمد"
     category: StakeholderCategory
     jurisdiction: Optional[str] = None
     is_client: bool = False
@@ -969,7 +1039,7 @@ class Assumption(Envelope):
     unit: str
     low: Optional[float] = None
     high: Optional[float] = None
-    distribution: Optional[Literal["point", "uniform", "triangular", "normal", "lognormal"]] = "point"
+    distribution: Optional[Literal["point", "uniform", "triangular", "pert", "normal", "lognormal", "discrete"]] = "point"
     basis: Literal["evidence", "expert_judgement", "client", "convention"] = "expert_judgement"
     evidence: list[Ref] = Field(default_factory=list)
     source_note: str = ""
@@ -1013,6 +1083,9 @@ class Participant(StrictModel):
     attended: Optional[bool] = None
     speaker_label: Optional[str] = None
     email: Optional[str] = None
+    # For a participant with no stakeholder record; the stakeholder record's own fields are used otherwise.
+    gender: Optional[Literal["male", "female"]] = None
+    form_of_address: Optional[str] = None
 
 
 class DecisionSought(StrictModel):
@@ -1411,6 +1484,7 @@ class Communication(Envelope):
     summary: str
     body_path: Optional[str] = None
     attachments: list[Ref] = Field(default_factory=list)
+    language: Optional[Literal["ar", "en"]] = None  # only when this message departs from the engagement language
     classification: Literal["client_pm", "client_dm", "stakeholder", "internal", "vendor", "scheduling"] = "client_pm"
     action_class: Optional[ActionClass] = None
     extracted: Extracted = Field(default_factory=Extracted)
@@ -1524,8 +1598,28 @@ class CheckpointBody(StrictModel):
     learned: list[str] = Field(default_factory=list)
     next: list[str] = Field(default_factory=list)
     blockers: list[str] = Field(default_factory=list)
+    wake_at: Optional[datetime] = None  # when the autopilot should resume the Principal, with a UTC offset; stored in UTC
+    waiting_on: list[str] = Field(default_factory=list)  # what the engagement is waiting for (a reply, a meeting, an input)
     phase: Optional[Phase] = None
     gates: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("wake_at")
+    @classmethod
+    def _wake_at_in_utc(cls, value: Optional[datetime]) -> Optional[datetime]:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("wake_at needs a UTC offset, for example 2026-12-14T09:00:00+02:00 or 2026-12-14T07:00:00Z")
+        return value.astimezone(timezone.utc).replace(microsecond=0)
+
+    @field_validator("waiting_on", mode="before")
+    @classmethod
+    def _waiting_on_list(cls, value: Any) -> Any:
+        if value is None:
+            return []
+        if isinstance(value, str):
+            return [value]
+        return [str(x).strip() for x in value if str(x).strip()]
 
 
 class Event(StrictModel):

@@ -1,0 +1,17 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% set n = s.voices|length %}
+{% call frame(v, meta) %}
+    <div class="voices voices-{{ n }}" style="--cols: {{ 2 if n in [2, 4] else 3 }}">
+      {% if s.basis %}<p class="sm-basis">{{ s.basis|t }}</p>{% endif %}
+      <div class="voices-grid">
+        {% for q in s.voices %}
+        <figure class="voice{% if q.stance %} st-{{ q.stance }}{% endif %}" data-fit="voice {{ loop.index }}">
+          {% if q.theme %}<p class="voice-theme">{{ q.theme|t }}</p>{% endif %}
+          <blockquote>{{ q.quote|t }}</blockquote>
+          <figcaption><span class="voice-who">{{ q.who|t }}</span>{% if q.stance %}<span class="voice-stance"><i class="dot w2 st-{{ q.stance }}"></i>{{ L('legend_' ~ q.stance) }}</span>{% endif %}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </div>
+{% endcall %}

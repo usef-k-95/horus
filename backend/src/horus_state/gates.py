@@ -104,7 +104,7 @@ def compute_checklist(service, gate: str) -> Checklist:
         profiles = load("profiles")
         udm = roles.get("ultimate_decision_maker")
         add("ap1.profiles", "profiles started for the ultimate decision maker and the client entity", any(p.get("subject") == udm for p in profiles) if udm else False)
-        ok, ev = _released(deliverables, {"kickoff_deck"}); add("ap1.kickoff_deck", "kickoff deck passed QA and approval", ok, ev)
+        ok, ev = _released(deliverables, {"kickoff_deck"}); add("ap1.kickoff_deck", "kickoff deck released (five audits passed, review resolved, and approved where the release class asks for it)", ok, ev)
         kick = [m for m in meetings if m.get("kind") == "kickoff"]
         add("ap1.decisions_sought", "kickoff meeting lists decisions sought", any(m.get("decisions_sought") for m in kick))
         ok, ev = _has_confirmed_decision(decisions, "methodology"); add("ap1.methodology", "methodology decision confirmed", ok, ev)

@@ -7,14 +7,14 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/session-start.sh\"",
-            "timeout": 45
+            "timeout": 30
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__.*__(send_message|reply|forward|.*send_message.*)",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
@@ -24,7 +24,17 @@
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "mcp__.*__(.*send_message.*|.*send_mail.*|.*send_email.*|.*send_draft.*|reply|reply_all|forward)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/outbound-guard.sh\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*horus-state__(create|update|append|link|import_document|register_version|release_version|request_approval|decide_approval|set_gate|set_phase|checkpoint)",
         "hooks": [
           {
             "type": "command",

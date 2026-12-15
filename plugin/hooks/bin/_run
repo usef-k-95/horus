@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run one Horus command from the backend's environment. Used by the launchers beside this file, which the
+# SessionStart hook puts on the session's PATH. No package manager is called, so nothing is ever installed or rebuilt.
+name="$1"; module="$2"; shift 2
+. "$(dirname "$0")/../scripts/_env.sh"
+if ! PY="$(horus_python)"; then
+  echo "$name: the Horus backend was not found on this machine (the operator runs ~/Horus/setup)" >&2
+  exit 127
+fi
+BIN="$(dirname "$PY")"
+if [ -x "$BIN/$name" ]; then exec "$BIN/$name" "$@"; fi
+exec "$PY" -P -X utf8 -m "$module" "$@"

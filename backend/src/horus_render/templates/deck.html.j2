@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}" data-kind="deck">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="horus-render {{ version }}">
+<title>{{ meta.title }}</title>
+<style>{{ fonts_css }}</style>
+<style>{{ tokens_css }}</style>
+<style>{{ css }}</style>
+</head>
+<body data-kind="deck" data-slides="{{ slides|length }}" data-brand="{{ brand_families|join('|') }}">
+<main class="deck" id="deck">
+{% for v in slides %}
+{{ builder.enter(v) }}{% include "slides/" ~ v.type ~ ".html.j2" %}
+
+{% endfor %}
+</main>
+<script>{{ present_js }}</script>
+<script>{{ measure_js }}</script>
+</body>
+</html>

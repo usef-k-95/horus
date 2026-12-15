@@ -1,0 +1,30 @@
+{% from "slides/_frame.html.j2" import frame, item with context %}
+{% set s = v.s %}
+{% set paired = s.left.items|length == s.right.items|length %}
+{% call frame(v, meta) %}
+    <div class="duo{% if paired %} duo-paired{% endif %} duo-{{ [s.left.items|length, s.right.items|length]|max }}">
+      <div class="duo-heads">
+        <p class="duo-label">{{ s.left.label|t }}</p>
+        <p class="duo-label answer">{{ s.right.label|t }}</p>
+      </div>
+      {% if paired %}
+      {% for l in s.left.items %}
+      {% set r = s.right.items[loop.index0] %}
+      <div class="duo-row">
+        <div class="duo-item st-{{ s.left.style }}">{% if s.left.style == 'numbers' %}<b class="duo-no">{{ loop.index|two }}</b>{% else %}<i class="sq"></i>{% endif %}<div>{% if l.lead %}<p class="duo-lead">{{ l.lead|t }}</p>{% endif %}{% if l.text %}<p class="duo-text">{{ l.text|t }}</p>{% endif %}</div></div>
+        <div class="duo-item st-{{ s.right.style }} answer">{% if s.right.style == 'numbers' %}<b class="duo-no">{{ loop.index|two }}</b>{% endif %}<div>{% if r.lead %}<p class="duo-lead">{{ r.lead|t }}</p>{% endif %}{% if r.text %}<p class="duo-text">{{ r.text|t }}</p>{% endif %}</div></div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="duo-free">
+        {% for col in [s.left, s.right] %}
+        <div class="duo-col{% if loop.last %} answer{% endif %}">
+          {% for it in col.items %}
+          <div class="duo-item st-{{ col.style }}">{% if col.style == 'numbers' %}<b class="duo-no">{{ loop.index|two }}</b>{% else %}<i class="sq"></i>{% endif %}<div>{% if it.lead %}<p class="duo-lead">{{ it.lead|t }}</p>{% endif %}{% if it.text %}<p class="duo-text">{{ it.text|t }}</p>{% endif %}</div></div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+{% endcall %}

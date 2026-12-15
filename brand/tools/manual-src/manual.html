@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horus brand manual, version 2</title>
+<meta name="description" content="The Horus brand, version 2: the mark, lockups, the dial seal, colour, type in Arabic and Latin, the slide, exhibits, documents, web surfaces and voice.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="{{hex --h-obsidian}}">
+<style>
+{{fonts}}
+</style>
+<style>
+{{tokens}}
+{{chart-vars}}
+</style>
+<style>
+{{css css/base.css}}
+{{css css/slide.css slide}}
+{{css css/doc.css doc}}
+</style>
+</head>
+<body>
+{{sprite}}
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">{{need horus-mark}}
+{{include parts/dial.svg}}</svg>
+<div class="shell">
+<nav class="index" aria-label="Sections">
+  <a class="index-home" href="#top" aria-label="Horus brand manual, top">{{kit horus-lockup-en-on-dark aria-hidden="true"}}</a>
+  <p class="index-title">Brand manual <span>Version 2 · Dec 2026</span></p>
+  <ol>
+    <li><a href="#idea"><b>01</b>The idea</a></li>
+    <li><a href="#mark"><b>02</b>The mark</a></li>
+    <li><a href="#lockups"><b>03</b>Lockups</a></li>
+    <li><a href="#seal"><b>04</b>The dial seal</a></li>
+    <li><a href="#colour"><b>05</b>Colour</a></li>
+    <li><a href="#type"><b>06</b>Typography</a></li>
+    <li><a href="#slide"><b>07</b>The slide</a></li>
+    <li><a href="#exhibits"><b>08</b>Exhibits</a></li>
+    <li><a href="#documents"><b>09</b>Documents</a></li>
+    <li><a href="#web"><b>10</b>Web and product</a></li>
+    <li><a href="#voice"><b>11</b>Voice</a></li>
+    <li><a href="#files"><b>12</b>File index</a></li>
+  </ol>
+  <p class="index-foot">Arabic first.<br>Every rule here has an Arabic form.</p>
+</nav>
+<main>
+<header class="cover" id="top">
+  <div class="cover-dial" aria-hidden="true"><div class="ring"><svg class="dial" viewBox="0 0 1000 1000"><use href="#m-dial"/></svg></div></div>
+  <div class="cover-lockup">{{kit horus-lockup-bilingual-on-dark}}</div>
+  <div class="cover-body">
+    <h1>Brand manual <span lang="ar" dir="rtl">دليل الهوية البصرية</span></h1>
+    <p class="cover-sub">How Horus looks, reads and signs its work, in Arabic first and in English beside it.</p>
+    <p class="cover-meta">Version 2 · December 2026 · Replaces the October 2026 system</p>
+    <p class="cover-meta">2026 · Public</p>
+  </div>
+</header>
+<div class="wrap">
+{{include sections/01-idea.html}}
+{{include sections/02-mark.html}}
+{{include sections/03-lockups.html}}
+{{include sections/04-seal.html}}
+{{include sections/05-colour.html}}
+{{include sections/06-type.html}}
+{{include sections/07-slide.html}}
+{{include sections/08-exhibits.html}}
+{{include sections/09-documents.html}}
+{{include sections/10-web.html}}
+{{include sections/11-voice.html}}
+{{include sections/12-files.html}}
+</div>
+</main>
+</div>
+<script>
+{{script}}
+</script>
+</body>
+</html>

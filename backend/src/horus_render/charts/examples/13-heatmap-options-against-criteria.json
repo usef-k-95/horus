@@ -1,0 +1,99 @@
+{
+ "box": "wide",
+ "slide": {
+  "en": {
+   "eyebrow": "04 · Options appraisal",
+   "title": "The phased mandate leads on value to society and is the only option that scores at least half on every criterion"
+  },
+  "ar": {
+   "eyebrow": "04 · تقييم البدائل",
+   "title": "الإلزام التدريجي يتصدر في القيمة للمجتمع، وهو البديل الوحيد الذي لا تقل درجته عن النصف في أي معيار"
+  }
+ },
+ "en": {
+  "type": "heatmap",
+  "title": "Options against the criteria",
+  "unit": "Score from 0 (weakest) to 1 (strongest)",
+  "rows": [
+   "Option A: voluntary with incentives",
+   "Option B: phased mandate",
+   "Option C: full mandate from day one"
+  ],
+  "cols": [
+   "Net value to society",
+   "Effect on the public budget",
+   "Cost per micro firm",
+   "Deliverability",
+   "Legal readiness"
+  ],
+  "values": [
+   [
+    0.64,
+    0.0,
+    1.0,
+    0.75,
+    1.0
+   ],
+   [
+    1.0,
+    0.54,
+    0.82,
+    0.75,
+    0.75
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    0.25,
+    0.25
+   ]
+  ],
+  "highlight": "Option B: phased mandate",
+  "decimals": 2,
+  "source": "Horus multi-criteria assessment (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+ },
+ "ar": {
+  "type": "heatmap",
+  "title": "البدائل مقابل المعايير",
+  "unit": "الدرجة من 0 (الأضعف) إلى 1 (الأقوى)",
+  "rows": [
+   "البديل أ: تطبيق اختياري بحوافز",
+   "البديل ب: إلزام تدريجي",
+   "البديل ج: إلزام كامل من اليوم الأول"
+  ],
+  "cols": [
+   "صافي القيمة للمجتمع",
+   "الأثر على الموازنة العامة",
+   "التكلفة لكل منشأة متناهية الصغر",
+   "قابلية التنفيذ",
+   "الجاهزية القانونية"
+  ],
+  "values": [
+   [
+    0.64,
+    0.0,
+    1.0,
+    0.75,
+    1.0
+   ],
+   [
+    1.0,
+    0.54,
+    0.82,
+    0.75,
+    0.75
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    0.25,
+    0.25
+   ]
+  ],
+  "highlight": "البديل ب: إلزام تدريجي",
+  "decimals": 2,
+  "source": "التقييم متعدد المعايير في نموذج حورس (horus_appraisal 2.0.0، المواصفة fa628094، البذرة العشوائية 20261213). أرقام توضيحية."
+ }
+}

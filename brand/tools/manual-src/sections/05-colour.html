@@ -1,0 +1,131 @@
+<section class="sec" id="colour" aria-labelledby="colour-t">
+  <p class="kicker">05 · Colour</p>
+  <h2 class="sec-title" id="colour-t">One ground, one metal, and a grey for each job; every pairing is measured</h2>
+  <p class="lede">Obsidian is the default theme: slides, covers, the website. Paper is the second: A4 documents and anything printed. The same components run in both, written against the same roles. Each colour below shows its value, its job, its measured contrast on the grounds it meets, and what it may carry there.</p>
+
+  <div class="block">
+    <h3>The two themes, applied</h3>
+    <div class="cols c2 fig themes">
+      <figure>
+        <div class="plate spm h-theme-obsidian">
+          <p class="spm-eyebrow">04 · Options appraisal</p>
+          <p class="spm-title">The phased mandate returns the most</p>
+          <p class="spm-body">Three options were tested against the counterfactual over ten years.</p>
+          <div class="spm-panel">
+            <span class="spm-label">Net present value</span>
+            <span class="spm-big">4.2</span>
+            <span class="spm-unit">EGP billion, 2027 to 2036</span>
+            <span class="spm-src">Cost-benefit model, central case</span>
+          </div>
+          <p class="spm-foot"><span>Source: illustrative figures</span><span>Public</span><b>07</b></p>
+        </div>
+        <figcaption><b>OBSIDIAN</b><code>:root</code> or <code>.h-theme-obsidian</code>. Slides, covers, the website, product screens.</figcaption>
+      </figure>
+      <figure>
+        <div class="plate spm h-theme-paper">
+          <p class="spm-eyebrow">04 · Options appraisal</p>
+          <p class="spm-title">The phased mandate returns the most</p>
+          <p class="spm-body">Three options were tested against the counterfactual over ten years.</p>
+          <div class="spm-panel">
+            <span class="spm-label">Net present value</span>
+            <span class="spm-big">4.2</span>
+            <span class="spm-unit">EGP billion, 2027 to 2036</span>
+            <span class="spm-src">Cost-benefit model, central case</span>
+          </div>
+          <p class="spm-foot"><span>Source: illustrative figures</span><span>Public</span><b>07</b></p>
+        </div>
+        <figcaption><b>PAPER</b><code>.h-theme-paper</code>. A4 documents, letters, the email note, anything printed. Covers and section dividers stay obsidian.</figcaption>
+      </figure>
+    </div>
+    <p class="cap"><b>FIG 5.1</b>One markup, two themes. Components are written against the roles <code>--bg</code>, <code>--panel</code>, <code>--rule</code>, <code>--title</code>, <code>--body</code>, <code>--label</code>, <code>--muted</code> and <code>--accent</code>; the wrapper's class decides which colours those are.</p>
+  </div>
+
+  <div class="block">
+    <h3>Every token, measured</h3>
+    <p>The number is the WCAG 2 contrast ratio of the colour on the ground named beside it, computed from <code>tokens.css</code> when this page was built. Small text needs 4.5 to 1. Large text (24 pixels and up, or 19 and bold) and lines that carry meaning need 3 to 1. The verdict is for the first ground listed.</p>
+    <div class="cols c2 tokens">
+      <div class="plate tokcol h-theme-obsidian">
+        <span class="label gold label-rule">Obsidian theme</span>
+        <span class="tok-h">Ground and structure</span>
+        {{swatch --h-obsidian :: The page. :: A ground}}
+        {{swatch --h-basalt on --h-obsidian :: Panels and cards. Told from the page by its hairline border, not by its tone. :: A ground}}
+        {{swatch --h-graphite on --h-obsidian :: A raised or hovered panel; the one highlighted tile. :: A ground}}
+        {{swatch --h-rule on --h-obsidian :: Hairlines and panel borders. :: Lines only, never text}}
+        {{swatch --h-rule-strong on --h-obsidian :: Dividers that must be seen: under a table head, above a list. :: Lines only, never text}}
+        <span class="tok-h">Text</span>
+        {{swatch --h-white on --h-obsidian --h-basalt --h-graphite :: Titles, key figures, the text of an exhibit.}}
+        {{swatch --h-text on --h-obsidian --h-basalt --h-graphite :: Body text.}}
+        {{swatch --h-label on --h-obsidian --h-basalt --h-graphite :: Labels, secondary text, and sources inside a panel.}}
+        {{swatch --h-muted on --h-obsidian --h-basalt --h-graphite :: The footer line of a slide and inactive states, on obsidian only. Never body text, and never on a panel.}}
+        <span class="tok-h">The one metal</span>
+        {{swatch --h-gold on --h-obsidian --h-basalt --h-graphite :: The accent: eyebrow, key figure, chosen option, the client's decision, page number.}}
+        {{swatch --h-gold-line on --h-obsidian --h-basalt :: Hairline border of the one highlighted panel. :: Lines only, never text}}
+        {{swatch --h-gold-wash on --h-obsidian :: Tint behind the chosen row or cell. Text on it reads as on obsidian. :: A ground}}
+        <span class="tok-h">Sign and status, exhibits only</span>
+        {{swatch --h-positive on --h-obsidian --h-basalt :: A gain, or on track. Always with a sign or a word.}}
+        {{swatch --h-negative on --h-obsidian --h-basalt :: A loss, or at risk. Always with a sign or a word.}}
+        {{swatch --h-caution on --h-obsidian --h-basalt :: Needs attention. It sits close to gold, so never in an exhibit that uses gold as its highlight.}}
+      </div>
+      <div class="plate tokcol paper h-theme-paper">
+        <span class="label gold label-rule">Paper theme</span>
+        <span class="tok-h">Ground and structure</span>
+        {{swatch --h-paper :: The page. :: A ground}}
+        {{swatch --h-paper-panel on --h-paper :: Panels, table heads, callouts. :: A ground}}
+        {{swatch --h-paper-raised on --h-paper :: A raised panel on paper: a highlighted row, a selected card. :: A ground}}
+        {{swatch --h-rule-paper on --h-paper :: Hairlines and table rules. :: Lines only, never text}}
+        {{swatch --h-rule-paper-strong on --h-paper :: Dividers that must be seen. :: Lines only, never text}}
+        <span class="tok-h">Text</span>
+        {{swatch --h-ink on --h-paper --h-paper-panel :: Titles and key figures. The same value as obsidian.}}
+        {{swatch --h-ink-2 on --h-paper --h-paper-panel :: Body text.}}
+        {{swatch --h-ink-3 on --h-paper --h-paper-panel :: Labels, captions, sources.}}
+        {{swatch --h-ink-4 on --h-paper --h-paper-panel :: The running footer and page furniture only. Never a source a reader needs, never body text.}}
+        <span class="tok-h">The one metal</span>
+        {{swatch --h-gold-deep on --h-paper --h-paper-panel :: Gold for text and thin lines on paper: section numbers, key figures, rules. Not used on obsidian.}}
+        {{swatch --h-gold on --h-paper --h-paper-panel :: On paper gold only fills: the mark in a lockup, the one bar in an exhibit. It never carries text or a hairline there.}}
+        <span class="tok-h">Sign and status, exhibits only</span>
+        {{swatch --h-positive-paper on --h-paper --h-paper-panel :: A gain, or on track. Always with a sign or a word.}}
+        {{swatch --h-negative-paper on --h-paper --h-paper-panel :: A loss, or at risk. Always with a sign or a word.}}
+        <p class="tok-note">Caution has no paper value in the kit. On paper, say it in words.</p>
+      </div>
+    </div>
+    <p class="cap"><b>FIG 5.2</b>All {{token-count}} colour tokens of <code>brand/assets/tokens.css</code>. Where the verdict reads <span class="use use-large">Large text and lines only</span> or <span class="use use-none">No text</span>, the colour may not carry small text on that ground.</p>
+  </div>
+
+  <div class="block">
+    <h3>Gold is scarce</h3>
+    <p>Gold marks what matters, and only that: the eyebrow, the key figure, the chosen option, the client's decision, the page number, the mark. It is never more than about a tenth of the ink on a page. When everything is gold, nothing is.</p>
+    <div class="cols c2 fig scarce">
+      <figure>
+        <div class="plate spm ok h-theme-obsidian">
+          <p class="spm-eyebrow">04 · Options appraisal</p>
+          <p class="spm-title">Option B returns the most at the lowest cost to firms</p>
+          <div class="spm-opts">
+            <div><span class="spm-label">Option A</span><span class="spm-num">1.9</span><span class="spm-unit">Voluntary, with incentives</span></div>
+            <div class="pick"><span class="spm-label">Option B · Recommended</span><span class="spm-num">4.2</span><span class="spm-unit">Phased mandate</span></div>
+            <div><span class="spm-label">Option C</span><span class="spm-num">3.1</span><span class="spm-unit">Full mandate from day one</span></div>
+          </div>
+          <p class="spm-foot"><span>Net present value, EGP billion. Illustrative figures.</span><span>Public</span><b>07</b></p>
+        </div>
+        <figcaption><b>RIGHT</b>Gold on four things: the eyebrow, the chosen option's figure and frame, the page number.</figcaption>
+      </figure>
+      <figure>
+        <div class="plate spm bad no h-theme-obsidian">
+          <p class="spm-eyebrow">04 · Options appraisal</p>
+          <p class="spm-title">Option B returns the most at the lowest cost to firms</p>
+          <div class="spm-opts">
+            <div><span class="spm-label">Option A</span><span class="spm-num">1.9</span><span class="spm-unit">Voluntary, with incentives</span></div>
+            <div class="pick"><span class="spm-label">Option B · Recommended</span><span class="spm-num">4.2</span><span class="spm-unit">Phased mandate</span></div>
+            <div><span class="spm-label">Option C</span><span class="spm-num">3.1</span><span class="spm-unit">Full mandate from day one</span></div>
+          </div>
+          <p class="spm-foot"><span>Net present value, EGP billion. Illustrative figures.</span><span>Public</span><b>07</b></p>
+        </div>
+        <figcaption><b>WRONG</b>Gold title, gold frames, gold figures, a gold fill. The eye no longer knows where to land.</figcaption>
+      </figure>
+    </div>
+    <div class="rules3">
+      <div><span class="label gold label-rule">Gold may mark</span><p>The eyebrow. One key figure. The chosen option. The client's decision on a timeline. The page number. The mark and the Arabic wordmark.</p></div>
+      <div><span class="label label-rule">Gold never is</span><p>A title or a paragraph. The fill of a panel or a button's neighbour. The border of every card. Two series in one chart. A background.</p></div>
+      <div><span class="label label-rule">Sign and status</span><p>Green, red and amber belong to exhibits, for gain and loss, on track and at risk. They never decorate, never mark a heading, and never appear without a sign, an arrow or a word that says the same thing.</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+{% set s = v.s %}
+<section class="slide s-section h-theme-obsidian" data-n="{{ v.n }}" data-page="{{ v.n }}" data-type="section" lang="{{ lang }}" dir="{{ dir }}">
+  <div class="dial dial-ghost" data-bleed>{{ builder.dial(mark=false, radius=440, centre_x=760, centre_y=520) }}</div>
+  <div class="sec-main">
+    <p class="sec-no">{{ v.section_no|two }}</p>
+    <h1 class="sec-title" data-fit="the section title">{{ s.title|t }}</h1>
+    {% if s.text %}<p class="sec-text">{{ s.text|t }}</p>{% endif %}
+  </div>
+  <footer class="foot">
+    <img class="lockup" src="{{ lockup('obsidian') }}" alt="{{ L('horus') }}">
+    <span class="src"></span>
+    {% if meta.classification %}<span class="conf">{{ meta.classification }}</span>{% endif %}
+    <span class="pg">{{ v.n|num }}</span>
+  </footer>
+</section>

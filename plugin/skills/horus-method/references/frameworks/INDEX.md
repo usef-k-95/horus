@@ -35,7 +35,7 @@ When Horus uses this: at P1 to select frameworks into `approach.frameworks[]` wi
 | `eu-better-regulation-toolbox` | EU Better Regulation Guidelines and Toolbox | Appraisal | Nine-section impact-assessment report, mandatory annexes and analytical tools |
 | `green-book-five-case-model` | HM Treasury Green Book and the Five Case Model | Appraisal | Social cost-benefit conventions and the five-case business case |
 | `uk-regulatory-scorecard` | UK Better Regulation Framework and the regulatory scorecard | Appraisal | Staged scrutiny model and scorecard presentation of regulatory impacts |
-| `omb-circular-a4` | OMB Circular A-4 (2023 revision, as method) | Appraisal | Baselines, alternatives, uncertainty, discounting and the accounting statement |
+| `omb-circular-a4` | OMB Circular A-4 (as method; the 2003 text, the 2023 revision archived) | Appraisal | Baselines, alternatives, uncertainty, discounting and the accounting statement |
 | `standard-cost-model` | Standard Cost Model | Appraisal | Administrative burden per information obligation, by firm size |
 | `multi-criteria-analysis` | Multi-criteria analysis | Appraisal | Criteria from principles, client-owned weights, scored matrix and rank robustness |
 | `oecd-competition-assessment` | OECD Competition Assessment Toolkit | Appraisal | Four-part checklist and alternatives for provisions that restrict competition |

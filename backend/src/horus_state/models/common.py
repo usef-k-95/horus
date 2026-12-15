@@ -35,7 +35,7 @@ class Envelope(StrictModel):
     tags: list[str] = Field(default_factory=list)
     links: list[Link] = Field(default_factory=list)
     notes: Optional[str] = None
-    schema_version: str = "0.2.0"
+    schema_version: str = "0.4.0"
 
 
 ENVELOPE_FIELDS = set(Envelope.model_fields)

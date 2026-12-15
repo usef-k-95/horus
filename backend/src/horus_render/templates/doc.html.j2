@@ -1,0 +1,87 @@
+{% import "docs/_blocks.html.j2" as B with context %}
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}" data-kind="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="horus-render {{ version }}">
+<title>{{ meta.title }}</title>
+<style>{{ fonts_css }}</style>
+<style>{{ tokens_css }}</style>
+<style>{{ css }}</style>
+</head>
+<body data-kind="doc" data-numerals="{{ numerals }}" data-brand="{{ brand_families|join('|') }}">
+<main class="book" id="book">
+  <section class="sheet cover h-theme-obsidian" data-type="cover">
+    <i class="cv-xh" data-bleed></i>
+    <div class="cv-dial" data-bleed>{{ builder.dial(width=1000, height=1000, radius=432, centre_x=500, centre_y=500, cross=False) }}</div>
+    <img class="cv-lockup" src="{{ lockup('obsidian', true) }}" alt="{{ L('horus') }}">
+    <div class="cv-stack" data-fit="the cover">
+    <div class="cv-main">
+      <p class="tk">{{ (meta.kicker or doc_type)|t }}</p>
+      <h1 class="cv-title">{{ meta.title|t }}</h1>
+      {% if meta.subtitle %}<p class="cv-sub">{{ meta.subtitle|t }}</p>{% endif %}
+    </div>
+    <div class="cv-meta">
+      {% if meta.client %}<p><span>{{ L('prepared_for') }} {{ meta.client|t }}</span></p>{% endif %}
+      <p>{% if meta.version %}<span>{{ L('version') }} {{ meta.version|t }}</span>{% endif %}{% if meta.date %}<span>{{ meta.date|t }}</span>{% endif %}{% if meta.place %}<span>{{ meta.place|t }}</span>{% endif %}{% if meta.reference %}<span>{{ meta.reference|t }}</span>{% endif %}</p>
+    </div>
+    </div>
+    <p class="cv-foot">{% if meta.classification %}<span>{{ meta.classification }}</span>{% endif %}<span>{{ meta.status }}</span>{% if meta.illustrative %}<span>{{ L('illustrative') }}</span>{% endif %}</p>
+  </section>
+</main>
+
+<div id="flow">
+{{ builder.at("the executive summary") }}
+{% if spec.contents and spec.sections|length >= 4 %}
+<nav class="toc">
+  <p class="tk">{{ L('contents') }}</p>
+  <ol>
+    <li><span class="toc-no"></span><span class="toc-t">{{ (spec.summary.title or L('executive_summary'))|t }}</span><span class="toc-pg" data-toc="summary"></span></li>
+    {% for s in spec.sections %}<li><span class="toc-no">{{ loop.index|two }}</span><span class="toc-t">{{ (s.label or s.title)|t }}</span><span class="toc-pg" data-toc="sec-{{ loop.index }}"></span></li>{% endfor %}
+    {% for a in spec.annexes %}<li><span class="toc-no">{{ builder.annex_key(loop.index) }}</span><span class="toc-t">{{ (a.label or a.title)|t }}</span><span class="toc-pg" data-toc="annex-{{ loop.index }}"></span></li>{% endfor %}
+    {% if spec.references %}<li><span class="toc-no"></span><span class="toc-t">{{ L('references') }}</span><span class="toc-pg" data-toc="refs"></span></li>{% endif %}
+  </ol>
+</nav>
+{% endif %}
+<header class="sum-head" id="summary">
+  <p class="tk">{{ (spec.summary.title or L('executive_summary'))|t }}</p>
+  <h1 class="dh1">{{ spec.summary.headline|t }}</h1>
+</header>
+{% for b in spec.summary.blocks %}{{ B.block(b, spec.numbered_paragraphs) }}{% endfor %}
+
+{% for s in spec.sections %}
+{{ builder.at("section " ~ loop.index ~ " (" ~ s.title ~ ")") }}
+<header class="sec-head" id="sec-{{ loop.index }}"{% if spec.section_breaks or loop.first %} data-break{% endif %}>
+  <p class="tk">{{ loop.index|two }}{% if s.label %} · {{ s.label|t }}{% endif %}</p>
+  <h1 class="dh1">{{ s.title|t }}</h1>
+  {% if s.lead %}<p class="lead">{{ s.lead|t }}</p>{% endif %}
+</header>
+{% for b in s.blocks %}{{ B.block(b, spec.numbered_paragraphs) }}{% endfor %}
+{% endfor %}
+
+{% for a in spec.annexes %}
+{{ builder.at("annex " ~ loop.index ~ " (" ~ a.title ~ ")") }}
+<header class="sec-head annex-head" id="annex-{{ loop.index }}"{% if spec.section_breaks or loop.first %} data-break{% endif %}>
+  <p class="tk">{{ L('annex') }} {{ builder.annex_key(loop.index) }}{% if a.label %} · {{ a.label|t }}{% endif %}</p>
+  <h1 class="dh1">{{ a.title|t }}</h1>
+  {% if a.lead %}<p class="lead">{{ a.lead|t }}</p>{% endif %}
+</header>
+{% for b in a.blocks %}{{ B.block(b, spec.numbered_paragraphs) }}{% endfor %}
+{% endfor %}
+
+{% if spec.references %}
+<h2 class="dh2 refs-head" id="refs">{{ L('references') }}</h2>
+<ol class="refs">{% for r in spec.references %}<li>{{ r|t }}</li>{% endfor %}</ol>
+{% endif %}
+<div class="colophon" data-optional>
+  <img class="lockup" src="{{ lockup('paper' if theme == 'paper' else 'obsidian') }}" alt="{{ L('horus') }}">
+  <p>{{ L('product_line') }}</p>
+  {% if meta.illustrative %}<p class="col-ill">{{ L('illustrative_note') }}</p>{% endif %}
+</div>
+</div>
+{{ B.sheet_template(meta, doc_type, meta.status ~ ((' · ' ~ L('version') ~ ' ' ~ meta.version) if meta.version else '')) }}
+<script>{{ paginate_js }}</script>
+<script>{{ measure_js }}</script>
+</body>
+</html>

@@ -27,12 +27,18 @@ class StateBridge:
     def meeting(self) -> dict:
         return self.svc.get("meetings", self.meeting_id)
 
-    def _update(self, patch: dict, reason: Optional[str] = None) -> Optional[dict]:
+    def _update(self, patch: dict, reason: Optional[str] = None, strict: bool = False) -> Optional[dict]:
+        """Best-effort by default. With `strict`, a failed write raises: the caller must not go on as if
+        the fact were recorded (used for consent on the voice path)."""
         if not self.enabled:
+            if strict:
+                raise RuntimeError(f"no meeting record {self.meeting_id} in the engagement state")
             return None
         try:
             return self.svc.update("meetings", self.meeting_id, patch, reason=reason, actor="meet")
         except Exception as exc:
+            if strict:
+                raise
             log.warning("state write failed for %s: %s", self.meeting_id, exc)
             return None
 
@@ -51,13 +57,13 @@ class StateBridge:
     def on_disclosed(self, text: str, script_id: Optional[str] = None) -> None:
         self._update({"disclosure": {"script_id": script_id, "spoken_at": _now(), "chat_posted_at": _now(), "text": text}})
 
-    def on_consent(self, granted: bool, given_by: Optional[str], attribution_rule: str, recording: bool, text: Optional[str]) -> None:
+    def on_consent(self, granted: bool, given_by: Optional[str], attribution_rule: str, recording: bool, text: Optional[str], strict: bool = False) -> None:
         patch = {"consent": {"ai_participant": granted, "recording": granted and recording, "transcript": granted, "attribution_rule": attribution_rule, "given_by": given_by, "given_at": _now() if granted else None}}
         if not granted:
             patch["consent"]["objections"] = [{"at": _now(), "text": text or "declined", "response": "stopped and offered alternatives"}]
-        self._update(patch)
+        self._update(patch, strict=strict)
         if granted:
-            self._update({"status": "in_progress"})
+            self._update({"status": "in_progress"}, strict=strict)
 
     def on_mark(self, label: str, at: float, note: Optional[str]) -> None:
         if not self.enabled:
@@ -69,13 +75,14 @@ class StateBridge:
         except Exception as exc:
             log.warning("mark write failed: %s", exc)
 
-    def on_left(self, transcript_path: Optional[str], turns: int, coverage: dict, latency: dict, exit_reason: Optional[str], provider: str, recording_path: Optional[str] = None) -> None:
+    def on_left(self, transcript_path: Optional[str], turns: int, coverage: dict, latency: dict, exit_reason: Optional[str], provider: str, recording_path: Optional[str] = None, language: Optional[str] = None) -> None:
         patch = {
             "bot": {"left_at": _now(), "exit_reason": exit_reason},
-            "transcript": {"path": transcript_path, "diarised": True, "provider": provider, "turns": turns, "off_record_removed": False},
+            "transcript": {"path": transcript_path, "diarised": True, "provider": provider, "turns": turns, "off_record_removed": False, **({"language": language} if language else {})},
             "live": {"coverage": coverage, "latency": latency},
-            "held_at": _now(),
         }
+        if exit_reason not in ("no_show", "not_admitted", "rescheduled", "cancelled"):
+            patch["held_at"] = _now()  # a meeting nobody came to, or Horus was never let into, was not held
         if recording_path:
             patch["recording"] = {"path": recording_path}
         self._update(patch, reason="bot left the meeting")

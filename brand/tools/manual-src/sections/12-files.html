@@ -1,0 +1,19 @@
+<section class="sec" id="files" aria-labelledby="files-t">
+  <p class="kicker">12 · File index</p>
+  <h2 class="sec-title" id="files-t">The kit is one folder, and everything else is built from it</h2>
+  <p class="lede">Everything in <code>brand/</code>, with what it is for. Website, decks, documents and notes take their colours, type and marks from these files and from nothing else. When the kit changes, rebuild this manual: it reads the kit directly, so it cannot fall out of step.</p>
+  <div class="block">
+    <table class="spec filetbl">
+      <thead><tr><th>File</th><th>What it is</th></tr></thead>
+      <tbody>
+{{files}}
+      </tbody>
+    </table>
+  </div>
+  <div class="block">
+    <h3>Rebuilding this manual</h3>
+    <p>The manual is one self-contained file made by a script with no dependencies beyond Python. The source is a page template and a few section files in <code>brand/tools/manual-src/</code>; the script inlines the fonts, the kit's SVG files and the tokens, draws the example charts from the exhibit theme, and checks the result.</p>
+    <p class="cap"><code>python3 brand/tools/build_manual.py</code> writes <code>brand/horus-brand-manual.html</code>. Add <code>--out FILE</code> to write somewhere else.</p>
+  </div>
+  <p class="foot-note">Horus brand manual, version 2, December 2026. It replaces the October 2026 system.</p>
+</section>

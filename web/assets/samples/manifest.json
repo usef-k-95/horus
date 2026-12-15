@@ -1,0 +1,270 @@
+{
+ "note": "How this works. pages.<lang> lists, in order, the items shown under 'What you receive' on that language's page. Each item has its image per language (file, made from source by web/tools/make-samples.py, width px wide, 1600 by default), its title, caption and alt text; tall marks a portrait page, which spans two rows of the grid on wide screens. stills are the two sample pages of the demo: reply (step 02) and pack (step 04). recommendation is the sample recommendation under the images and display_note the line under them. Sources are relative to the folder given to make-samples.py with --from (the engine's samples folder, with deck-ar, deck-en, doc-ar, note-ar and note-en). To swap a page: change its source, or add an item and list its id under pages; run make-samples.py; check the texts here; rebuild with python3 web/build.py. Current pages come from the corrected renders of 13 December 2026: deck slides 1, 7, 8, 10, 16, 19 and 25 of 32, policy paper page 5 of 8 and note page 1 of 2. Slide numbers move when the engine adds a slide, so check every source by eye after a re-render. Value to society and the budget effect are separate figures: recovered VAT is a transfer, so no text here may count it, or any extra revenue, inside value to society.",
+ "pages": {
+  "ar": [
+   "compliance-cost",
+   "stakeholders",
+   "paper-options",
+   "budget-effect",
+   "roadmap"
+  ],
+  "en": [
+   "issue-tree",
+   "compliance-cost",
+   "stakeholders",
+   "value-build",
+   "budget-effect",
+   "roadmap"
+  ]
+ },
+ "items": [
+  {
+   "id": "issue-tree",
+   "file": {
+    "en": "issue-tree-en.webp"
+   },
+   "source": {
+    "en": "deck-en/preview/page-07.png"
+   },
+   "title": {
+    "en": "Issue tree"
+   },
+   "caption": {
+    "en": "Why voluntary joining is slow: three causes, each with the share of surveyed firms that give it as the main reason."
+   },
+   "alt": {
+    "en": "Slide titled “Three causes explain why voluntary joining is slow, and the cost of compliance weighs the most”. An issue tree splits the question “Why do smaller firms not join e-invoicing voluntarily?” into three causes: cost exceeds the visible benefit (the main reason for 58% of firms surveyed), digital capacity is limited (27%) and fear of audit (15%), each with its drivers."
+   }
+  },
+  {
+   "id": "compliance-cost",
+   "file": {
+    "ar": "compliance-cost-ar.webp",
+    "en": "compliance-cost-en.webp"
+   },
+   "source": {
+    "ar": "deck-ar/preview/page-08.png",
+    "en": "deck-en/preview/page-08.png"
+   },
+   "title": {
+    "en": "Evidence",
+    "ar": "الأدلة"
+   },
+   "caption": {
+    "en": "What the first year of e-invoicing costs each size of firm, and how a free tool changes take-up after a mandate.",
+    "ar": "كلفة السنة الأولى من الفاتورة الإلكترونية على كل فئة من المنشآت، وأثر الأداة المجانية في الانضمام بعد الإلزام."
+   },
+   "alt": {
+    "en": "Slide titled “Compliance cost weighs most on micro firms, and a free tool cuts their first-year cost from 1.25% of turnover to 0.22%”, with two charts. Bars: the first-year cost of e-invoicing as a share of turnover with commercial software and with the free tool, 1.25% and 0.22% for micro firms, 0.39% and 0.10% for small firms, 0.16% and 0.13% for medium firms. Lines: small-firm take-up after a mandate in four comparator countries, reaching 92% with a free tool and 67% without one after 24 months.",
+    "ar": "شريحة بعنوان «كلفة الامتثال أثقل على المنشآت متناهية الصغر، والأداة المجانية تخفض كلفة سنتها الأولى من 1.25% من الإيرادات إلى 0.22%»، وفيها مخططان. الأعمدة لكلفة السنة الأولى من الفاتورة الإلكترونية نسبةً إلى الإيرادات، ببرنامج تجاري وبالأداة المجانية: 1.25% و0.22% للمنشأة متناهية الصغر، و0.39% و0.10% للصغيرة، و0.16% و0.13% للمتوسطة. والخطوط لانضمام المنشآت الصغيرة بعد بدء الإلزام في أربع تجارب مقارنة: 92% مع أداة مجانية و67% بلا أداة مجانية بعد 24 شهرًا."
+   }
+  },
+  {
+   "id": "stakeholders",
+   "file": {
+    "ar": "stakeholders-ar.webp",
+    "en": "stakeholders-en.webp"
+   },
+   "source": {
+    "ar": "deck-ar/preview/page-10.png",
+    "en": "deck-en/preview/page-10.png"
+   },
+   "title": {
+    "ar": "خريطة أصحاب المصلحة",
+    "en": "Stakeholder map"
+   },
+   "caption": {
+    "ar": "إحدى عشرة جهة استُمع إليها في 34 مقابلة وثلاث ورش عمل، مصنّفةً بحسب موقفها ووزنها في القرار.",
+    "en": "Eleven organisations heard in 34 interviews and three workshops, by position and by weight in the decision."
+   },
+   "alt": {
+    "ar": "شريحة بعنوان «استمعنا إلى إحدى عشرة جهة: التأييد واسع بشرط التدرّج، والمعارضة تنحصر في كلفة الامتثال». تُصنَّف الجهات إلى مؤيد (3)، ومؤيد بشروط (4)، ومحايد (2)، ومعارض (2)، ويدل حجم كل دائرة على وزن الجهة في القرار.",
+    "en": "Slide titled “We heard eleven organisations: support is broad if the mandate is phased, and opposition is about compliance cost”. The organisations are grouped as supportive (3), supportive with conditions (4), neutral (2) and opposed (2); the size of each circle shows its weight in the decision."
+   }
+  },
+  {
+   "id": "paper-options",
+   "file": {
+    "ar": "paper-options-ar.webp"
+   },
+   "source": {
+    "ar": "doc-ar/preview/page-05.png"
+   },
+   "tall": true,
+   "width": 1240,
+   "title": {
+    "ar": "ورقة سياسات"
+   },
+   "caption": {
+    "ar": "صفحة البدائل وتقييمها من ورقة السياسات: فقرات مرقّمة، وجدول وشكل يذكر كلٌّ منهما مصدره."
+   },
+   "alt": {
+    "ar": "صفحة من ورقة سياسات بعنوان «البديل «ب» يحقق للمجتمع أكبر قيمة، نحو 4.2 مليار جنيه على عشر سنوات»، فيها فقرات مرقّمة، وجدول يقارن البدائل الثلاثة بالوضع المرجعي في الشمول في 2031، والمنافع، والتكاليف، وصافي القيمة الاجتماعية الحالية، والأثر على الموازنة (للبديل «ب»: 90%، و7.1، و3.0، و4.2، و6.3 مليار جنيه)، وشكل لصافي القيمة الاجتماعية الحالية لكل بديل ومداه المرجّح: 2.1 مليار جنيه للبديل «أ»، و4.2 للبديل «ب»، و−1.5 للبديل «ج»."
+   }
+  },
+  {
+   "id": "value-build",
+   "file": {
+    "en": "value-build-en.webp"
+   },
+   "source": {
+    "en": "deck-en/preview/page-16.png"
+   },
+   "title": {
+    "en": "Cost-benefit analysis"
+   },
+   "caption": {
+    "en": "Where option B’s value to society comes from, item by item. Recovered VAT is a transfer, so it is left out."
+   },
+   "alt": {
+    "en": "Slide titled “Option B’s value comes from the time firms save; recovered VAT is a transfer and is not in the EGP 4.2 billion”. A waterfall builds the net present social value of option B, in EGP billion from 2027 to 2036 at 2026 prices: time saved by firms (+6.77) and lower tax administration costs (+0.37) give benefits of 7.14; firms’ set-up (−0.72) and running costs (−0.91), the platform (−0.74), the free tool and help desks (−0.38), enforcement (−0.20) and the expected cost of risks (−0.04) bring it to 4.15."
+   }
+  },
+  {
+   "id": "budget-effect",
+   "file": {
+    "ar": "budget-effect-ar.webp",
+    "en": "budget-effect-en.webp"
+   },
+   "source": {
+    "ar": "deck-ar/preview/page-19.png",
+    "en": "deck-en/preview/page-19.png"
+   },
+   "title": {
+    "en": "Budget effect",
+    "ar": "الأثر على الموازنة"
+   },
+   "caption": {
+    "en": "The effect on the budget, kept apart from value to society: recovered VAT counts here, as a transfer from firms.",
+    "ar": "الأثر على الموازنة بمعزل عن القيمة للمجتمع: هنا تُحتسب الضريبة المستردة، بوصفها تحويلًا من المنشآت."
+   },
+   "alt": {
+    "en": "Slide titled “Separately from its value to society, option B adds EGP 6.3 billion net to the budget and pays back in 2030”. Lines show each option’s cumulative effect on the budget in present value from 2027 to 2036: EGP 6.3 billion for option B, 2.5 billion for option A and 9.5 billion for option C. A side panel explains that recovered VAT, EGP 7.3 billion, is a transfer from firms that counts here and not in value to society, and that option C would raise more but loses society 1.5 billion.",
+    "ar": "شريحة بعنوان «بمعزل عن قيمته للمجتمع، يضيف البديل «ب» إلى الموازنة 6.3 مليار جنيه صافية، ويسترد كلفته العامة في 2030». خطوط للأثر التراكمي لكل بديل على الموازنة بالقيمة الحالية من 2027 إلى 2036: 6.3 مليار جنيه للبديل «ب»، و2.5 مليار للبديل «أ»، و9.5 مليار للبديل «ج». ويوضح جانب الشريحة أن الضريبة المستردة، 7.3 مليار، تحويل من المنشآت يُحتسب هنا لا في القيمة للمجتمع، وأن «ج» يحصّل أكثر لكنه يُفقد المجتمع 1.5 مليار."
+   }
+  },
+  {
+   "id": "roadmap",
+   "file": {
+    "ar": "roadmap-ar.webp",
+    "en": "roadmap-en.webp"
+   },
+   "source": {
+    "ar": "deck-ar/preview/page-25.png",
+    "en": "deck-en/preview/page-25.png"
+   },
+   "title": {
+    "en": "Roadmap",
+    "ar": "خريطة التنفيذ"
+   },
+   "caption": {
+    "en": "Who delivers what and when: the legal framework and platform, three waves by firm size and the support around them, with the committee’s three decisions marked.",
+    "ar": "مَن ينفّذ ماذا ومتى: الإطار التشريعي والمنصة، وثلاث موجات بحسب حجم المنشأة والدعم المصاحب لها، وعليها قرارات اللجنة الثلاثة."
+   },
+   "alt": {
+    "en": "Slide titled “Delivery in three waves by firm size from 2028 to 2031, paced by three committee decisions”. A timeline from 2027 to 2031 shows the legal framework and platform (decree and build, then operation), the three waves (10,000 medium firms mandated from 2028, 60,000 small firms from 2029 and 400,000 micro firms from 2030) and help desks and outreach in 33 centres, with the three client decisions marked: approve the option, confirm the small-firm date and a mid-term review.",
+    "ar": "شريحة بعنوان «التنفيذ على ثلاث موجات بحسب حجم المنشأة من 2028 إلى 2031، وثلاثة قرارات للجنة تضبط إيقاعه». خريطة زمنية من 2027 إلى 2031 تعرض الإطار التشريعي والمنصة (القرار والتطوير ثم التشغيل)، والموجات الثلاث (10 آلاف منشأة متوسطة يبدأ إلزامها في 2028، و60 ألف منشأة صغيرة في 2029، و400 ألف منشأة متناهية الصغر في 2030)، ومكاتب المساعدة والتوعية في 33 مركزًا، وعليها قرارات الجهة الثلاثة: اعتماد البديل، وتثبيت موعد إلزام المنشآت الصغيرة، ومراجعة منتصف المدة."
+   }
+  }
+ ],
+ "stills": {
+  "reply": {
+   "file": {
+    "ar": "note-p1-ar.webp",
+    "en": "note-p1-en.webp"
+   },
+   "source": {
+    "ar": "note-ar/preview/page-01.png",
+    "en": "note-en/preview/page-01.png"
+   },
+   "width": 1240,
+   "label": {
+    "ar": "مذكرة نموذجية · مهمة افتراضية",
+    "en": "Sample note · fictional engagement"
+   },
+   "meta": {
+    "ar": "الصفحة 1 من 2",
+    "en": "Page 1 of 2"
+   },
+   "caption": {
+    "ar": "مذكرة نموذجية لمهمة افتراضية، كما يكتبها حورس بنسخته الحالية.",
+    "en": "A sample note on a fictional engagement, as the current version of Horus writes it."
+   },
+   "alt": {
+    "ar": "الصفحة الأولى من مذكرة قرار من صفحتين، من حورس إلى أعضاء اللجنة التوجيهية لبرنامج افتراضي للفاتورة الإلكترونية، بعنوان «نطلب قرار اللجنة باعتماد الإلزام التدريجي في اجتماع 22 ديسمبر لتبدأ الموجة الأولى في يناير 2028». تبدأ بالقرارات الثلاثة المطلوبة، ثم ثلاثة أرقام رئيسية، ومخطط بالأعمدة لصافي القيمة الاجتماعية الحالية لكل بديل في مقابل الوضع المرجعي (2.1 و4.2 و−1.5 مليار جنيه للبدائل «أ» و«ب» و«ج»، دون الضريبة المستردة)، ثم أسباب الحاجة إلى القرار الآن.",
+    "en": "Page 1 of a two-page decision note from Horus to the members of a fictional e-invoicing programme steering committee, titled “We ask the committee to approve the phased mandate on 22 December so that the first wave can start in January 2028”. It opens with the three decisions asked for, then three key figures, a bar chart of each option’s net present social value against the reference case (EGP 2.1, 4.2 and −1.5 billion for options A, B and C, recovered VAT excluded) and why the decision is needed now."
+   }
+  },
+  "pack": {
+   "file": {
+    "ar": "deck-cover-ar.webp",
+    "en": "deck-cover-en.webp"
+   },
+   "source": {
+    "ar": "deck-ar/preview/page-01.png",
+    "en": "deck-en/preview/page-01.png"
+   },
+   "width": 1280,
+   "label": {
+    "ar": "عرض نموذجي · مهمة افتراضية",
+    "en": "Sample deck · fictional engagement"
+   },
+   "meta": {
+    "ar": "الشريحة 1 من 32",
+    "en": "Slide 1 of 32"
+   },
+   "caption": {
+    "ar": "غلاف عرض نموذجي لمهمة افتراضية، أعدّه حورس بنسخته الحالية. أما حزمة الاجتماع الافتتاحي في التسجيل فأعدّتها نسخة سابقة.",
+    "en": "The cover of a sample deck on a fictional engagement, made by the current version of Horus. The kickoff pack in the recording was made by an earlier version."
+   },
+   "alt": {
+    "ar": "غلاف عرض من حورس بعنوان «الفاتورة الإلكترونية للمنشآت الصغيرة والمتوسطة: إلزام تدريجي تسنده أداة مجانية»، يعرض نتائج تقييم البدائل والتوصية على لجنة توجيهية افتراضية، وعليه شعار حورس.",
+    "en": "Cover slide of a Horus deck titled “E-invoicing for smaller firms: a phased mandate backed by a free tool”, presenting the results of the options appraisal and the recommendation to a fictional steering committee, with the Horus mark."
+   }
+  }
+ },
+ "recommendation": {
+  "en": {
+   "title": "A phased e-invoicing mandate for smaller firms: three waves by firm size from 2028 to 2030, backed by a free tool",
+   "decision": "Three decisions asked of the steering committee on 22 December: approve option B, instruct the ministry to draft the ministerial decree and its executive regulations within 30 days, and allocate EGP 850 million in the 2027 budget for the platform upgrade, the free tool and help desks.",
+   "reasons": [
+    [
+     "EGP 4.2 bn",
+     "of value to society over ten years, the most of the three options; likely between 1.9 and 6.3 billion"
+    ],
+    [
+     "90%",
+     "of smaller firms issuing e-invoices by 2031, against 7% if joining stays voluntary"
+    ],
+    [
+     "EGP 6.3 bn",
+     "net to the budget over ten years, counted apart from value to society because recovered VAT is a transfer; it pays back in 2030"
+    ]
+   ],
+   "conditions": "<strong>With three safeguards:</strong> no penalties in the first year of each wave, no retroactive audits for periods before a firm joins, and a mid-term review put to the committee in 2029, before the micro-firm wave."
+  },
+  "ar": {
+   "title": "إلزام تدريجي للمنشآت الصغيرة والمتوسطة بالفاتورة الإلكترونية: ثلاث موجات بحسب حجم المنشأة من 2028 إلى 2030، تسندها أداة مجانية",
+   "decision": "ثلاثة قرارات مطلوبة من اللجنة التوجيهية في 22 ديسمبر: اعتماد البديل «ب»، وتكليف الوزارة بإعداد القرار الوزاري ولائحته التنفيذية خلال 30 يومًا، وتخصيص 850 مليون جنيه في موازنة 2027 لتطوير المنصة والأداة المجانية ومكاتب المساعدة.",
+   "reasons": [
+    [
+     "4.2 مليار جنيه",
+     "قيمة للمجتمع على عشر سنوات، هي الأكبر بين البدائل الثلاثة، والأرجح أن تقع بين 1.9 و6.3 مليار"
+    ],
+    [
+     "90%",
+     "من المنشآت الصغيرة والمتوسطة تصدر فواتير إلكترونية في 2031، مقابل 7% إذا بقي الانضمام طوعيًا"
+    ],
+    [
+     "6.3 مليار جنيه",
+     "صافية للموازنة على عشر سنوات، تُحتسب بمعزل عن القيمة للمجتمع لأن الضريبة المستردة تحويل، وتُسترد الكلفة العامة في 2030"
+    ]
+   ],
+   "conditions": "<strong>مع ثلاث ضمانات:</strong> لا غرامات في السنة الأولى لكل موجة من تاريخ إلزامها، ولا فحص بأثر رجعي عن الفترات السابقة للانضمام، ومراجعة منتصف المدة تُعرض على اللجنة في 2029 قبل موجة المنشآت متناهية الصغر."
+  }
+ },
+ "display_note": {
+  "en": "Pages from a sample deck made by the current version of Horus on a fictional engagement: an e-invoicing mandate for smaller firms. The figures are illustrative. Select a page to open it at full size.",
+  "ar": "صفحات من عرض نموذجي وورقة سياسات أعدّهما حورس بنسخته الحالية لمهمة افتراضية: إلزام المنشآت الصغيرة والمتوسطة بالفاتورة الإلكترونية. الأرقام توضيحية. اختاروا أي صفحة لفتحها بحجمها الكامل."
+ }
+}

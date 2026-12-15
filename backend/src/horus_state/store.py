@@ -21,6 +21,7 @@ import yaml
 from . import SCHEMA_VERSION
 from .models import COLLECTIONS, PREFIXES, SINGLETONS
 from .models.records import ID_WIDTH, Event
+from .upgrade import upgrade_record
 
 TEXT_FIELDS = ("title", "name", "statement", "summary", "question", "paraphrase", "content_verbatim", "description", "notes", "quote_text", "citation", "purpose")
 
@@ -127,7 +128,7 @@ class Store:
             raise NotFound(f"{collection}/{record_id or collection} not found")
         with open(path, "r", encoding="utf-8") as handle:
             data = yaml.safe_load(handle) or {}
-        return data
+        return upgrade_record(collection, data)
 
     def exists(self, collection: str, record_id: Optional[str] = None) -> bool:
         try:
@@ -143,8 +144,19 @@ class Store:
         with open(tmp, "w", encoding="utf-8") as handle:
             yaml.safe_dump(_yaml_safe(record), handle, sort_keys=False, allow_unicode=True, default_flow_style=False)
         os.replace(tmp, path)
+        if collection == "engagement":
+            self._stamp_schema(str(record.get("schema_version") or SCHEMA_VERSION))
         self.index_record(record)
         return path
+
+    def _stamp_schema(self, version: str) -> None:
+        """`schema.lock` names the schema version that last wrote the engagement record."""
+        lock = self.root / "schema.lock"
+        try:
+            if not lock.exists() or lock.read_text(encoding="utf-8").strip() != version:
+                lock.write_text(version + "\n", encoding="utf-8")
+        except OSError:
+            pass
 
     def list_ids(self, collection: str) -> list[str]:
         if collection in SINGLETONS:

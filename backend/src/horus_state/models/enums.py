@@ -468,6 +468,9 @@ class AnalysisKind(StrEnum):
     communication_plan = "communication_plan"
     research_memo = "research_memo"
     interview_debrief = "interview_debrief"
+    stakeholder_scan = "stakeholder_scan"  # the scan of every affected group (government, private sector, society) and who represents it
+    consultation_summary = "consultation_summary"  # what the consultations heard, by group, and what changed because of it
+    literature_review = "literature_review"  # the rapid structured review of one question in both languages (horus-evidence literature-review-protocol.md)
     other = "other"
 
 

@@ -1,0 +1,68 @@
+{# Blocks of documents and notes (the brand manual's A4 page, section 09). Every top-level element
+   written here becomes one unit of the flow that paginate.js lays out on A4 sheets, so units stay
+   small: a paragraph, a list, an exhibit, a callout. #}
+{% macro item(it) -%}
+{% if it.lead %}<strong>{{ it.lead|t }}</strong>{% endif %}{% if it.lead and it.text %} {% endif %}{% if it.text %}{{ it.text|t }}{% endif %}
+{%- endmacro %}
+
+{% macro exhibit(ex, mode='doc') %}
+{% set kind = (ex.get('type') or '')|string %}
+{% set series = 'table' if kind == 'table' else 'exhibit' %}
+{% set no = builder.next_exhibit(series) %}
+<figure class="exh exh-{{ series }}" id="{{ series }}-{{ no }}">
+  <figcaption class="exh-cap"><span class="exh-no">{{ L(series) }} {{ no|num }}</span>{% if ex.get('title') %}<span class="exh-title">{{ ex.get('title')|t }}</span>{% endif %}{% if ex.get('unit') %} <span class="exh-unit">{{ ex.get('unit')|t }}</span>{% endif %}</figcaption>
+  {{ builder.exhibit(ex, series ~ '-' ~ no, mode=mode) }}
+  {% set notes = ex.get('notes') %}
+  {% if ex.get('source') or notes %}
+  <p class="exh-src">{% if ex.get('source') %}<span>{{ L('source') }}: {{ ex.get('source')|t }}</span>{% endif %}{% if notes %}{% if notes is string %}<span>{{ notes|t }}</span>{% else %}{% for n in notes %}<span>{{ n|t }}</span>{% endfor %}{% endif %}{% endif %}</p>
+  {% endif %}
+</figure>
+{% endmacro %}
+
+{% macro callout(b) %}
+<aside class="co co-{{ b.kind }}">
+  <span class="tk">{{ callout_label(b.kind) }}</span>
+  {% if b.title %}<p class="co-title">{{ b.title|t }}</p>{% endif %}
+  {% if b.text %}{{ builder.prose(b.text, false) }}{% endif %}
+  {% if b.items %}<ul class="points">{% for it in b.items %}<li>{{ item(it) }}</li>{% endfor %}</ul>{% endif %}
+</aside>
+{% endmacro %}
+
+{% macro figures(list) %}
+<div class="figs figs-{{ list|length }}">
+  {% for f in list %}<div class="fig"><b class="fig-v">{{ f.value|t }}</b><span class="fig-l">{{ f.label|t }}</span>{% if f.source %}<span class="fig-s">{{ f.source|t }}</span>{% endif %}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro block(b, numbered=true) %}
+{% if b.type == 'text' %}
+{{ builder.prose(b.text, numbered) }}
+{% elif b.type == 'bullets' %}
+{% if b.numbered %}<ol class="nums">{% else %}<ul class="points">{% endif %}
+{% for it in b.items %}<li>{{ item(it) }}</li>{% endfor %}
+{% if b.numbered %}</ol>{% else %}</ul>{% endif %}
+{% elif b.type == 'exhibit' %}
+{{ exhibit(b.exhibit) }}
+{% elif b.type == 'callout' %}
+{{ callout(b) }}
+{% elif b.type == 'figures' %}
+{{ figures(b.figures) }}
+{% elif b.type == 'quote' %}
+<blockquote class="qt"><p>{{ b.quote|t }}</p><cite>{{ b.who|t }}</cite></blockquote>
+{% elif b.type == 'page_break' %}
+<div class="pb" data-break></div>
+{% elif b.type == 'subsection' %}
+<h2 class="dh2">{{ b.title|t }}</h2>
+{% for inner in b.blocks %}{{ block(inner, numbered) }}{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% macro sheet_template(meta, doc_type, status_line) %}
+<template id="sheet-tpl">
+  <section class="sheet h-theme-{{ theme }}" data-type="page">
+    <header class="run-head"><span class="st">{{ status_line|t }}</span><span>{{ meta.classification }}</span></header>
+    <div class="sheet-body" data-fit="the page"></div>
+    <footer class="run-foot"><img class="lockup" src="{{ lockup('paper' if theme == 'paper' else 'obsidian') }}" alt="{{ L('horus') }}">{% if meta.illustrative %}<span class="rf-ill">{{ L('illustrative') }}</span>{% endif %}<span class="pg" data-fmt="{{ L('page_of') }}"></span></footer>
+  </section>
+</template>
+{% endmacro %}

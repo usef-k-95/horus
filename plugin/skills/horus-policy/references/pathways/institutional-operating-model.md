@@ -31,18 +31,19 @@ Options are records of kind `operating_model`. The long list is generated from t
 
 ## Appraisal method
 
-Appraisal kind `operating_model`, `pathway: institutional_operating_model`.
+Appraisal kind `operating_model`, `pathway: institutional_operating_model`; method in `../appraisal/operating-model.md`.
 
-- Standards applied: OECD public governance review practice and World Bank institutional assessment practice as method references; the DCLG multi-criteria analysis manual (2009) for scoring; `HMT-Green-Book-2026` for cost delta and transition cost conventions; `IMF-PIMA-2018` where the entity manages public investment.
+- Required on every option, at the depth `proportionality_level` sets: cost-benefit (or cost-effectiveness), distributional, sensitivity and impact simulation (`../appraisal-standard.md`, `../impact-simulation.md`); gaps are recorded as the standard says.
+- Standards applied: OECD public governance review practice and World Bank institutional assessment practice as method references; `HMT-MCDA-2024` for scoring and weights; `HMT-Green-Book-2026` for cost delta, transition cost and optimism-bias conventions; `IMF-PIMA-2018` where the entity manages public investment.
 - Methodology: `mca` with `mixed` where cost deltas are quantified; `proportionality_level` `standard` or `full` for system-wide redesigns.
-- Toolkit modules: `mca` for the criteria matrix and rank robustness; `cba` for cost delta and transition costs over the horizon; `scenarios` for transition risk under different political and fiscal conditions; `report` for the operating-model comparison exhibit.
+- Toolkit: one specification (`../appraisal/model-specification.md`) with cost-delta and transition-cost lines (optimism bias on transition costs), a `stock_flow` component for the backlog or caseload the redesign must clear, `scenarios` for political and fiscal conditions during the transition, and the `mca` block for the design criteria.
 - Method-specific block, required: `operating_model {fit_to_mandate, capability_gap, transition_risk, legal_changes_required[], cost_delta}`.
 - Impact dimensions typically rated: `legal_and_institutional`, `administrative_feasibility`, `political_feasibility`, `fiscal_cost`, `economic_output` where the entity's performance affects a sector, `employment` for staff effects, `digital_and_data` for systems.
 - Common blocks: `baseline` (status quo projected), `impacts[]`, `distributional` (effects on regions, staff groups, clients), `feasibility` with `legal` detailed by instrument, `sensitivity` on transition assumptions, `risks` of scope `implementation`, `legal` and `political`, `monitoring` with governance indicators.
 
 ## Stakeholder emphasis
 
-The entities that gain and lose functions, budgets and staff (interests are structural; stated positions understate them); ministers who lose or gain oversight; the finance ministry (funding model, headcount) and the public service commission (staff transfer rules); unions and staff representatives; the entity's clients and regulated parties; the legislature where a law changes mandates; courts where vires or employment rights are engaged. RAPID is mapped for the decisions that create and govern the entity. Political-economy analysis is central and most of its findings stay in profiles and the internal politics map; deliverables carry implications without naming rivalries.
+The entities that gain and lose functions, budgets and staff (interests are structural; stated positions understate them); ministers who lose or gain oversight; the finance ministry (funding model, headcount) and the public service commission (staff transfer rules); unions and staff representatives; the entity's clients and regulated parties; the legislature where a law changes mandates; courts where vires or employment rights are engaged. RAPID is mapped for the decisions that create and govern the entity. Political-economy analysis is central and most of its findings stay in profiles and the internal politics map; deliverables carry implications without naming rivalries. Scan and consultation rules: `horus-method/references/stakeholder-scan-and-consultation.md`; the appraisal's distributional groups are the scan's affected groups.
 
 ## Core Tier-2 deliverables and structures
 
@@ -79,6 +80,7 @@ BENCHMARKS.md B8 (World Bank materials), B9 (IMF staff paper and board paper con
 - Sensitive judgements about named leaders leaking into client-facing material; they belong in profiles.
 - Benchmarking agencies from different legal traditions without saying what does not transfer.
 - Forgetting the finance ministry and the public service commission until the appraisal; they hold Agree roles on every structural change.
+- Service effects left out: a model is judged by what happens to the backlog, waiting times or compliance it exists to improve, simulated under each option and the status quo improved.
 
 ## Proposed schema additions
 

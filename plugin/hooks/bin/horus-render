@@ -1,0 +1,3 @@
+#!/bin/sh
+# horus-render, by its plain name inside a Horus session (see _run).
+exec "$(dirname "$0")/_run" horus-render horus_render "$@"

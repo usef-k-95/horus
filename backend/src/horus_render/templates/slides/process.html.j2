@@ -1,0 +1,25 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <div class="flow flow-{{ s.steps|length }}{% if s.band %} flow-has-band{% endif %}">
+      <div class="flow-steps">
+        {% for st in s.steps %}
+        <div class="flow-step" data-fit="step {{ loop.index }}">
+          <p class="flow-label"><b>{{ loop.index|two }}</b>{% if st.label %}<i>·</i><span>{{ st.label|t }}</span>{% endif %}</p>
+          <p class="flow-title">{{ st.title|t }}</p>
+          {% if st.text %}<p class="flow-text">{{ st.text|t }}</p>{% endif %}
+          {% if st.items %}<ul class="points small">{% for it in st.items %}<li>{{ it|t }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% if not loop.last %}<div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 44 24" width="44" height="24"><path d="M0 12 H41 M31 2 L41 12 L31 22" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>{% endif %}
+        {% endfor %}
+      </div>
+      {% if s.band %}
+      <div class="band band-{{ s.band.cards|length }}">
+        <p class="band-label">{{ s.band.label|t }}</p>
+        <div class="band-cards">
+          {% for c in s.band.cards %}<div class="band-card" data-fit="band card {{ loop.index }}"><p class="band-title">{{ c.title|t }}</p>{% if c.text %}<p class="band-text">{{ c.text|t }}</p>{% endif %}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+{% endcall %}

@@ -1,0 +1,39 @@
+{
+  "box": "wide",
+  "slide": {
+    "en": {"eyebrow": "05 · Distribution", "title": "Micro firms would carry nearly half the cost of a full mandate, against a quarter under the phased option"},
+    "ar": {"eyebrow": "05 · الأثر التوزيعي", "title": "المنشآت متناهية الصغر تتحمل قرابة نصف تكلفة الإلزام الكامل، مقابل الربع في الإلزام التدريجي"}
+  },
+  "en": {
+    "type": "stacked_bar",
+    "normalize": true,
+    "title": "Share of firms' compliance cost in the first three years, by firm size",
+    "unit": "Per cent of total cost to firms",
+    "categories": ["Option A: voluntary with incentives", "Option B: phased mandate", "Option C: full mandate from day one"],
+    "series": [
+      {"name": "Micro (1 to 9 staff)", "values": [0.12, 0.42, 1.78]},
+      {"name": "Small (10 to 49)", "values": [0.31, 0.71, 1.14]},
+      {"name": "Medium (50 to 199)", "values": [0.47, 0.57, 0.88]}
+    ],
+    "highlight": "Micro (1 to 9 staff)",
+    "sort": "none",
+    "total": true,
+    "source": "Horus distributional analysis. Illustrative figures."
+  },
+  "ar": {
+    "type": "stacked_bar",
+    "normalize": true,
+    "title": "نصيب كل فئة من تكلفة الامتثال على المنشآت في أول ثلاث سنوات، حسب حجم المنشأة",
+    "unit": "نسبة مئوية من إجمالي التكلفة على المنشآت",
+    "categories": ["البديل أ: تطبيق اختياري بحوافز", "البديل ب: إلزام تدريجي", "البديل ج: إلزام كامل من اليوم الأول"],
+    "series": [
+      {"name": "متناهية الصغر (1 إلى 9 عاملين)", "values": [0.12, 0.42, 1.78]},
+      {"name": "صغيرة (10 إلى 49)", "values": [0.31, 0.71, 1.14]},
+      {"name": "متوسطة (50 إلى 199)", "values": [0.47, 0.57, 0.88]}
+    ],
+    "highlight": "متناهية الصغر (1 إلى 9 عاملين)",
+    "sort": "none",
+    "total": true,
+    "source": "تحليل حورس للأثر التوزيعي. أرقام توضيحية."
+  }
+}

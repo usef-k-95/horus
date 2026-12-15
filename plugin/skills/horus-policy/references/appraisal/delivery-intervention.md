@@ -4,6 +4,8 @@ How Horus appraises interventions that improve the delivery of an existing polic
 
 When Horus uses this: transformation and delivery pathway, phase P4, appraisal kind `delivery_intervention`; also for the delivery component of another pathway's preferred option (how a regulation or a service actually reaches its target).
 
+The four analyses and proportionality of `../appraisal-standard.md` apply: the trajectories are the impact simulation (a `stock_flow` or `adoption` component in `model-specification.md`, or the `scenarios` functions for a single series), effort is costed against the value of reaching the target sooner, and incidence says which regions or groups the improvement reaches first.
+
 ## What is being appraised
 
 Options of kind `delivery_intervention`: fixes to the delivery chain (clarifying roles, removing a step, adding capacity at a bottleneck), routines (stocktakes, dashboards, performance dialogues), incentive changes (funding formulas, league tables, consequences), capability building, data and digital fixes, and packages of these. The baseline is the current trajectory of the target indicator if nothing changes, which is rarely flat.
@@ -20,7 +22,7 @@ A trajectory is the time path of the target indicator. Horus always draws three,
 2. **Target series**: the path from today's value to the target by the target year, with `scenarios.trajectory(baseline, target, target_year, shape)`. Shapes: `linear` when effort is steady; `s_curve` when the intervention needs set-up time and then saturates (most capability and system changes); `front_loaded` when quick wins are available and later gains are harder. The target comes from the brief or the `political_directive` decision; the shape is a claim about how delivery works and needs a rationale. The target series is the yardstick for stocktakes: being below it in year two is the early warning.
 3. **Intervention series**: the baseline plus the expected effect of the intervention, with `scenarios.intervention_effect(baseline, effects, decay)`. `effects` is `{year: effect}`, the additive change that starts in that year and persists; `decay` is the fraction of each accumulated effect lost per year (0 for permanent changes, 0.1 to 0.3 for routines that fade without reinforcement). Effect sizes come from precedents in the ledger (`options.precedents`, evidence of kind `estimate` or `finding`) or from the client's own pilots, each an `assumptions` record with `low` and `high`.
 
-Record the three as `delivery.trajectory {baseline_series, target_series, intervention_series}`, one value per year of `time_horizon`, with the unit in the matching impact row. The gap between the intervention series and the target series in the target year is the headline number: it says whether this intervention alone can hit the target or whether a package is needed. Chart with `report.line_chart_svg(path, {"baseline": ..., "target": ..., "with intervention": ...}, title=..., x_labels=years, unit=..., highlight="with intervention")` and write the CSV beside it with `report.write_csv`.
+Record the three as `delivery.trajectory {baseline_series, target_series, intervention_series}`, one value per year of `time_horizon`, with the unit in the matching impact row. The gap between the intervention series and the target series in the target year is the headline number: it says whether this intervention alone can hit the target or whether a package is needed. Chart it as a line exhibit: the run's `simulation_<component>` exhibit draws the counterfactual (dashed) and each intervention; add the target as one more series in the schema of `horus-deliverables/references/exhibits.md`, checked with `horus_render.charts.validate()`, and keep the run's `tables/*.csv` beside it as the data.
 
 Where several interventions act on the same bottleneck, their effects are not additive; model the package's effect directly and say which interactions were assumed. Where interventions act on different links, additive effects are a reasonable first approximation and the caveat says so.
 
@@ -34,7 +36,7 @@ Each intervention depends on things outside it: a legal change, a data feed, a b
 
 ## Sensitivity
 
-Run the trajectory under low, central and high effect sizes (and under a slower start) and report the year the target is reached in each; `montecarlo.simulate` over effect size and start year gives the probability of hitting the target by the target year, which is what a delivery unit wants to know; `montecarlo.tornado` ranks what matters. Record method and `robustness` in `sensitivity`.
+Run the trajectory under low, central and high effect sizes (and under a slower start) and report the year the target is reached in each; the probability of hitting the target by the target year, which is what a delivery unit wants to know, comes from the run's Monte Carlo on an `outcomes` entry (or `montecarlo.simulate` over effect size and start year for a single series), and the tornado ranks what matters. Record method and `robustness` in `sensitivity`.
 
 ## Common blocks
 
@@ -50,4 +52,4 @@ A flat baseline when the trend is moving; a target with no trajectory shape (and
 
 Proposed schema additions: give `delivery.effort` a fixed shape, `{money {one_off, recurring, unit}, fte[] {role, count}, leadership_attention}`, and `delivery.dependencies[]` the shape `{dependency, owner: → STK, needed_by, risk: → RSK}`.
 
-Source: Barber, Instruction to Deliver (2007) and Barber, Moffit and Kihn, Deliverology 101 (2011) for aspiration, delivery chain, trajectories and routines; McKinsey Center for Government, "Delivering for citizens: How to triple the success rate of government transformations" (2018); OECD DAC evaluation criteria for the monitoring and evaluation framing.
+Source: Barber, Instruction to Deliver (2007) and Barber, Moffit and Kihn, Deliverology 101 (2011) for aspiration, delivery chain, trajectories and routines; McKinsey Center for Government, "Delivering for citizens: How to triple the success rate of government transformations" (2018); OECD, Better Criteria for Better Evaluation (2019), and HM Treasury, Magenta Book (May 2026), for the monitoring and evaluation framing.

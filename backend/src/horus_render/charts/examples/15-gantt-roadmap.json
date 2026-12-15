@@ -1,0 +1,63 @@
+{
+  "box": "wide",
+  "slide": {
+    "en": {"eyebrow": "07 · Implementation", "title": "The mandate can reach every small firm by mid-2029 if the Minister decides the sequence by March 2027"},
+    "ar": {"eyebrow": "07 · التنفيذ", "title": "يمكن أن يشمل الإلزام كل المنشآت الصغيرة بحلول منتصف 2029 إذا حسم الوزير التسلسل قبل مارس 2027"}
+  },
+  "en": {
+    "type": "gantt",
+    "title": "Option B: implementation roadmap",
+    "unit": "2027 to 2029",
+    "phases": [
+      {"label": "Prepare", "start": "2027-Q1", "end": "2027-Q3"},
+      {"label": "Phase 1: medium firms", "start": "2027-Q4", "end": "2028-Q2"},
+      {"label": "Phase 2: small firms", "start": "2028-Q3", "end": "2028-Q4"},
+      {"label": "Phase 3: micro firms", "start": "2029-Q1", "end": "2029-Q4", "highlight": true}
+    ],
+    "tasks": [
+      {"group": "Rules", "label": "Ministerial decree and guidance", "start": "2027-02", "end": "2027-06"},
+      {"group": "Rules", "label": "Penalty waiver for first-year errors", "start": "2028-07", "end": "2029-06"},
+      {"group": "Platform", "label": "Build and test the free invoicing tool", "start": "2027-01", "end": "2027-09"},
+      {"group": "Platform", "label": "Scale capacity for micro firms", "start": "2028-04", "end": "2028-12", "highlight": true},
+      {"group": "Support for firms", "label": "Help desks in 12 governorates", "start": "2027-07", "end": "2029-09"},
+      {"group": "Support for firms", "label": "Set-up grants for micro firms", "start": "2028-10", "end": "2029-09", "highlight": true}
+    ],
+    "milestones": [
+      {"label": "Minister decides the sequence", "date": "2027-03", "kind": "decision"},
+      {"label": "Medium firms mandated", "date": "2027-10"},
+      {"label": "Small firms mandated", "date": "2028-07"},
+      {"label": "Go or wait for micro firms", "date": "2028-11", "kind": "decision"},
+      {"label": "Micro firms mandated", "date": "2029-07"}
+    ],
+    "today": "2027-01-20",
+    "source": "Horus implementation plan. Illustrative dates."
+  },
+  "ar": {
+    "type": "gantt",
+    "title": "البديل ب: خارطة طريق التنفيذ",
+    "unit": "2027 إلى 2029",
+    "phases": [
+      {"label": "التحضير", "start": "2027-Q1", "end": "2027-Q3"},
+      {"label": "المرحلة 1: المنشآت المتوسطة", "start": "2027-Q4", "end": "2028-Q2"},
+      {"label": "المرحلة 2: الصغيرة", "start": "2028-Q3", "end": "2028-Q4"},
+      {"label": "المرحلة 3: متناهية الصغر", "start": "2029-Q1", "end": "2029-Q4", "highlight": true}
+    ],
+    "tasks": [
+      {"group": "القواعد", "label": "القرار الوزاري والدليل الإرشادي", "start": "2027-02", "end": "2027-06"},
+      {"group": "القواعد", "label": "إعفاء من غرامات أخطاء السنة الأولى", "start": "2028-07", "end": "2029-06"},
+      {"group": "المنصة", "label": "بناء أداة الفوترة المجانية واختبارها", "start": "2027-01", "end": "2027-09"},
+      {"group": "المنصة", "label": "توسعة الطاقة للمنشآت متناهية الصغر", "start": "2028-04", "end": "2028-12", "highlight": true},
+      {"group": "دعم المنشآت", "label": "مكاتب مساعدة في 12 محافظة", "start": "2027-07", "end": "2029-09"},
+      {"group": "دعم المنشآت", "label": "منح تأسيس للمنشآت متناهية الصغر", "start": "2028-10", "end": "2029-09", "highlight": true}
+    ],
+    "milestones": [
+      {"label": "الوزير يحسم التسلسل", "date": "2027-03", "kind": "decision"},
+      {"label": "إلزام المنشآت المتوسطة", "date": "2027-10"},
+      {"label": "إلزام المنشآت الصغيرة", "date": "2028-07"},
+      {"label": "المضي أو التريث مع متناهية الصغر", "date": "2028-11", "kind": "decision"},
+      {"label": "إلزام المنشآت متناهية الصغر", "date": "2029-07"}
+    ],
+    "today": "2027-01-20",
+    "source": "خطة حورس للتنفيذ. تواريخ توضيحية."
+  }
+}

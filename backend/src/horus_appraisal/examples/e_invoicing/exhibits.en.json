@@ -1,0 +1,1428 @@
+[
+ {
+  "id": "npv_by_option",
+  "purpose": "which option is worth most to society",
+  "spec": {
+   "type": "bar",
+   "title": "Net present social value by option against the counterfactual",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "A. Voluntary, with incentives",
+    "B. Phased mandate, free tool",
+    "C. Immediate mandate"
+   ],
+   "series": [
+    {
+     "name": "Net present social value",
+     "values": [
+      2090.0,
+      4150.0,
+      -1540.0
+     ]
+    }
+   ],
+   "highlight": "B. Phased mandate, free tool",
+   "sort": "none",
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "notes": [
+    "Discounted at 10% a year in real terms.",
+    "B. Phased mandate, free tool: >99% of simulations return more than they cost."
+   ]
+  }
+ },
+ {
+  "id": "costs_and_benefits",
+  "purpose": "the scale of costs against benefits",
+  "spec": {
+   "type": "bar",
+   "title": "Costs and benefits by option against the counterfactual",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "A. Voluntary, with incentives",
+    "B. Phased mandate, free tool",
+    "C. Immediate mandate"
+   ],
+   "series": [
+    {
+     "name": "Costs",
+     "values": [
+      714.0,
+      2990.0,
+      10900.0
+     ]
+    },
+    {
+     "name": "Benefits",
+     "values": [
+      2800.0,
+      7140.0,
+      9400.0
+     ]
+    }
+   ],
+   "highlight": {
+    "series": "Benefits",
+    "category": "B. Phased mandate, free tool"
+   },
+   "sort": "none",
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "npv_build_A",
+  "purpose": "what the net present value is made of",
+  "spec": {
+   "type": "waterfall",
+   "title": "How the net present social value builds up: A. Voluntary, with incentives",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "Time saved by firms",
+    "Lower tax administration costs",
+    "Total benefits",
+    "Firms: set-up",
+    "Firms: running costs",
+    "Platform running costs",
+    "Free invoicing tool",
+    "Awareness campaign",
+    "Risk: Free tool delivered late",
+    "Net present social value"
+   ],
+   "series": [
+    {
+     "name": "present value",
+     "values": [
+      2640.0,
+      164.0,
+      null,
+      -248.0,
+      -80.3,
+      -68.1,
+      -215.0,
+      -82.1,
+      -20.9,
+      null
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "notes": [
+    "Transfers between parties are left out of the social total: Recovered VAT (transfer), Incentive payments (transfer)."
+   ]
+  }
+ },
+ {
+  "id": "npv_build_B",
+  "purpose": "what the net present value is made of",
+  "spec": {
+   "type": "waterfall",
+   "title": "How the net present social value builds up: B. Phased mandate, free tool",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "Time saved by firms",
+    "Lower tax administration costs",
+    "Total benefits",
+    "Firms: set-up",
+    "Firms: running costs",
+    "Platform upgrade",
+    "Platform running costs",
+    "Free invoicing tool",
+    "Help desks",
+    "Enforcement",
+    "Risk: Platform failure at peak filing",
+    "Risk: Free tool delivered late",
+    "Net present social value"
+   ],
+   "series": [
+    {
+     "name": "present value",
+     "values": [
+      6770.0,
+      377.0,
+      null,
+      -723.0,
+      -915.0,
+      -600.0,
+      -141.0,
+      -215.0,
+      -164.0,
+      -196.0,
+      -16.2,
+      -20.9,
+      null
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "notes": [
+    "Transfers between parties are left out of the social total: Recovered VAT (transfer)."
+   ]
+  }
+ },
+ {
+  "id": "npv_build_C",
+  "purpose": "what the net present value is made of",
+  "spec": {
+   "type": "waterfall",
+   "title": "How the net present social value builds up: C. Immediate mandate",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "Time saved by firms",
+    "Lower tax administration costs",
+    "Total benefits",
+    "Firms: set-up",
+    "Firms: running costs",
+    "Platform upgrade",
+    "Platform running costs",
+    "Enforcement",
+    "Risk: Platform failure at peak filing",
+    "Risk: Legal challenge to the mandate",
+    "Net present social value"
+   ],
+   "series": [
+    {
+     "name": "present value",
+     "values": [
+      8850.0,
+      553.0,
+      null,
+      -4200.0,
+      -5490.0,
+      -600.0,
+      -230.0,
+      -318.0,
+      -16.2,
+      -91.0,
+      null
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "notes": [
+    "Transfers between parties are left out of the social total: Recovered VAT (transfer)."
+   ]
+  }
+ },
+ {
+  "id": "npv_range",
+  "purpose": "how sure the ranking is",
+  "spec": {
+   "type": "range",
+   "title": "Range of net present social value in the simulations",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "A. Voluntary, with incentives",
+    "B. Phased mandate, free tool",
+    "C. Immediate mandate"
+   ],
+   "series": [
+    {
+     "name": "Low (P10)",
+     "values": [
+      1100.0,
+      1870.0,
+      -5180.0
+     ]
+    },
+    {
+     "name": "High (P90)",
+     "values": [
+      3070.0,
+      6310.0,
+      1210.0
+     ]
+    }
+   ],
+   "sort": "none",
+   "notes": [
+    "Median: A. Voluntary, with incentives 1,970, B. Phased mandate, free tool 3,890, C. Immediate mandate -2,130."
+   ],
+   "source": "Horus Monte Carlo simulation (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "npv_distribution_A",
+  "purpose": "the spread of outcomes and the chance of a positive return",
+  "spec": {
+   "type": "histogram",
+   "title": "Distribution of net present social value: A. Voluntary, with incentives, 20,000 simulations",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "bins": {
+    "edges": [
+     403.016,
+     538.014,
+     673.011,
+     808.009,
+     943.006,
+     1078.0,
+     1213.0,
+     1348.0,
+     1483.0,
+     1617.99,
+     1752.99,
+     1887.99,
+     2022.99,
+     2157.98,
+     2292.98,
+     2427.98,
+     2562.98,
+     2697.97,
+     2832.97,
+     2967.97,
+     3102.97,
+     3237.96,
+     3372.96,
+     3507.96,
+     3642.95,
+     3777.95,
+     3912.95,
+     4047.95,
+     4182.94,
+     4317.94,
+     4452.94
+    ],
+    "counts": [
+     199,
+     205,
+     292,
+     474,
+     703,
+     906,
+     1076,
+     1196,
+     1330,
+     1429,
+     1378,
+     1429,
+     1280,
+     1242,
+     1165,
+     1027,
+     869,
+     801,
+     610,
+     485,
+     456,
+     329,
+     254,
+     203,
+     161,
+     148,
+     94,
+     61,
+     54,
+     144
+    ]
+   },
+   "threshold": 0,
+   "probability": 0.99,
+   "markers": [
+    {
+     "value": 1099.0,
+     "label": "P10"
+    },
+    {
+     "value": 1965.0,
+     "label": "Median",
+     "emphasis": true
+    },
+    {
+     "value": 3074.0,
+     "label": "P90"
+    }
+   ],
+   "probability_label": "or more of simulations return more than they cost",
+   "source": "Horus Monte Carlo simulation (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "npv_distribution_B",
+  "purpose": "the spread of outcomes and the chance of a positive return",
+  "spec": {
+   "type": "histogram",
+   "title": "Distribution of net present social value: B. Phased mandate, free tool, 20,000 simulations",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "bins": {
+    "edges": [
+     338.672,
+     623.595,
+     908.519,
+     1193.44,
+     1478.37,
+     1763.29,
+     2048.21,
+     2333.14,
+     2618.06,
+     2902.98,
+     3187.91,
+     3472.83,
+     3757.75,
+     4042.68,
+     4327.6,
+     4612.52,
+     4897.45,
+     5182.37,
+     5467.29,
+     5752.21,
+     6037.14,
+     6322.06,
+     6606.98,
+     6891.91,
+     7176.83,
+     7461.75,
+     7746.68,
+     8031.6,
+     8316.52,
+     8601.45,
+     8886.37
+    ],
+    "counts": [
+     205,
+     193,
+     299,
+     440,
+     623,
+     713,
+     893,
+     1015,
+     1122,
+     1230,
+     1329,
+     1354,
+     1316,
+     1252,
+     1198,
+     1146,
+     947,
+     821,
+     734,
+     677,
+     515,
+     466,
+     376,
+     287,
+     219,
+     172,
+     122,
+     106,
+     67,
+     163
+    ]
+   },
+   "threshold": 0,
+   "probability": 0.99,
+   "markers": [
+    {
+     "value": 1874.0,
+     "label": "P10"
+    },
+    {
+     "value": 3886.0,
+     "label": "Median",
+     "emphasis": true
+    },
+    {
+     "value": 6308.0,
+     "label": "P90"
+    }
+   ],
+   "probability_label": "or more of simulations return more than they cost",
+   "source": "Horus Monte Carlo simulation (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "npv_distribution_C",
+  "purpose": "the spread of outcomes and the chance of a positive return",
+  "spec": {
+   "type": "histogram",
+   "title": "Distribution of net present social value: C. Immediate mandate, 20,000 simulations",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "bins": {
+    "edges": [
+     -8038.59,
+     -7607.41,
+     -7176.23,
+     -6745.06,
+     -6313.88,
+     -5882.7,
+     -5451.52,
+     -5020.34,
+     -4589.16,
+     -4157.99,
+     -3726.81,
+     -3295.63,
+     -2864.45,
+     -2433.27,
+     -2002.09,
+     -1570.92,
+     -1139.74,
+     -708.56,
+     -277.382,
+     153.796,
+     584.974,
+     1016.15,
+     1447.33,
+     1878.51,
+     2309.69,
+     2740.87,
+     3172.04,
+     3603.22,
+     4034.4,
+     4465.58,
+     4896.76
+    ],
+    "counts": [
+     175,
+     132,
+     196,
+     262,
+     336,
+     547,
+     612,
+     822,
+     946,
+     1126,
+     1208,
+     1276,
+     1363,
+     1426,
+     1329,
+     1279,
+     1175,
+     1103,
+     930,
+     814,
+     669,
+     534,
+     454,
+     364,
+     263,
+     206,
+     141,
+     105,
+     62,
+     145
+    ]
+   },
+   "threshold": 0,
+   "probability": 0.203,
+   "markers": [
+    {
+     "value": -5183.0,
+     "label": "P10"
+    },
+    {
+     "value": -2126.0,
+     "label": "Median",
+     "emphasis": true
+    },
+    {
+     "value": 1213.0,
+     "label": "P90"
+    }
+   ],
+   "probability_label": "of simulations return more than they cost",
+   "source": "Horus Monte Carlo simulation (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "cumulative_npv_fan_B",
+  "purpose": "when the leading option pays back, with its uncertainty",
+  "spec": {
+   "type": "line",
+   "title": "Cumulative net present social value over time: B. Phased mandate, free tool",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "categories": [
+    "2027",
+    "2028",
+    "2029",
+    "2030",
+    "2031",
+    "2032",
+    "2033",
+    "2034",
+    "2035",
+    "2036"
+   ],
+   "series": [
+    {
+     "name": "Median",
+     "values": [
+      -748.0,
+      -803.0,
+      -700.0,
+      -115.0,
+      610.0,
+      1400.0,
+      2110.0,
+      2760.0,
+      3350.0,
+      3890.0
+     ]
+    }
+   ],
+   "bands": [
+    {
+     "name": "8 in 10 simulations",
+     "low": [
+      -853.0,
+      -940.0,
+      -1030.0,
+      -748.0,
+      -334.0,
+      193.0,
+      675.0,
+      1110.0,
+      1510.0,
+      1870.0
+     ],
+     "high": [
+      -668.0,
+      -672.0,
+      -340.0,
+      598.0,
+      1690.0,
+      2810.0,
+      3820.0,
+      4740.0,
+      5570.0,
+      6310.0
+     ]
+    },
+    {
+     "name": "Half of simulations",
+     "low": [
+      -803.0,
+      -874.0,
+      -881.0,
+      -456.0,
+      102.0,
+      743.0,
+      1330.0,
+      1860.0,
+      2340.0,
+      2770.0
+     ],
+     "high": [
+      -702.0,
+      -733.0,
+      -518.0,
+      243.0,
+      1150.0,
+      2100.0,
+      2970.0,
+      3750.0,
+      4450.0,
+      5090.0
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "type": "line",
+     "value": 0,
+     "label": "Break-even"
+    }
+   ],
+   "source": "Horus Monte Carlo simulation (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "tornado_A",
+  "purpose": "which assumptions drive the answer",
+  "spec": {
+   "type": "tornado",
+   "title": "Net present social value when one assumption moves to its low or high value: A. Voluntary, with incentives",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "base": 2090.0,
+   "categories": [
+    "Hours saved per invoice",
+    "Invoices per firm",
+    "Spontaneous joining with incentives",
+    "Cost of staff time",
+    "Running cost, free tool",
+    "Running cost, commercial software",
+    "Most firms that would join with incentives",
+    "Joining by imitation with incentives"
+   ],
+   "series": [
+    {
+     "name": "Low value of the assumption",
+     "values": [
+      882.0,
+      1300.0,
+      1330.0,
+      1560.0,
+      2450.0,
+      1820.0,
+      1620.0,
+      1710.0
+     ],
+     "labels": [
+      "×0.5–0.6",
+      "×0.7",
+      "2%",
+      "×0.8",
+      "×0.5–0.75",
+      "×0.67–0.75",
+      "65%",
+      "20%"
+     ]
+    },
+    {
+     "name": "High value of the assumption",
+     "values": [
+      3300.0,
+      2880.0,
+      2630.0,
+      2750.0,
+      1370.0,
+      2630.0,
+      2400.0,
+      2480.0
+     ],
+     "labels": [
+      "×1.4–1.5",
+      "×1.3",
+      "6%",
+      "×1.2",
+      "×1.5–2",
+      "×1.5–1.7",
+      "90%",
+      "40%"
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model, one-way sensitivity (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "tornado_B",
+  "purpose": "which assumptions drive the answer",
+  "spec": {
+   "type": "tornado",
+   "title": "Net present social value when one assumption moves to its low or high value: B. Phased mandate, free tool",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "base": 4150.0,
+   "categories": [
+    "Hours saved per invoice",
+    "Invoices per firm",
+    "Cost of staff time",
+    "Running cost, free tool",
+    "Compliance under a phased mandate",
+    "Set-up cost, free tool",
+    "Discount rate",
+    "Running cost, commercial software"
+   ],
+   "series": [
+    {
+     "name": "Low value of the assumption",
+     "values": [
+      1100.0,
+      2120.0,
+      2800.0,
+      4810.0,
+      3120.0,
+      4470.0,
+      4700.0,
+      3880.0
+     ],
+     "labels": [
+      "×0.5–0.6",
+      "×0.7",
+      "×0.8",
+      "×0.5–0.75",
+      "75%",
+      "×0.5–0.8",
+      "8%",
+      "×0.67–0.75"
+     ]
+    },
+    {
+     "name": "High value of the assumption",
+     "values": [
+      7200.0,
+      6180.0,
+      5830.0,
+      2870.0,
+      4630.0,
+      3340.0,
+      3670.0,
+      4690.0
+     ],
+     "labels": [
+      "×1.4–1.5",
+      "×1.3",
+      "×1.2",
+      "×1.5–2",
+      "97%",
+      "×1.5–2.5",
+      "12%",
+      "×1.5–1.7"
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model, one-way sensitivity (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "tornado_C",
+  "purpose": "which assumptions drive the answer",
+  "spec": {
+   "type": "tornado",
+   "title": "Net present social value when one assumption moves to its low or high value: C. Immediate mandate",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "base": -1540.0,
+   "categories": [
+    "Hours saved per invoice",
+    "Invoices per firm",
+    "Running cost, commercial software",
+    "Cost of staff time",
+    "Set-up cost, commercial software",
+    "Extra set-up cost when rushed",
+    "Tax administration saving per firm",
+    "Discount rate"
+   ],
+   "series": [
+    {
+     "name": "Low value of the assumption",
+     "values": [
+      -5600.0,
+      -4200.0,
+      79.5,
+      -3310.0,
+      -621.0,
+      -1000.0,
+      -1860.0,
+      -1280.0
+     ],
+     "labels": [
+      "×0.5–0.6",
+      "×0.7",
+      "×0.67–0.75",
+      "×0.8",
+      "×0.75–0.83",
+      "10%",
+      "×0.33–0.6",
+      "8%"
+     ]
+    },
+    {
+     "name": "High value of the assumption",
+     "values": [
+      2510.0,
+      1110.0,
+      -4790.0,
+      653.0,
+      -4130.0,
+      -2450.0,
+      -1230.0,
+      -1780.0
+     ],
+     "labels": [
+      "×1.4–1.5",
+      "×1.3",
+      "×1.5–1.7",
+      "×1.2",
+      "×1.5–1.7",
+      "50%",
+      "×1.4–1.7",
+      "12%"
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model, one-way sensitivity (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "annotations": [
+    {
+     "type": "line",
+     "value": 0,
+     "label": "Break-even"
+    }
+   ]
+  }
+ },
+ {
+  "id": "simulation_uptake",
+  "purpose": "how the outcome moves over time under each option and the counterfactual",
+  "spec": {
+   "type": "line",
+   "title": "Firms issuing e-invoices",
+   "categories": [
+    "2027",
+    "2028",
+    "2029",
+    "2030",
+    "2031",
+    "2032",
+    "2033",
+    "2034",
+    "2035",
+    "2036"
+   ],
+   "series": [
+    {
+     "name": "Counterfactual",
+     "values": [
+      3.86,
+      4.56,
+      5.36,
+      6.27,
+      7.29,
+      8.45,
+      9.74,
+      11.2,
+      12.8,
+      14.5
+     ],
+     "dash": true
+    },
+    {
+     "name": "A. Voluntary, with incentives",
+     "values": [
+      6.75,
+      11.1,
+      16.5,
+      22.8,
+      29.7,
+      37.1,
+      44.4,
+      51.2,
+      57.4,
+      62.6
+     ]
+    },
+    {
+     "name": "B. Phased mandate, free tool",
+     "values": [
+      3.86,
+      4.97,
+      11.2,
+      51.7,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0
+     ]
+    },
+    {
+     "name": "C. Immediate mandate",
+     "values": [
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0
+     ]
+    }
+   ],
+   "highlight": "B. Phased mandate, free tool",
+   "source": "Horus impact simulation (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "unit": "Per cent",
+   "value_format": "percent"
+  }
+ },
+ {
+  "id": "incidence_by_group",
+  "purpose": "who gains and who pays, per member of each group",
+  "spec": {
+   "type": "bar",
+   "title": "Net effect by group",
+   "unit": "EGP per firm, present value",
+   "categories": [
+    "Micro firms",
+    "Small firms",
+    "Medium firms"
+   ],
+   "series": [
+    {
+     "name": "A. Voluntary, with incentives",
+     "values": [
+      -657.0,
+      -4380.0,
+      11600.0
+     ]
+    },
+    {
+     "name": "B. Phased mandate, free tool",
+     "values": [
+      -3290.0,
+      -19900.0,
+      36200.0
+     ]
+    },
+    {
+     "name": "C. Immediate mandate",
+     "values": [
+      -17500.0,
+      -67900.0,
+      -3010.0
+     ]
+    }
+   ],
+   "highlight": {
+    "series": "B. Phased mandate, free tool"
+   },
+   "sort": "none",
+   "source": "Horus distributional analysis (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "burden_by_group",
+  "purpose": "whether the burden is proportionate across groups (the SME test)",
+  "spec": {
+   "type": "bar",
+   "title": "Cost as a share of turnover by group",
+   "unit": "Per cent",
+   "value_format": {
+    "kind": "share",
+    "decimals": 2
+   },
+   "categories": [
+    "Micro firms",
+    "Small firms",
+    "Medium firms"
+   ],
+   "series": [
+    {
+     "name": "A. Voluntary, with incentives",
+     "values": [
+      0.000699,
+      0.000381,
+      0.000165
+     ]
+    },
+    {
+     "name": "B. Phased mandate, free tool",
+     "values": [
+      0.00159,
+      0.00104,
+      0.000486
+     ]
+    },
+    {
+     "name": "C. Immediate mandate",
+     "values": [
+      0.00563,
+      0.00217,
+      0.000616
+     ]
+    }
+   ],
+   "highlight": {
+    "series": "B. Phased mandate, free tool"
+   },
+   "sort": "none",
+   "source": "Horus distributional analysis (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "fiscal_cumulative",
+  "purpose": "what each option does to the public budget over time",
+  "spec": {
+   "type": "line",
+   "title": "Cumulative net effect on the public budget",
+   "unit": "EGP million, real terms, 2027 to 2036, 2026 prices",
+   "categories": [
+    "2027",
+    "2028",
+    "2029",
+    "2030",
+    "2031",
+    "2032",
+    "2033",
+    "2034",
+    "2035",
+    "2036"
+   ],
+   "series": [
+    {
+     "name": "A. Voluntary, with incentives",
+     "values": [
+      -96.6,
+      -63.6,
+      83.2,
+      368.0,
+      776.0,
+      1320.0,
+      1980.0,
+      2780.0,
+      3670.0,
+      4650.0
+     ]
+    },
+    {
+     "name": "B. Phased mandate, free tool",
+     "values": [
+      -760.0,
+      -744.0,
+      -127.0,
+      1260.0,
+      3000.0,
+      4720.0,
+      6410.0,
+      8060.0,
+      9690.0,
+      11300.0
+     ]
+    },
+    {
+     "name": "C. Immediate mandate",
+     "values": [
+      902.0,
+      2480.0,
+      4020.0,
+      5570.0,
+      7090.0,
+      8580.0,
+      10100.0,
+      11500.0,
+      12900.0,
+      14300.0
+     ]
+    }
+   ],
+   "highlight": "B. Phased mandate, free tool",
+   "annotations": [
+    {
+     "type": "line",
+     "value": 0,
+     "label": "Break-even"
+    }
+   ],
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "scenarios",
+  "purpose": "whether the ranking survives other futures",
+  "spec": {
+   "type": "heatmap",
+   "title": "Net present social value under each scenario",
+   "unit": "EGP million, present value, 2027 to 2036, 2026 prices",
+   "rows": [
+    "Slower voluntary joining",
+    "Set-up costs half as high again",
+    "Weaker compliance with a mandate"
+   ],
+   "cols": [
+    "A. Voluntary, with incentives",
+    "B. Phased mandate, free tool",
+    "C. Immediate mandate"
+   ],
+   "values": [
+    [
+     1600.0,
+     4110.0,
+     -1590.0
+    ],
+    [
+     1970.0,
+     3790.0,
+     -3640.0
+    ],
+    [
+     2090.0,
+     2780.0,
+     -1630.0
+    ]
+   ],
+   "scale": "diverging",
+   "midpoint": 0,
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "mca_scores",
+  "purpose": "how the options compare on what cannot all be monetised",
+  "spec": {
+   "type": "heatmap",
+   "title": "Options against the criteria",
+   "unit": "Score from 0 (weakest) to 1 (strongest)",
+   "rows": [
+    "A. Voluntary, with incentives",
+    "B. Phased mandate, free tool",
+    "C. Immediate mandate"
+   ],
+   "cols": [
+    "Net value to society",
+    "Effect on the public budget",
+    "Cost per micro firm",
+    "Deliverability",
+    "Legal readiness"
+   ],
+   "values": [
+    [
+     0.64,
+     0.0,
+     1.0,
+     0.75,
+     1.0
+    ],
+    [
+     1.0,
+     0.54,
+     0.82,
+     0.75,
+     0.75
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.25,
+     0.25
+    ]
+   ],
+   "highlight": "B. Phased mandate, free tool",
+   "decimals": 2,
+   "source": "Horus multi-criteria assessment (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "appraisal_summary",
+  "purpose": "the comparison in one table",
+  "spec": {
+   "type": "table",
+   "title": "Appraisal summary",
+   "columns": [
+    "Option",
+    "Present value of costs (EGP million)",
+    "Present value of benefits (EGP million)",
+    "Net present social value (EGP million)",
+    "Benefit-cost ratio",
+    "Range, 8 in 10 simulations"
+   ],
+   "rows": [
+    {
+     "label": "A. Voluntary, with incentives",
+     "cells": [
+      "714",
+      "2,800",
+      "2,090",
+      "3.9",
+      "1,100 to 3,070"
+     ]
+    },
+    {
+     "label": "B. Phased mandate, free tool",
+     "cells": [
+      "3,000",
+      "7,100",
+      "4,200",
+      "2.4",
+      "1,900 to 6,300"
+     ]
+    },
+    {
+     "label": "C. Immediate mandate",
+     "cells": [
+      "11,000",
+      "9,400",
+      "-1,500",
+      "0.86",
+      "-5,200 to 1,200"
+     ]
+    }
+   ],
+   "highlight_row": 2,
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures.",
+   "notes": [
+    "Discounted at 10% a year in real terms.",
+    "Figures are rounded, so they may not add up."
+   ]
+  }
+ },
+ {
+  "id": "key_assumptions",
+  "purpose": "the assumptions behind the numbers, traced to the register",
+  "spec": {
+   "type": "table",
+   "title": "Assumptions that move the result most",
+   "columns": [
+    "Assumption",
+    "Value",
+    "Range",
+    "Basis",
+    "Record"
+   ],
+   "rows": [
+    {
+     "label": "Hours saved per invoice",
+     "cells": [
+      "0.03 / 0.04 / 0.05 hour per invoice",
+      "0.015 / 0.02 / 0.03 to 0.045 / 0.06 / 0.07",
+      "expert_judgement",
+      "ASM-015…ASM-017"
+     ]
+    },
+    {
+     "label": "Invoices per firm",
+     "cells": [
+      "600 / 3,000 / 15,000 invoice per firm a year",
+      "420 / 2,100 / 10,500 to 780 / 3,900 / 19,500",
+      "expert_judgement",
+      "ASM-012…ASM-014"
+     ]
+    },
+    {
+     "label": "Cost of staff time",
+     "cells": [
+      "60 / 90 / 140 EGP per hour",
+      "48 / 72 / 112 to 75 / 112 / 175",
+      "expert_judgement",
+      "ASM-018…ASM-020"
+     ]
+    },
+    {
+     "label": "Running cost, free tool",
+     "cells": [
+      "300 / 2,000 / 20,000 EGP per firm a year",
+      "150 / 1,200 / 15,000 to 600 / 3,500 / 30,000",
+      "expert_judgement",
+      "ASM-037…ASM-039"
+     ]
+    },
+    {
+     "label": "Compliance under a phased mandate",
+     "cells": [
+      "0.9 fraction",
+      "0.75 to 0.97",
+      "expert_judgement",
+      "ASM-050"
+     ]
+    },
+    {
+     "label": "Set-up cost, free tool",
+     "cells": [
+      "1,000 / 6,000 / 100,000 EGP per firm",
+      "500 / 4,000 / 80,000 to 2,500 / 10,000 / 150,000",
+      "expert_judgement",
+      "ASM-031…ASM-033"
+     ]
+    },
+    {
+     "label": "Discount rate",
+     "cells": [
+      "0.1 fraction a year",
+      "0.08 to 0.12",
+      "convention",
+      "ASM-001"
+     ]
+    },
+    {
+     "label": "Running cost, commercial software",
+     "cells": [
+      "1,500 / 6,000 / 24,000 EGP per firm a year",
+      "1,000 / 4,500 / 18,000 to 2,500 / 9,000 / 36,000",
+      "expert_judgement",
+      "ASM-034…ASM-036"
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ },
+ {
+  "id": "switching_values",
+  "purpose": "what would have to be true for the answer to change",
+  "spec": {
+   "type": "table",
+   "title": "Values at which the answer changes",
+   "columns": [
+    "Assumption",
+    "Value",
+    "Switching value",
+    "Within the stated range"
+   ],
+   "rows": [
+    {
+     "label": "Discount rate",
+     "cells": [
+      "0.1",
+      "None in the range searched",
+      "–"
+     ]
+    },
+    {
+     "label": "Invoices per firm",
+     "cells": [
+      "600 / 3,000 / 15,000",
+      "×0.39",
+      "No"
+     ]
+    },
+    {
+     "label": "Hours saved per invoice",
+     "cells": [
+      "0.03 / 0.04 / 0.05",
+      "×0.39",
+      "No"
+     ]
+    },
+    {
+     "label": "Cost of staff time",
+     "cells": [
+      "60 / 90 / 140",
+      "×0.39",
+      "No"
+     ]
+    },
+    {
+     "label": "Tax administration saving per firm",
+     "cells": [
+      "150 / 600 / 2,500",
+      "None in the range searched",
+      "–"
+     ]
+    },
+    {
+     "label": "Unpaid VAT per firm",
+     "cells": [
+      "4,000 / 30,000 / 120,000",
+      "None in the range searched",
+      "–"
+     ]
+    },
+    {
+     "label": "Share of the VAT gap closed",
+     "cells": [
+      "0.5",
+      "None in the range searched",
+      "–"
+     ]
+    },
+    {
+     "label": "Set-up cost, commercial software",
+     "cells": [
+      "6,000 / 25,000 / 120,000",
+      "None in the range searched",
+      "–"
+     ]
+    },
+    {
+     "label": "Set-up cost, free tool",
+     "cells": [
+      "1,000 / 6,000 / 100,000",
+      "×5",
+      "No"
+     ]
+    },
+    {
+     "label": "Running cost, commercial software",
+     "cells": [
+      "1,500 / 6,000 / 24,000",
+      "None in the range searched",
+      "–"
+     ]
+    }
+   ],
+   "source": "Horus cost-benefit model (horus_appraisal 2.0.0, spec fa628094, seed 20261213). Illustrative figures."
+  }
+ }
+]

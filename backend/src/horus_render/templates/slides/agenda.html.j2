@@ -1,0 +1,14 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <ol class="agenda agenda-{{ s.items|length }}{% if s.current %} has-current{% endif %}">
+      {% for it in s.items %}
+      <li class="{% if s.current == loop.index %}on{% elif s.current and loop.index < s.current %}done{% endif %}">
+        <span class="ag-no">{{ loop.index|two }}</span>
+        <span class="ag-title">{{ it.title|t }}</span>
+        <span class="ag-text">{% if it.text %}{{ it.text|t }}{% endif %}</span>
+        <span class="ag-detail">{% if it.detail %}{{ it.detail|t }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+{% endcall %}

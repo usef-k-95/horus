@@ -35,6 +35,7 @@ Facts are past tense with a source: "Appointed Deputy Minister in March 2024 (SR
 |---|---|
 | `subject`, `scope`, `summary` | Role, institution, tenure, mandate, one line on relevance; nothing assessed |
 | `career`, `education` | From official biographies, each row with `source`; omit education when not public or not relevant |
+| `form_of_address`, `gender` (on the `stakeholders` record, for meetings) | The form the person is addressed by, as their office and official biography give it («معالي الوزير», «الدكتورة منى»); the gender only where an official source states it (the biography's own wording, an honorific such as السيدة or الدكتورة, the institution's page), cited in the record's `sources`. Never from a photo, a voice or a first name; leave it empty when not stated, and the meeting asks for introductions |
 | `affiliations` | Party and declared memberships from the record; `networks[]` only where membership is public |
 | `orientation_assessment` | Axes `economic`, `social`, `governance_style`, `reform_appetite`; one or two lines each; `confidence` and `basis` mandatory; omit an axis rather than guess |
 | `priorities_stated` | Themes from speeches and programmes, each tied to an EVD and dated |

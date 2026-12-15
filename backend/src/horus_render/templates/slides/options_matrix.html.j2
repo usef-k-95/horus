@@ -1,0 +1,36 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <div class="om om-cols-{{ s.options|length }} om-rows-{{ s.criteria|length }}{% if s.verdict %} om-has-verdict{% endif %}" style="--om-cols: {{ s.options|length }}">
+      <div class="om-grid">
+        <div class="om-corner"><span>{{ L('criteria') }}</span></div>
+        {% for o in s.options %}
+        <div class="om-opt{% if o.recommended %} rec{% endif %}{% if o.baseline %} base{% endif %}" style="grid-column: {{ loop.index + 1 }}">
+          {% if o.recommended %}<span class="om-flag">{{ L('recommended') }}</span>{% elif o.baseline %}<span class="om-flag base">{{ L('counterfactual') }}</span>{% endif %}
+          {% if o.key %}<span class="om-key">{{ o.key|t }}</span>{% endif %}
+          <span class="om-name">{{ o.name|t }}</span>
+          {% if o.text %}<span class="om-text">{{ o.text|t }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        {% for c in s.criteria %}
+        {% set row = loop.index + 1 %}
+        <div class="om-crit" style="grid-row: {{ row }}"><span class="om-crit-name">{{ c.name|t }}</span>{% if c.weight %}<span class="om-weight">{{ L('weight') }} {{ c.weight|t }}</span>{% endif %}</div>
+        {% for cell in c.cells %}
+        <div class="om-cell{% if s.options[loop.index0].recommended %} rec{% endif %}" style="grid-row: {{ row }}; grid-column: {{ loop.index + 1 }}">
+          {% if cell.rating is not none %}{{ harvey(cell.rating) }}{% endif %}
+          {% if cell.text %}<span>{{ cell.text|t }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        {% endfor %}
+        {% if s.verdict %}
+        {% set row = s.criteria|length + 2 %}
+        <div class="om-crit om-verdict-label" style="grid-row: {{ row }}"><span class="om-crit-name">{{ L('recommendation') }}</span></div>
+        {% for cell in s.verdict %}
+        <div class="om-cell om-verdict{% if s.options[loop.index0].recommended %} rec{% endif %}" style="grid-row: {{ row }}; grid-column: {{ loop.index + 1 }}">{% if cell %}<span>{{ cell|t }}</span>{% endif %}</div>
+        {% endfor %}
+        {% endif %}
+        {% for o in s.options %}{% if o.recommended %}<div class="om-frame" style="grid-column: {{ loop.index + 1 }}; grid-row: 1 / span {{ s.criteria|length + (2 if s.verdict else 1) }}"></div>{% endif %}{% endfor %}
+      </div>
+      <p class="om-legend"><span>{{ L('rating_legend') }}:</span> {{ harvey(0) }}<span>{{ L('rating_0') }}</span> {{ harvey(2) }} {{ harvey(4) }}<span>{{ L('rating_4') }}</span></p>
+    </div>
+{% endcall %}

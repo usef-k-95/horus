@@ -1,6 +1,239 @@
 {
-  "name": "horus-neutral-v1",
-  "font": "Helvetica, Arial, sans-serif",
-  "colors": { "primary": "#1F3A5F", "highlight": "#C8553D", "grey": "#8A8F98", "text": "#1A1A1A", "background": "#FFFFFF", "positive": "#2E7D5B", "negative": "#B23A3A" },
-  "rules": ["one highlight colour per chart", "direct labels, no legends where avoidable", "no 3D, no gradients", "source line on every exhibit", "units in axis titles", "minimum 11 pt labels in decks, 14 pt at Tier 0"]
+  "name": "horus-exhibits-v2",
+  "derived_from": "brand/assets/tokens.css",
+  "built_by": "python -m horus_render.charts.theme --write",
+  "fonts": {
+    "sans": "Archivo, 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Geeza Pro', Tahoma, sans-serif",
+    "display": "Archivo, Alexandria, 'IBM Plex Sans Arabic', 'Geeza Pro', Tahoma, sans-serif",
+    "mono": "'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, Menlo, Consolas, monospace"
+  },
+  "type_px": {
+    "about": "Sizes on the 1920 by 1080 slide canvas for an exhibit about 1100 px wide; they scale gently with the box and never go under the floor.",
+    "value": 20,
+    "label": 20,
+    "tick": 16,
+    "legend": 18,
+    "annotation": 18,
+    "title": 24,
+    "unit": 16,
+    "source": 15,
+    "figure": 54,
+    "floor": 15
+  },
+  "themes": {
+    "obsidian": {
+      "surface": "#08090B",
+      "panel": "#111317",
+      "ink": {
+        "title": "#F1F2F4",
+        "body": "#D3D6DB",
+        "label": "#9AA0AA",
+        "muted": "#6B7280"
+      },
+      "rule": "#262A31",
+      "rule_strong": "#3A3F48",
+      "accent": "#D4AE5A",
+      "accent_text": "#D4AE5A",
+      "on_accent": "#08090B",
+      "accent_wash": {
+        "color": "#D4AE5A",
+        "opacity": 0.1
+      },
+      "neutral": [
+        "#B7BAC0",
+        "#9AA0AA",
+        "#828995",
+        "#6B7280",
+        "#525863"
+      ],
+      "context": "#6B7280",
+      "track": "#262A31",
+      "positive": "#7FBF9A",
+      "negative": "#E07A66",
+      "caution": "#E2B25C",
+      "categorical": [
+        "#D4AE5A",
+        "#D3D6DB",
+        "#6B7280",
+        "#9AA0AA"
+      ],
+      "sequential": [
+        "#252526",
+        "#3E3A30",
+        "#5A5039",
+        "#776742",
+        "#967E4B",
+        "#B49653",
+        "#D4AE5A"
+      ],
+      "diverging": {
+        "negative": [
+          "#E07A66",
+          "#8E554B",
+          "#4E3635"
+        ],
+        "mid": "#181B20",
+        "positive": [
+          "#354742",
+          "#557B69",
+          "#7FBF9A"
+        ]
+      }
+    },
+    "paper": {
+      "surface": "#FFFFFF",
+      "panel": "#F5F4F0",
+      "ink": {
+        "title": "#08090B",
+        "body": "#2A2E35",
+        "label": "#5B616C",
+        "muted": "#8B919B"
+      },
+      "rule": "#DADCE0",
+      "rule_strong": "#B9BDC4",
+      "accent": "#AE8B3D",
+      "accent_text": "#8A6A1F",
+      "on_accent": "#08090B",
+      "accent_wash": {
+        "color": "#D4AE5A",
+        "opacity": 0.16
+      },
+      "neutral": [
+        "#3F444D",
+        "#5B616C",
+        "#737983",
+        "#8B919B",
+        "#A6ABB3"
+      ],
+      "context": "#A6ABB3",
+      "track": "#DADCE0",
+      "positive": "#2F7D55",
+      "negative": "#B5442F",
+      "caution": "#B18A3B",
+      "categorical": [
+        "#AE8B3D",
+        "#2A2E35",
+        "#5B616C",
+        "#08090B"
+      ],
+      "sequential": [
+        "#ECE9DF",
+        "#DBD2C0",
+        "#CABDA0",
+        "#BAA781",
+        "#A99262",
+        "#9A7E43",
+        "#8A6A1F"
+      ],
+      "diverging": {
+        "negative": [
+          "#B5442F",
+          "#D38978",
+          "#E7C0B5"
+        ],
+        "mid": "#F5F4F0",
+        "positive": [
+          "#BBD0BF",
+          "#7EA98D",
+          "#2F7D55"
+        ]
+      }
+    }
+  },
+  "rules": [
+    "Gold marks the one thing the title is about; everything else is drawn in the neutral ramp.",
+    "Labels sit on the data. A legend appears only when direct labels cannot carry the series names.",
+    "Bars start at zero. Lines may start elsewhere; the axis then shows its first value.",
+    "No gridlines when every mark carries its value; hairline gridlines when values must be read off an axis.",
+    "Green and red mean gain and loss and nothing else, and always come with a sign or a direction.",
+    "Gold is the only accent. Series of equal standing take gold, then neutrals of clearly different lightness, and lines also differ by dash pattern: at most four.",
+    "Corners are square. No gradients, shadows, 3D, rotated text or dual axes.",
+    "No label under 15 px on the 1920 by 1080 slide canvas."
+  ],
+  "checks": {
+    "obsidian": {
+      "text_contrast": {
+        "title": 17.78,
+        "body": 13.67,
+        "label": 7.57,
+        "muted": 4.12
+      },
+      "accent_contrast": 9.49,
+      "accent_text_contrast": 9.49,
+      "on_accent_contrast": 9.49,
+      "neutral_contrast": [
+        10.24,
+        7.57,
+        5.65,
+        4.12,
+        2.78
+      ],
+      "neutral_min_lightness_step": 0.076,
+      "accent_vs_neutral_min": 12.3,
+      "accent_vs_neutral_min_cvd": 12.3,
+      "sign_contrast": [
+        9.32,
+        6.78
+      ],
+      "sign_pair": 20.3,
+      "sign_pair_cvd": 7.4,
+      "categorical_contrast": [
+        9.49,
+        13.67,
+        4.12,
+        7.57
+      ],
+      "categorical_all_pairs_min": 14.3,
+      "categorical_all_pairs_min_cvd": 13.4,
+      "categorical_lightness_step_min": 0.064,
+      "categorical_max_chroma_non_gold": 0.023,
+      "categorical_first_three_min": 16.1,
+      "categorical_first_three_min_cvd": 15.6,
+      "categorical_vs_sign_min": 10.1,
+      "sequential_lightness_steps_min": 0.082,
+      "sequential_monotone": true
+    },
+    "paper": {
+      "text_contrast": {
+        "title": 19.92,
+        "body": 13.63,
+        "label": 6.23,
+        "muted": 3.17
+      },
+      "accent_contrast": 3.2,
+      "accent_text_contrast": 5.05,
+      "on_accent_contrast": 6.22,
+      "neutral_contrast": [
+        9.79,
+        6.23,
+        4.38,
+        3.17,
+        2.31
+      ],
+      "neutral_min_lightness_step": 0.081,
+      "accent_vs_neutral_min": 12.1,
+      "accent_vs_neutral_min_cvd": 12.3,
+      "sign_contrast": [
+        5.02,
+        5.48
+      ],
+      "sign_pair": 22.4,
+      "sign_pair_cvd": 6.4,
+      "categorical_contrast": [
+        3.2,
+        13.63,
+        6.23,
+        19.92
+      ],
+      "categorical_all_pairs_min": 16.1,
+      "categorical_all_pairs_min_cvd": 16.0,
+      "categorical_lightness_step_min": 0.161,
+      "categorical_max_chroma_non_gold": 0.019,
+      "categorical_first_three_min": 19.1,
+      "categorical_first_three_min_cvd": 18.6,
+      "categorical_vs_sign_min": 11.3,
+      "sequential_lightness_steps_min": 0.062,
+      "sequential_monotone": true
+    }
+  }
 }

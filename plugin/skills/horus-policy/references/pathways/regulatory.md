@@ -31,19 +31,19 @@ Options are records of kind `regulatory_instrument` with `instrument_types[]` fr
 
 ## Appraisal method
 
-Appraisal kind `ria`, `pathway: regulatory`.
+Appraisal kind `ria`, `pathway: regulatory`; method in `../appraisal/ria.md`.
 
-- Standards applied: `OECD-RIA-2020` and the 2012 Recommendation always; `EU-BR-Toolbox-2025` for report structure and tools; the UK Better Regulation Framework 2023 and impact-assessment template for the scorecard presentation; `OMB-A4-2023` as method for baselines and uncertainty; `HMT-Green-Book-2026` for monetisation and discounting conventions. The client's own RIA rules take precedence where they exist and are recorded alongside.
-- Proportionality: `proportionality_level` set at P3 from the expected scale of impacts and recorded with the reason; `light` appraisals are qualitative with SCM where information obligations change; `full` appraisals monetise with ranges.
-- Methodology: `cba` where benefits are credibly monetisable, `scm` where the main cost is administrative burden, otherwise `mixed`; `mca` as a supplement for unmonetised dimensions.
-- Toolkit modules: `scm` for compliance costs by firm size; `cba` for NPV and benefit-cost ratio with the agreed discount schedule; `distribution` for incidence by firm size and household group; `montecarlo` or scenario sensitivity on the parameters with the widest ranges; `mca` for the comparison across dimensions; `report` for the accounting statement, scorecard and charts.
+- Required on every option, at the depth `proportionality_level` sets: cost-benefit (or cost-effectiveness), distributional, sensitivity and impact simulation (`../appraisal-standard.md`, `../impact-simulation.md`); gaps are recorded as the standard says.
+- Standards applied: `OECD-RIA-2020` and the 2012 Recommendation always; `EU-BR-Toolbox-2025` for report structure and tools (SME test, competition, Standard Cost Model); the UK Better Regulation Framework (2023) for the scorecard and EANDCB; `HMT-Green-Book-2026` for valuation and discounting conventions; `OMB-A4-2003` as method for baselines and uncertainty. The client's own RIA rules take precedence and are recorded alongside.
+- Methodology: `cba` where benefits are credibly monetisable, `scm` where the main cost is administrative burden, otherwise `mixed`; `mca` only for unmonetised dimensions.
+- Toolkit: one specification (`../appraisal/model-specification.md`): `adoption` for take-up and compliance under each option, `compliance` for costs by firm size, `behaviour` where prices or taxes change; lines by bearer with fees, fines and taxes as transfers; groups by firm size or household income for incidence and the SME test; Monte Carlo, tornado and switching values from the register.
 - Method-specific block, required: `regulatory {sme_test {applicable, finding, evidence}, competition_check {applicable, finding, evidence}, compliance_cost_scm, enforcement_strategy, review_clause}`.
 - Impact dimensions always assessed: `business_compliance_cost`, `administrative_burden`, `sme`, `competition`, `consumer_welfare`, `fiscal_cost` (enforcement), `legal_and_institutional`, `international_obligations`; others as relevant.
-- Common blocks as on every pathway: `baseline`, `impacts[]` by affected group, `distributional`, `feasibility` (administrative, legal, political), `sensitivity`, `risks`, `monitoring` with a review date.
+- Common blocks as on every pathway, with `monitoring` carrying the review date.
 
 ## Stakeholder emphasis
 
-Regulated firms by size class and their associations (positions are evidence of kind `position`; the SME test needs micro and small firms directly); the regulator's enforcement staff (feasibility); consumers and affected publics as `public_segment` stakeholders with high interest and low power; the legislature and its committees as veto players when primary law is needed; the finance ministry for enforcement budgets; courts and legal counsel on vires and procedural fairness; international partners where obligations bind. Consultation is reported by group in the RIA annex, with what changed because of it. The reaction matrix is built against instrument variants, not only against the headline option, because stringency and thresholds decide stances.
+Regulated firms by size class and their associations (positions are evidence of kind `position`; the SME test needs micro and small firms directly); the regulator's enforcement staff (feasibility); consumers and affected publics as `public_segment` stakeholders with high interest and low power; the legislature and its committees as veto players when primary law is needed; the finance ministry for enforcement budgets; courts and legal counsel on vires and procedural fairness; international partners where obligations bind. Consultation is reported by group in the RIA annex, with what changed because of it. The reaction matrix is built against instrument variants, not only against the headline option, because stringency and thresholds decide stances. Scan and consultation rules: `horus-method/references/stakeholder-scan-and-consultation.md`; the appraisal's distributional groups are the scan's affected groups.
 
 ## Core Tier-2 deliverables and structures
 
@@ -80,3 +80,5 @@ BENCHMARKS.md B1 (OECD RIA best practice principles, 2020), B2 (OECD 2012 Recomm
 - Treating UK or EU thresholds as the client's rules; use them to argue proportionality.
 - A review clause missing or undated; monitoring and evaluation is a basic step, not an annex.
 - Forgetting the legal route: a good instrument that needs primary legislation in a session that has closed is not a recommendation for this cycle.
+- Full compliance and no behavioural response assumed; model take-up, avoidance and exit, with a range that starts at no response.
+- Fees, fines and recovered taxes counted as gains to society; they are transfers, shown by party.

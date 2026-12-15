@@ -1,0 +1,14 @@
+{% from "slides/_frame.html.j2" import frame, src with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <div class="tiles tiles-{{ s.tiles|length }}">
+      {% for tile in s.tiles %}
+      <div class="tile{% if tile.highlight %} hl{% endif %}" data-fit="tile {{ loop.index }}">
+        <p class="tile-label">{{ tile.label|t }}</p>
+        <p class="tile-value">{{ tile.value|t }}</p>
+        <p class="tile-text">{{ tile.text|t }}</p>
+        {% if tile.source %}<p class="tile-source">{{ src(tile.source) }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+{% endcall %}

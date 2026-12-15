@@ -6,25 +6,31 @@ When Horus uses this: `producer` runs the audits on every rendered version and r
 
 ## How audits run
 
-- Inputs: the rendered files (PPTX and PDF, or DOCX and PDF), the storyboard, and the state views for traceability, stakeholders and evidence.
+- Inputs: the render folder written by `horus-render` (the PDF, `preview/page-NN.png` for every page, the contact sheets, `report.json`, and for a deck `deck.html` and `deck.notes.json`), the render spec, and the state views for traceability, stakeholders and evidence.
+- A render that failed its checks (`<name>.FAILED.pdf`, exit 1) is not audited: fix the spec and render again. The engine's checks are the floor, not the audit.
 - Run all five in order (visual, logic, traceability, language, sensitivity) even when one fails. Record each as `pass`, `fail` or `n/a` (`n/a` only where an audit cannot apply, for example visual on an email) and write the report to `report_path`, listing every failed item by page or paragraph with the fix.
 - Any `fail` sets the version status to `qa_failed`. All `pass` or `n/a` sets `qa_passed`, and the version moves to `in_review`.
-- Checks are mechanical wherever possible: thumbnails for visual, text extraction for logic and language, storyboard parsing for traceability, record search for sensitivity. A check that cannot be executed is a fail, not a pass.
+- Checks are mechanical wherever possible: the engine report for overflow, floors, fonts and pages; the page images for what only an eye sees; text extraction for logic and language; the spec's `evidence` and `draws_on` fields for traceability; record search for sensitivity. A check that cannot be executed is a fail, not a pass.
 - Criteria apply to every page or paragraph; one failing page fails the audit.
 
 ## Audit 1: visual
 
+The producer opens every page image, one at a time, at a size where the smallest text can be read (a contact sheet is for the overview only), and writes one line per page in the QA report: what the page shows and what is wrong with it. An audit report without a line for every page is a fail.
+
 | # | Check | Pass | Fail |
 |---|---|---|---|
-| V1 | Render a thumbnail of every page at 1280 by 720 and inspect it | Every page renders; no element crosses the page edge or its zone boundary | Any overflow, clipped text or object outside its zone |
-| V2 | Overlap | No text box intersects another text box or an exhibit, apart from chart labels placed by design | Any unintended intersection |
-| V3 | Orphans and placeholders | No empty placeholder, no "Lorem", "TBD", "XX" or "Click to add"; no title with a single word on its second line; no stray text box | Any found |
-| V4 | Type floors | The tier's minimum sizes from design-system.md hold on every page (T0 18 pt body and 12 pt source; T1 and T2 14 pt body, 12 pt labels, 10 pt footnotes) | Any character below the floor |
-| V5 | Title | Full sentence, at most two lines, sentence case, no terminal full stop | Any violation |
-| V6 | Template compliance | Fonts and colours only from the design system; objects on the grid within 1 mm; exhibit heading, units and source line present on every exhibit | Any off-palette colour, off-template font or missing source line |
-| V7 | Stamp, tracker, page number | Present on every page (cover: stamp and marking only); stamp text matches the version status; tracker labels match the road-marker | Any page missing or mismatched |
-| V8 | Charts | Direct labels; one highlight colour; legend for two or more series; no 3D, gradients, shadows, dual axes or dashed gridlines; column axes start at zero; ranges shown as low to high | Any violation |
-| V9 | Documents | Paragraphs numbered continuously; headings numbered; exhibits numbered and titled as sentences; "Page x of y"; header carries stamp and marking | Any violation |
+| V1 | Engine report | `report.json` shows no errors; every warning is explained in the QA report or fixed | Any error, or an unexplained warning |
+| V2 | Every page looked at | One line per page in the QA report, written from the page image | Any page not described |
+| V3 | An exhibit on every body page | Every body slide argues with a chart, table, matrix, map or flow; text layouts only for the summary, agenda, decision and reference pages, never three in a row | Any body page that is only sentences |
+| V4 | Fit and collisions | Nothing clipped, crossing a zone or the page edge, or touching another element; no label sits on a bar or a line; marks above Arabic letters clear the header | Any found |
+| V5 | Hierarchy | The eye lands first on the title, then on the highlighted figure; one gold highlight per exhibit, on the title's number | Two highlights, or none where the title names a number |
+| V6 | Brand | Only the brand faces and colours; gold reserved for the highlight and the page number; no off-system element pasted in (screenshots of charts, clip art, decorative icons) | Any off-system element |
+| V7 | Charts | Direct labels; legend only with two or more series; category order chosen, not accidental; mirrored in Arabic; axes start at zero for columns; units in the exhibit header; source line present | Any violation |
+| V8 | Frame | Eyebrow, tracker, status stamp, classification, page number and source line on every body slide; cover and dividers carry the dial; documents carry header, footer and "Page x of y" | Any missing or mismatched |
+| V9 | Documents | Paragraphs numbered continuously; exhibits numbered with title, unit and source; no heading alone at the foot of a page; no page more than a third empty except before a new section | Any violation |
+| V10 | Arabic | Right-to-left on every page; Arabic set in Alexandria and Plex Sans Arabic, never letter-spaced; numbers, acronyms and units read in the right order | Any reversed run or Latin face on Arabic text |
+
+Type floors are measured by the engine: 16 px for slide text and 15 px for chart text on the 1920 by 1080 canvas, 8 pt on A4. A page that passes the floor can still be too dense: the word budgets in `references/slide-archetypes.md` apply.
 
 ## Audit 2: logic
 
@@ -35,7 +41,7 @@ When Horus uses this: `producer` runs the audits on every rendered version and r
 | L3 | One message per slide | Body and exhibit support the title and nothing else | Orphan content or a second message |
 | L4 | Vertical logic | Every number in the title appears in the exhibit or body; the highlighted data point is the title's number | Any mismatch |
 | L5 | MECE | Every grouping has two to five items, no overlaps, no gaps, parallel grammar | Any overlap or gap |
-| L6 | Decision structure | Do-nothing present in every comparison; recommendations worded "Agree that" or "Note that"; the decisions-sought slide matches `meetings.decisions_sought` | Missing do-nothing or unmatched decisions |
+| L6 | Decision structure | The reference case (do-nothing) present in every comparison; recommendations worded "Agree that" or "Note that"; the decisions-sought slide matches `meetings.decisions_sought` | Missing do-nothing or unmatched decisions |
 | L7 | Consistency | The same figures, option codes, names and terms on every slide and across the T0, T1 and T2 versions | Any discrepancy |
 | L8 | Length ceilings | T0 memo at most two pages, brief five to eight slides; T1 deck 10 to 15 slides, executive summary under 1,000 words; T2 deck 30 to 60 slides plus back-up; RIA main report and policy note at most 40 pages | Any ceiling exceeded |
 
@@ -43,7 +49,7 @@ When Horus uses this: `producer` runs the audits on every rendered version and r
 
 | # | Check | Pass | Fail |
 |---|---|---|---|
-| T1 | Enumerate every number, quote and factual claim, excluding page and slide numbers, meeting dates and arithmetic shown on the page | Each maps to an EVD id on the slide's `Evidence:` line, or to an APL or ASM id on its `Draws on:` line | Any unmapped item |
+| T1 | Enumerate every number, quote and factual claim, excluding page and slide numbers, meeting dates and arithmetic shown on the page | Each maps to an EVD id in the slide's `evidence` field, or to an APL or ASM id in its `draws_on` field | Any unmapped item |
 | T2 | Evidence quality | Every cited EVD is `active` and `validated: true`, and its best source meets `engagement.settings.evidence.grade_floor`; single-source figures are labelled "indicative" and shown as ranges; `contested` evidence shows the contest | Any `refuted`, `withdrawn` or `superseded` EVD; any unlabelled single-source figure |
 | T3 | Quotes | Verbatim against `quote_text`; attribution per the rule: `on_record` named with title; `background` described by role or group and unnamed; `not_for_attribution` as "interviews indicate" with no identifier | Any misquote or attribution breach |
 | T4 | Positions versus facts | Interview statements presented as positions ("the association stated"), never as facts unless corroborated by non-interview sources | Any position presented as fact |
@@ -60,10 +66,10 @@ Tolerance: none. One unresolved item fails the audit.
 |---|---|---|---|
 | G1 | Register | Senior-executive: active voice, concrete nouns, short sentences; no consultant jargon ("leverage", "synergies", "learnings", "going forward"); no stacked hedges | Any instance in client-facing text |
 | G2 | Names and titles | Every person, institution and acronym matches `stakeholders.name`, `stakeholders.title` and `engagement.client`; acronyms defined at first use; T2 carries a glossary | Any error |
-| G3 | Numbers | Formats per design-system.md; three significant figures at most; consistent rounding across pages | Any violation |
-| G4 | Spelling and terminology | One language variant (British English by default); option names and programme names identical everywhere | Any inconsistency |
+| G3 | Numbers | Formats per design-system.md (Latin digits unless the spec asks for Arabic digits); three significant figures at most; consistent rounding across pages | Any violation |
+| G4 | Spelling and terminology | Formal Modern Standard Arabic, or British English when the client chose English; «البديل الموصى به» for the recommended option and «الوضع المرجعي» for the reference case; option and programme names identical everywhere | Any inconsistency |
 | G5 | Sentences and bullets | Titles are sentences; bullets parallel; no bullet over two lines on T0 or T1 | Any violation |
-| G6 | Clean file | No comments, tracked changes, hidden slides, internal speaker notes, placeholders or "TBC" | Any found |
+| G6 | Clean file | No comments, placeholders or "TBC"; speaker notes only in `deck.notes.json`, never on a page | Any found |
 | G7 | Decision wording | Recommendations and decisions sought worded as decisions | Any recommendation phrased as a finding |
 | G8 | Tier fit | T0 has no methodology and no undefined technical term; T1 shows no raw data tables; T2 carries the method | Any breach |
 
@@ -82,7 +88,7 @@ Tolerance: none. One unresolved item fails the audit.
 
 ## Unanchored partner review
 
-A fresh `producer` instance receives only the rendered file and this rubric: no storyboard, no state, no conversation history. It writes a memo (`review.memo_path`) answering the ten questions, lists each finding with a severity, and sets `blockers`, `majors` and `minors`. The Principal fixes or formally accepts every finding; `review.resolved` becomes true only when no blocker remains and every major is fixed or accepted under the release rule below.
+A fresh `producer` instance receives only the rendered PDF, its page images and this rubric: no spec, no state, no conversation history. It looks at every page image before it answers. It writes a memo (`review.memo_path`) answering the ten questions, lists each finding with a severity, and sets `blockers`, `majors` and `minors`. The Principal fixes or formally accepts every finding; `review.resolved` becomes true only when no blocker remains and every major is fixed or accepted under the release rule below.
 
 | # | Question (who asks it) | Blocker | Major | Minor |
 |---|---|---|---|---|
@@ -95,7 +101,7 @@ A fresh `producer` instance receives only the rendered file and this rubric: no 
 | 7 | Can this be implemented: owners, dates, budget, instruments, the first 100 days? (partner, minister) | No implementation section or no owners | Owners named but dates or instruments missing | Sequencing vague |
 | 8 | What would the smartest opponent say, and has the document answered it? (partner) | The main counter-argument is unaddressed | Addressed only in back-up | Could be stated more directly |
 | 9 | Would any line embarrass the minister if leaked, or expose a stakeholder who spoke in confidence? (minister) | Any sensitive-personal, off-record or defamatory content | Tone that reads as partisan or dismissive of a stakeholder group | Awkward phrasing |
-| 10 | Does it look and read like finished senior work: one message per page, no clutter, correct names, within length? (partner) | Wrong names or titles of principals; length ceiling breached | Dense pages, inconsistent terms | Cosmetic defects |
+| 10 | Does it look and read like finished senior work: an exhibit arguing on every body page, one message per page, no clutter, correct names, within length? (partner) | Body pages of text alone; wrong names or titles of principals; length ceiling breached | Dense pages, inconsistent terms | Cosmetic defects |
 
 ## Severity and release
 

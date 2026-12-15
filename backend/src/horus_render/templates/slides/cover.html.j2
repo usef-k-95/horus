@@ -1,0 +1,23 @@
+{% set s = v.s %}
+<section class="slide s-cover h-theme-obsidian" data-n="{{ v.n }}" data-page="{{ v.n }}" data-type="cover" lang="{{ lang }}" dir="{{ dir }}">
+  <div class="dial" data-bleed>{{ builder.dial() }}</div>
+  <img class="cover-lockup" src="{{ lockup('obsidian', true) }}" alt="{{ L('horus') }}">
+  <div class="cover-main">
+    {% if s.kicker or meta.kicker %}<p class="cover-kicker">{{ (s.kicker or meta.kicker)|t }}</p>{% endif %}
+    <h1 class="cover-title" data-fit="the cover title">{{ v.title|t }}</h1>
+    {% if s.subtitle or meta.subtitle %}<p class="cover-sub">{{ (s.subtitle or meta.subtitle)|t }}</p>{% endif %}
+  </div>
+  <div class="cover-meta">
+    <p class="cover-for">
+      {% if meta.client %}<span>{{ L('prepared_for') }} {{ meta.client|t }}</span>{% endif %}
+      {% if meta.place or meta.date %}<span>{% if meta.place %}{{ meta.place|t }}{% endif %}{% if meta.place and meta.date %}{{ '، ' if lang == 'ar' else ', ' }}{% endif %}{% if meta.date %}{{ meta.date|t }}{% endif %}</span>{% endif %}
+    </p>
+    {% if meta.reference or meta.version %}<p class="cover-ref">{% if meta.reference %}<span>{{ meta.reference|t }}</span>{% endif %}{% if meta.version %}<span>{{ L('version') }} {{ meta.version|t }}</span>{% endif %}</p>{% endif %}
+  </div>
+  <div class="cover-foot">
+    {% if meta.year %}<span>{{ meta.year|num }}</span>{% endif %}
+    {% if meta.classification %}<span>{{ meta.classification }}</span>{% endif %}
+    <span>{{ meta.status }}</span>
+    {% if meta.illustrative %}<span>{{ L('illustrative') }}</span>{% endif %}
+  </div>
+</section>

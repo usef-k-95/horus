@@ -1,0 +1,60 @@
+/* The A4 page. In this file pt and mm are points and millimetres of the page: the build rewrites them
+   into units that scale with the figure. PX in capitals is a true device pixel (hairlines). */
+.sheetbox{container-type:inline-size;position:relative;border:1PX solid var(--h-rule-strong);background:var(--h-obsidian);padding:0}
+.sheet{--mm:calc(100cqw / 210);--pt:calc(100cqw / 595.276);--ft:var(--h-font-sans);--fd:var(--h-font-sans);position:relative;width:100%;aspect-ratio:210/297;overflow:hidden;background:var(--bg);color:var(--body);font:400 10.5pt/1.5 var(--ft);text-align:start}
+.sheet[lang=ar]{--ft:var(--h-font-ar);--fd:var(--h-font-ar-display);font-size:11pt;line-height:1.85}
+.sheet *{margin:0;padding:0}
+.sheet svg{display:block}
+.sheet bdi,.sheet .ltr{font-family:var(--h-font-sans)}
+.sheet b{font-weight:600}
+.sheet .hd{position:absolute;top:11mm;inset-inline:25mm;display:flex;justify-content:space-between;align-items:center;padding-bottom:3mm;border-bottom:1PX solid var(--rule);font:500 8pt/1 var(--h-font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--label)}
+.sheet[lang=ar] .hd{font:400 9pt/1 var(--h-font-ar);letter-spacing:0;text-transform:none}
+.sheet .hd .st{color:var(--accent)}
+.sheet .bd{position:absolute;top:26mm;inset-inline:25mm;bottom:24mm}
+.sheet .ft{position:absolute;bottom:10mm;inset-inline:25mm;display:flex;justify-content:space-between;align-items:center;padding-top:3mm;border-top:1PX solid var(--rule);font:400 8pt/1 var(--h-font-mono);letter-spacing:.04em;color:var(--label)}
+.sheet[lang=ar] .ft{font:400 9pt/1 var(--h-font-ar);letter-spacing:0}
+.sheet .ft svg{height:4.2mm;width:auto}
+.sheet .tk{font:500 8pt/1 var(--h-font-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.sheet[lang=ar] .tk{font:500 9.5pt/1 var(--h-font-ar);letter-spacing:0;text-transform:none}
+.sheet h1{margin-top:4mm;font:700 20pt/1.12 var(--h-font-sans);letter-spacing:-.005em;color:var(--title)}
+.sheet[lang=ar] h1{font:700 18pt/1.5 var(--h-font-ar-display);letter-spacing:0}
+.sheet h2{margin-top:7mm;font:700 14pt/1.25 var(--fd);color:var(--title)}
+.sheet[lang=ar] h2{font-size:14pt;line-height:1.6}
+.sheet h3{margin-top:5mm;font:600 11pt/1.3 var(--fd);color:var(--title)}
+.sheet .np{display:grid;grid-template-columns:7mm 1fr;margin-top:2.6mm}
+.sheet .np i{font:400 8pt/2 var(--h-font-mono);font-style:normal;color:var(--label)}
+.sheet[lang=ar] .np i{line-height:2.4}
+.sheet .lead{margin-top:4mm;font:400 10.6pt/1.5 var(--ft);color:var(--title)}
+.sheet[lang=ar] .lead{font-size:11pt;line-height:1.85}
+.sheet table{width:100%;margin-top:4mm;border-collapse:collapse;font:400 9pt/1.4 var(--ft)}
+.sheet[lang=ar] table{font-size:9.6pt;line-height:1.6}
+.sheet th{padding:1.6mm 2mm;background:var(--panel);border-bottom:1PX solid var(--rule-strong);font:500 8pt/1.3 var(--h-font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--label);text-align:start}
+.sheet[lang=ar] th{font:500 9pt/1.4 var(--h-font-ar);letter-spacing:0;text-transform:none}
+.sheet td{padding:1.8mm 2mm;border-bottom:1PX solid var(--rule);color:var(--body);vertical-align:top}
+.sheet td b{color:var(--title)}
+.sheet td.n{font:500 9pt/1.4 var(--h-font-mono);white-space:nowrap}
+.sheet .co{margin-top:5mm;padding:3mm 4mm 3.2mm;background:var(--panel);border-inline-start:2.2pt solid var(--accent)}
+.sheet .co .tk{display:block;margin-bottom:1.6mm}
+.sheet .co p{font:400 10.5pt/1.5 var(--ft);color:var(--title)}
+.sheet[lang=ar] .co p{font-size:11pt;line-height:1.8}
+.sheet .pex{margin-top:5mm}
+.sheet .pex .pet{font:700 10pt/1.3 var(--fd);color:var(--title);margin-bottom:1.4mm}
+.sheet[lang=ar] .ex .et{font-size:10.5pt;line-height:1.6}
+.sheet .pex .xch{width:100%}
+.sheet .pex .pes{margin-top:1.4mm;font:400 8pt/1.5 var(--h-font-mono);color:var(--label)}
+.sheet[lang=ar] .ex .es{font:400 9pt/1.6 var(--h-font-ar)}
+/* the obsidian cover of a document */
+.sheet.cv{background:var(--h-obsidian);color:var(--h-text)}
+.sheet.cv .lk{position:absolute;top:16mm;inset-inline:18mm}
+.sheet.cv .lk svg{height:9mm;width:auto}
+.sheet.cv .dial{position:absolute;width:140mm;height:140mm;top:30mm;inset-inline-end:-6mm}
+.sheet.cv .xh{position:absolute;inset-inline:0;top:100mm;height:1PX;background:var(--h-rule-strong)}
+.sheet.cv .ctx{position:absolute;inset-inline:18mm;top:176mm}
+.sheet.cv .ctx .tk{color:var(--h-gold)}
+.sheet.cv h1{margin-top:5mm;font:700 28pt/1.16 var(--h-font-sans);color:var(--h-white);max-width:140mm}
+.sheet.cv[lang=ar] h1{font:700 25pt/1.45 var(--h-font-ar-display)}
+.sheet.cv .sb{margin-top:5mm;font:400 12pt/1.45 var(--ft);color:var(--h-text);max-width:140mm}
+.sheet.cv .mt{position:absolute;inset-inline:18mm;bottom:30mm;padding-top:4mm;border-top:1PX solid var(--h-rule-strong);font:400 9pt/1.7 var(--h-font-mono);color:var(--h-label)}
+.sheet.cv[lang=ar] .mt{font:400 10pt/1.8 var(--h-font-ar)}
+.sheet.cv .cf{position:absolute;inset-inline:18mm;bottom:14mm;font:400 8pt/1 var(--h-font-mono);letter-spacing:.26em;text-transform:uppercase;color:var(--h-muted)}
+.sheet.cv[lang=ar] .cf{font:400 8pt/1 var(--h-font-ar);letter-spacing:0}

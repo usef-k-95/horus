@@ -1,4 +1,7 @@
-"""End-to-end tests of the engagement-state service: rules, approvals, gates, views."""
+"""End-to-end tests of the engagement-state service: rules, approvals, gates, views.
+
+The fixture runs the `supervised` profile (the Supervisor approves what leaves), so these tests keep proving the
+approval rules. The `default` profile, where Horus acts and leaves an audit record, is covered in test_state_autonomy.py."""
 
 from datetime import date, datetime, timezone
 
@@ -13,6 +16,7 @@ from horus_state.views import VIEWS, render
 def svc(tmp_path):
     s = Service(tmp_path, actor="principal", session_id="test")
     s.init_engagement("TST-2026-001", "Test engagement", {"entity": "Ministry of Testing", "country": "EGY"}, supervisors=["sup"])
+    Service(tmp_path, actor="supervisor:sup", session_id="test").set_autonomy(profile="supervised")
     return s
 
 

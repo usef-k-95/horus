@@ -3,6 +3,7 @@
 # (launchd) and checks the site every two minutes, also after a restart, until you turn it off.
 # It runs through the small "Horus Intake" helper application in ~/Horus, because macOS lets a background job read
 # the Desktop folder (where this project lives) only after you have allowed a named application to do so, once.
+# Each pass also runs the autopilot (~/Horus/autopilot), which keeps the engagements that are switched on moving.
 # Usage: ~/Horus/intake on | off | status | pull | pending | kickoff CODE | log | login | test [--demo]
 . "$(dirname "$0")/_common.sh"
 LABEL="ai.horus.intake"; PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"; TARGET="gui/$(id -u)"; LOG="$CONFIG_DIR/intake.log"
@@ -75,7 +76,7 @@ case "$cmd" in
     exit 0;;
   loop) # what the helper application runs in the background
     printf '%s intake watcher started (checks every %s seconds)\n' "$(stamp)" "$INTERVAL"
-    while :; do run pull --quiet; sleep "$INTERVAL"; done;;
+    while :; do run pull --quiet; run autopilot tick --quiet; sleep "$INTERVAL"; done;;
   pull) run pull "$@";;
   pending) run pending;;
   kickoff) [ -n "$1" ] || die "which engagement? ~/Horus/intake kickoff CODE"; run kickoff "$@";;

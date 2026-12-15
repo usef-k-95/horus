@@ -1,0 +1,13 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <ol class="rows rows-{{ s.rows|length }}">
+      {% for r in s.rows %}
+      <li>
+        <span class="row-no">{{ loop.index|two }}</span>
+        <span class="row-label">{{ r.label|t }}</span>
+        <span class="row-text">{{ r.text|t }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+{% endcall %}

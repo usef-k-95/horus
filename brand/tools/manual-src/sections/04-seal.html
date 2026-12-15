@@ -1,0 +1,98 @@
+<section class="sec" id="seal" aria-labelledby="seal-t">
+  <p class="kicker">04 · The dial seal</p>
+  <h2 class="sec-title" id="seal-t">The dial marks finished work: covers, and final deliverables that passed every quality check</h2>
+  <p class="lede">The mark inside the dial of an instrument. It says the work has been measured. On a cover it is the page's one image; as a seal it closes a final deliverable. It is not a decoration for interim work.</p>
+
+  <div class="block">
+    <h3>One dial, two weights</h3>
+    <div class="cols c2 fig seal-pair">
+      <figure>
+        <div class="plate ground seal-plate"><svg class="dial" viewBox="0 0 1000 1000" role="img" aria-label="The cover dial"><use href="#m-dial"/></svg></div>
+        <figcaption><b>FIG 4.1</b>The cover dial, drawn in hairlines for cover size. A ring, a tick every 3 degrees with the twelve long ones in gold, grey construction lines, and the mark with its pupil on the centre. On the slide canvas the ring has a radius of 432 pixels and runs off the far edge.</figcaption>
+      </figure>
+      <figure>
+        <div class="plate ground seal-plate">{{kit horus-seal-gold class="seal"}}</div>
+        <figcaption><b>FIG 4.2</b>The seal: the same dial drawn heavy enough to hold when small. Outer ring, 72 ticks (one every 5 degrees, long and short in turn), inner ring, the mark. <code>horus-seal-gold.svg</code>, <code>horus-seal-ink.svg</code>, and <code>horus-seal.svg</code> in <code>currentColor</code>.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>What the seal certifies</h3>
+    <p>One thing: this version of the deliverable is final, and it passed every quality check. That means all five audits (visual, logic, traceability, language, sensitivity) and a review with every finding resolved. A reader who sees the seal can rely on the page without asking who checked it. That is why it is never lent to anything else.</p>
+    <div class="cols c2 seal-where">
+      <div>
+        <span class="label gold label-rule">Where it appears</span>
+        <ul class="plain">
+          <li><b>On a cover,</b> as the cover dial: large, on the far side from the title, running off the edge, with the cross-hair through the pupil.</li>
+          <li><b>On a final deliverable,</b> once, as the seal: at the close of the last page or under the title block, with its attestation line beside it.</li>
+          <li><b>On the closing page of a deck,</b> as the cover dial again.</li>
+        </ul>
+      </div>
+      <div>
+        <span class="label label-rule">Where it never appears</span>
+        <ul class="plain">
+          <li><b>On interim work:</b> a working draft, a draft for discussion, a version still under review. Interim work states its status in words.</li>
+          <li><b>In running chrome:</b> an email body, a slide footer, a website header, a product screen.</li>
+          <li><b>As ornament:</b> a pattern, a watermark, a bullet, a background.</li>
+          <li><b>Twice on a page,</b> or beside any other seal or stamp.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Sealed, and not sealed</h3>
+    <div class="cols c3 fig sealed">
+      <figure>
+        <div class="plate paper h-theme-paper att" lang="ar" dir="rtl">
+          {{kit horus-seal-ink class="seal"}}
+          <div>
+            <p class="att-1">نسخة نهائية · الإصدار <bdi>3</bdi></p>
+            <p class="att-2"><bdi>13</bdi> ديسمبر <bdi>2026</bdi></p>
+            <p class="att-2">اجتازت مراجعات الجودة الخمس، وعولجت جميع الملاحظات.</p>
+          </div>
+        </div>
+        <figcaption><b>FINAL</b>Arabic, on paper. The seal in ink, with its attestation line.</figcaption>
+      </figure>
+      <figure>
+        <div class="plate ground h-theme-obsidian att">
+          {{kit horus-seal-gold class="seal"}}
+          <div>
+            <p class="att-1">Final · Version 3</p>
+            <p class="att-2">13 December 2026</p>
+            <p class="att-2">Five audits passed. Review closed.</p>
+          </div>
+        </div>
+        <figcaption><b>FINAL</b>English, on obsidian. The seal in gold.</figcaption>
+      </figure>
+      <figure>
+        <div class="plate ground h-theme-obsidian att interim">
+          <div>
+            <span class="att-tag">Draft for discussion</span>
+            <p class="att-1">Version 2</p>
+            <p class="att-2">6 December 2026</p>
+            <p class="att-2">No seal. The status line says what the page is.</p>
+          </div>
+        </div>
+        <figcaption><b>INTERIM</b>The same block on a draft: words only.</figcaption>
+      </figure>
+    </div>
+    <p class="cap"><b>FIG 4.3</b>The attestation line is label type beside the seal: the status and version, the date, then what was checked. It is the only text that ever accompanies the seal.</p>
+  </div>
+
+  <div class="block">
+    <h3>Size and colour</h3>
+    <p>The seal is gold on obsidian and ink on paper, like the mark. It is never smaller than 64 pixels on a screen or 17 millimetres in print, because below that the ticks close into a grey band; where there is less room, the page goes without. Above about 240 pixels use the cover dial, whose lines are drawn for that size.</p>
+    <figure class="fig">
+      <div class="plate ground sizes seal-sizes"><div class="sizes-row">
+        <div>{{kit horus-seal-gold style="height:200px"}}<span>200 px</span></div>
+        <div>{{kit horus-seal-gold style="height:128px"}}<span>128</span></div>
+        <div>{{kit horus-seal-gold style="height:96px"}}<span>96</span></div>
+        <div>{{kit horus-seal-gold style="height:64px"}}<span>64 min</span></div>
+        <div class="too-small"><i class="no">{{kit horus-seal-gold style="height:36px"}}</i><span>below 64</span></div>
+      </div></div>
+      <figcaption><b>FIG 4.4</b>The seal at real sizes, in CSS pixels.</figcaption>
+    </figure>
+  </div>
+</section>

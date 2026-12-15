@@ -2,7 +2,7 @@
 
 A responsibility assignment matrix listing activities or deliverables against roles and marking each role as Responsible (does the work), Accountable (owns the outcome, exactly one per activity), Consulted (two-way input before) or Informed (told after). Horus uses it to make implementation plans executable and to show the client who does what from day one.
 
-When Horus uses this: P5 on every pathway in the implementation plan and the governance slide; P1 for the engagement's own governance between Horus, the Supervisor and the client.
+When Horus uses this: P5 on every pathway in the implementation plan and the governance slide; P1 for the engagement's own governance between Horus and the client.
 
 ## What it is
 
@@ -14,7 +14,7 @@ RACI is a project-management convention (the PMBOK Guide's responsibility assign
 - Transformation pathway: routines (who prepares the delivery report, who chairs the stocktake, who is consulted) are a RACI.
 - Institutional pathway: the transition plan's workstreams (legal drafting, staff transfer, systems migration) and the operating-model blueprint's functions.
 - Public investment pathway: the management case's delivery organisation.
-- Engagement governance at P1: the approach's governance section is a RACI across client PM, sponsor, steering, Supervisor and Horus for each deliverable and gate.
+- Engagement governance at P1: the approach's governance section is a RACI across client PM, sponsor, steering and Horus for each deliverable and gate, with the operator added under the supervised profile.
 
 ## Steps
 

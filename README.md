@@ -1,46 +1,55 @@
-# Horus — AI-native policy advisory for governments
+# Horus | حورس
 
-Horus is a technology company whose AI runs policy engagements for governments end to end. It executes advisory engagements (scope of work → classification into an advisory pathway → research → live stakeholder interviews → options → appraisal → recommendation, implementation and communication plans) as a **Claude Code plugin** backed by a **lightweight backend** (engagement state, a live-meeting runtime, mail and website intake), under a human Supervisor who approves sensitive actions and can intervene. The public site is [horushq.ai](https://horushq.ai).
+**An AI agent for government decision-making.** It does comprehensive policy analysis and gives decision makers the evidence, options and recommendations to act on.
+
+**وكيل ذكاء اصطناعي لدعم اتخاذ القرار الحكومي.** يُجري حورس تحليلًا شاملًا للسياسات العامة، ويضع بين يدي متخذ القرار الأدلة والبدائل والتوصيات التي يبني عليها قراره.
+
+Horus takes a government's scope of work and runs the engagement end to end: it reads the scope and the record, maps every affected group across government, the private sector and society and consults them itself, reviews the literature, designs the options, appraises them with cost-benefit analysis and impact simulation, and presents its recommendation in decks and documents built to the standard senior officials expect. It works in Arabic first, in English when the client chooses, and delivers in three to four weeks. Horus recommends; the client decides. The public site is [horushq.ai](https://horushq.ai).
+
+Technically, Horus is a **Claude Code plugin** (the method, the workers, the hooks) backed by a **Python backend**: engagement state, a realtime voice runtime for meetings, scheduling, mail, a rendering engine for deliverables, an appraisal toolkit, and the website and mailbox intake with an autopilot that keeps engagements moving around the clock.
 
 ## Status
 
-MVP in live testing (28 October 2026). The website at horushq.ai takes scopes of work and demo requests and turns them into engagements automatically (`web/`, `backend/src/horus_intake`). The backend (`backend/`: engagement state, MeetStream live-meeting runtime, mail, appraisal toolkit, intake) and the plugin (`plugin/`: skills, agents, hooks, MCP launchers) pass their tests. Running it needs the Supervisor's accounts and keys, which never live in this repository; the operating guide is `docs/GETTING-STARTED.md`.
+Version 2 (December 2026): Arabic-first engagements, direct email from the Horus mailbox, Horus creating meetings and sending the invitations itself, realtime Arabic speech in meetings, a new rendering engine and brand system for deliverables, and the bilingual website. Since 15 December 2026 the Horus mailbox is watched around the clock: a client's email wakes its engagement, and a front desk answers inquiries and opens the engagements and demo requests that arrive by email. Running Horus needs the operator's accounts and keys, which never live in this repository; the operating guide is `docs/GETTING-STARTED.md`.
 
 | Document | Contents |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Plugin architecture v0.2: principles, supervision model (Supervisor, autonomy levels, shadow mode), components (Principal, 4 skills, 4 workers including the live `interviewer`, `horus-state` and `horus-meet` servers, hooks), advisory pathways and the common lifecycle, orchestration patterns, deliverable system per pathway, integrations, security and consent, build plan, decisions needed |
-| [docs/STATE_SCHEMA.md](docs/STATE_SCHEMA.md) | Project-state schema v0.2: storage model, conventions, 4 singletons, 19 collections (including approvals and appraisals) and an event log with full field definitions, enumerations (pathways, autonomy levels, action classes), relationship map, integrity rules, gate checklists, backend API for both servers, views, concurrency and migration |
-| [docs/SPIKE-0-live-meetings.md](docs/SPIKE-0-live-meetings.md) | Live-meeting runbook on MeetStream: what is built, commands, what the Supervisor must set up, verified provider facts |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log and build log |
-| [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | The Supervisor's operating guide: one-time setup, the live-meeting test, running an engagement, the website and automatic intake |
-| [web/README.md](web/README.md) | The website and its intake API: the Cloudflare Worker, the request path from form to engagement, deployment |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Sourced catalogue of the public documents the deliverable standard is benchmarked against: MBB public-sector reports and released decks, OECD, EU, UK and US impact-assessment standards, World Bank, IMF, WEF, HKS and Blavatnik formats, and head-of-government decision-memo conventions |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture: principles, the Principal and its workers, autonomy profiles, the engagement lifecycle and pathways, the meeting runtime, the deliverable system, integrations, security and consent |
+| [docs/STATE_SCHEMA.md](docs/STATE_SCHEMA.md) | Engagement state: records, settings (language, autonomy), integrity rules, gates, the backend API and views |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log (version 2 decisions from row 19) and build log |
+| [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | The operator's guide: accounts and set-up, the live meeting test, running an engagement, the website and automatic intake |
+| [brand/README.md](brand/README.md) | Brand system: marks, colour, Arabic and Latin typography, slide geometry |
+| [web/README.md](web/README.md) | The website and its intake API: build, preview, deployment |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Sourced catalogue of the public documents the deliverable standard is benchmarked against |
 
 ## Quick start
 
 ```bash
-cd backend && ./uvw sync --extra dev && ./uvw run pytest
+cd backend && ./uvw sync --extra dev && ./uvw run pytest -q
 ```
 
-Load the plugin in a Claude Code session opened in an engagement folder: `claude --plugin-dir /path/to/Project\ Horus/plugin`. Start an engagement with `/horus:horus-method intake <RFP file>`.
-
-Validate and evaluate the plugin from a logged-in terminal (the desktop app's bundled CLI is not logged in for non-interactive use):
+Load the plugin in a Claude Code session opened in an engagement folder with `claude --plugin-dir "/path/to/Project Horus/plugin"`, then start an engagement with `/horus:horus-method intake <scope file>`. Validate the plugin from a logged-in terminal:
 
 ```bash
 claude plugin validate ./plugin --strict
 ```
 
-```bash
-claude plugin eval ./plugin --trust-plugin --allow-real-servers --runs 1
-```
-
-The eval cases under `evals/` scaffold the fixture engagement (`evals/fixture/`), then test intake and classification, the approval gate on outbound email, and a mock-provider interview.
-
 ## Layout
 
 ```
-plugin/     Claude Code plugin: manifest, skills (horus-method is the /horus:horus-method entry point), agents (researcher, analyst, producer, interviewer), hooks, .mcp.json, launcher scripts
-backend/    horus_state (state, rules, approvals, gates, views, MCP server, `horus` console), horus_meet (MeetStream runtime, MCP server, spike), horus_mail (IMAP/SMTP attachments and invites), horus_appraisal (quantitative toolkit)
+plugin/     Claude Code plugin: skills (horus-method, horus-evidence, horus-policy, horus-deliverables), agents (researcher, analyst, producer, interviewer), hooks, MCP launchers
+backend/    horus_state      engagement state, rules, autonomy, gates, views, MCP server, `horus` console, `horus send`
+            horus_mail       the Horus mailbox over IMAP and SMTP: inbox, threads, Arabic and English mail with attachments
+            horus_calendar   Google Meet and Zoom meetings and invitations
+            horus_voice      realtime voice runtime for meetings (speech in and out, fast and slow tiers, presenting)
+            horus_meet       meeting tools for the interviewer (MCP server), providers: voice, MeetStream fallback, mock
+            horus_render     deliverables engine: decks, documents and notes to PDF, presentable deck pages, exhibits
+            horus_appraisal  appraisal toolkit: cost-benefit, uncertainty, distribution, impact simulation
+            horus_evidence   evidence tools: source snapshots, literature search log, data and literature connectors
+            horus_intake     website and mailbox intake, the front desk, acknowledgements, kick-off and the autopilot
+web/        the bilingual website (horushq.ai) and its Cloudflare Worker
+brand/      brand kit: marks, lockups, fonts, tokens, manual
 evals/      plugin eval suite and fixture engagement
-docs/       design documents and playbooks
+docs/       design documents and guides
+tools/      the operator's commands, installed as ~/Horus/<command>
 ```

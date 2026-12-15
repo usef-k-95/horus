@@ -7,9 +7,9 @@ When Horus uses this: as the primary pathway when the object is a service or pro
 ## Classification signals
 
 - The RFP asks to design, redesign, modernise, digitise or evaluate a programme or service: a benefit, a grant, a permit or registration service, a health, education, employment or social service, a one-stop shop.
-- Language of eligibility, take-up, enrolment, user journey, channels, front line, case management, cost to serve, service standard, citizen-centric, behavioural barriers, pilot.
+- Language of eligibility, take-up, user journey, channels, front line, cost to serve, service standard, behavioural barriers, pilot.
 - The client is a service-owning ministry or agency, a digital government unit, a social protection or SME programme authority, or a donor-funded programme unit.
-- Required deliverables are a programme or service design document, a blueprint, a pilot plan or an operating and cost model.
+- Required deliverables: a programme or service design document, a blueprint, a pilot plan or an operating and cost model.
 - Counter-signals: the service is fine and the delivery system is the gap (transformation and delivery); a legal instrument defines the service and must change (regulatory); the funding of a facility is the decision (public investment); the body that runs the service is the question (institutional).
 
 ## Diagnostic lens
@@ -31,18 +31,19 @@ Options are records of kind `service_concept`, each a complete proposition: elig
 
 ## Appraisal method
 
-Appraisal kind `service_concept`, `pathway: programme_service_design`.
+Appraisal kind `service_concept`, `pathway: programme_service_design`; method in `../appraisal/service-concept.md`.
 
-- Standards applied: the UK Government Service Standard (2019) and the Australian Digital Service Standard as design standards; `OECD-BASIC-2019` for behavioural design and ethics; `UK-Magenta-Book-2020` for pilot and evaluation design; `HMT-Green-Book-2026` for cost-effectiveness and distributional conventions; `OECD-DAC-2019` for evaluation criteria where donors are involved; the EU SME test where firms are the users.
+- Required on every option, at the depth `proportionality_level` sets: cost-benefit (or cost-effectiveness), distributional, sensitivity and impact simulation (`../appraisal-standard.md`, `../impact-simulation.md`); gaps are recorded as the standard says.
+- Standards applied: the UK Government Service Standard for design; `OECD-BASIC-2019` for behavioural design and ethics; `HMT-Magenta-Book-2026` for pilot, test and learn and evaluation design; `HMT-Green-Book-2026` for cost-effectiveness and distributional conventions; `OECD-DAC-2019` where donors are involved; the EU SME test where firms are users.
 - Methodology: `cea` (cost per outcome) with `mixed` where equity and feasibility are rated; `cba` where outcomes are credibly monetisable; `proportionality_level` usually `standard`.
-- Toolkit modules: `cea` for cost per outcome under take-up ranges; `distribution` for coverage and exclusion by segment; `montecarlo` on take-up and unit-cost assumptions; `scenarios` for demand and channel-shift cases; `cba` where used; `report` for the comparison table, blueprint exhibits and incidence charts.
+- Toolkit: one specification (`../appraisal/model-specification.md`): an `adoption` component for the take-up funnel, cost lines by channel, outcomes for cost per outcome, segments as groups for coverage and exclusion, `scenarios` for demand and channel shift.
 - Method-specific block, required: `service {outcomes[], take_up_estimate, cost_per_outcome, equity_assessment, pilot_design {design, sample, duration, evaluation_method}}`.
 - Impact dimensions typically assessed: the outcome dimension (`health_and_safety`, `employment`, `economic_output`, `consumer_welfare`), `fiscal_cost`, `administrative_burden` (on users), `distributional_equity`, `gender_and_inclusion`, `digital_and_data`, `administrative_feasibility`, `sme` where firms are users.
-- Common blocks: `baseline`, `impacts[]`, `distributional` (coverage and exclusion by segment), `feasibility`, `sensitivity` on take-up and unit costs, `risks` of scope `policy_outcome` and `implementation`, `monitoring` with indicators placed on the theory of change and the evaluation design.
+- Common blocks as on every pathway, with `distributional` as coverage and exclusion by segment and `monitoring` placed on the theory of change.
 
 ## Stakeholder emphasis
 
-Users by segment as `public_segment` stakeholders, typically high interest and low power, which is the equity warning; non-users; front-line staff and their representatives; intermediaries and civil-society organisations that reach excluded groups; the data protection authority and identity providers; the finance ministry; the digital government unit; the legislature where eligibility is set in law. Salience analysis is used to ensure dependent stakeholders are heard; the behavioural ethics check applies to how users are nudged.
+Users by segment as `public_segment` stakeholders, typically high interest and low power, which is the equity warning; non-users; front-line staff and their representatives; intermediaries and civil-society organisations that reach excluded groups; the data protection authority and identity providers; the finance ministry; the digital government unit; the legislature where eligibility is set in law. Salience analysis ensures dependent stakeholders are heard; the behavioural ethics check applies to how users are nudged. Scan and consultation rules: `horus-method/references/stakeholder-scan-and-consultation.md`; the appraisal's distributional groups are the scan's affected groups.
 
 ## Core Tier-2 deliverables and structures
 
@@ -74,7 +75,7 @@ BENCHMARKS.md A5 (CPI Public Impact Fundamentals: legitimacy, policy, action), B
 
 - Designing for the median user; equity depends on the segments without documents, connectivity or literacy.
 - Digital-only channels justified by cost to serve, with no assisted route.
-- Take-up assumed at the eligible population; use precedents and show ranges.
+- Take-up assumed at the eligible population, or cost per case reported as cost per outcome; use precedents, show ranges and divide by outcomes achieved.
 - Nudging around a structural barrier; if the benefit is wrong or the form unusable, no message fixes it.
 - Blueprints that stop at the front stage; back-stage hand-offs are where services fail.
 - A pilot designed to succeed: volunteer sites, no comparison, outcomes chosen afterwards.

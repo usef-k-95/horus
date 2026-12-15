@@ -1,0 +1,29 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% set order = ['supportive', 'conditional', 'neutral', 'opposed'] %}
+{% set ns = namespace(present=[]) %}
+{% for st in order %}{% if s.actors|selectattr('stance', 'equalto', st)|list %}{% set ns.present = ns.present + [st] %}{% endif %}{% endfor %}
+{% call frame(v, meta) %}
+    <div class="sm sm-cols-{{ ns.present|length }}">
+      {% if s.basis %}<p class="sm-basis">{{ s.basis|t }}</p>{% endif %}
+      <div class="sm-board">
+        {% for st in ns.present %}
+        {% set group = s.actors|selectattr('stance', 'equalto', st)|sort(attribute='weight', reverse=true)|list %}
+        <div class="sm-col st-{{ st }}">
+          <p class="sm-head"><i class="dot w3 st-{{ st }}"></i><span>{{ L('legend_' ~ st) }}</span><b>{{ group|length|num }}</b></p>
+          {% for a in group %}
+          <div class="sm-actor">
+            <span class="sm-dot"><i class="dot w{{ a.weight }} st-{{ st }}"></i></span>
+            <div class="sm-body">
+              <p class="sm-name">{{ a.name|t }}</p>
+              {% if a.position %}<p class="sm-pos">{{ a.position|t }}</p>{% endif %}
+              {% if a.heard %}<p class="sm-heard">{{ a.heard|t }}</p>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <p class="sm-legend"><i class="dot w1 st-neutral"></i><i class="dot w3 st-neutral"></i><i class="dot w5 st-neutral"></i><span>{{ L('weight_legend') }}</span></p>
+    </div>
+{% endcall %}

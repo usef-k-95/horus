@@ -1,0 +1,49 @@
+{
+  "box": "wide",
+  "slide": {
+    "en": {"eyebrow": "03 · Stakeholders", "title": "Two groups can stop the mandate and are not yet on side: the retail federation and the accountants' syndicate"},
+    "ar": {"eyebrow": "03 · أصحاب المصلحة", "title": "جهتان قادرتان على تعطيل الإلزام ولم تؤيداه بعد: اتحاد تجار التجزئة ونقابة المحاسبين"}
+  },
+  "en": {
+    "type": "matrix",
+    "title": "Stakeholders by influence over the decision and interest in the outcome",
+    "unit": "Position assessed from 14 interviews",
+    "x_title": "Interest in the outcome",
+    "y_title": "Influence over the decision",
+    "quadrants": ["Keep satisfied", "Manage closely", "Monitor", "Keep informed"],
+    "highlight_quadrant": "tr",
+    "legend": {"gold": "Supportive", "grey": "Neutral", "outline": "Concerned"},
+    "points": [
+      {"label": "Tax authority", "x": 0.86, "y": 0.9, "style": "gold"},
+      {"label": "Finance ministry budget office", "x": 0.62, "y": 0.84, "style": "gold"},
+      {"label": "Retail federation", "x": 0.9, "y": 0.66, "style": "outline"},
+      {"label": "Accountants' syndicate", "x": 0.74, "y": 0.58, "style": "outline"},
+      {"label": "Central bank payments unit", "x": 0.3, "y": 0.72, "style": "grey"},
+      {"label": "Software vendors", "x": 0.82, "y": 0.3, "style": "gold"},
+      {"label": "Chambers of commerce", "x": 0.58, "y": 0.4, "style": "grey"},
+      {"label": "Consumer groups", "x": 0.28, "y": 0.2, "style": "grey"}
+    ],
+    "source": "Horus stakeholder interviews. Illustrative positions."
+  },
+  "ar": {
+    "type": "matrix",
+    "title": "أصحاب المصلحة حسب التأثير في القرار والاهتمام بالنتيجة",
+    "unit": "الموقف مستخلص من 14 مقابلة",
+    "x_title": "الاهتمام بالنتيجة",
+    "y_title": "التأثير في القرار",
+    "quadrants": ["نحافظ على رضاهم", "ندير العلاقة عن قرب", "نتابع", "نبقيهم على اطلاع"],
+    "highlight_quadrant": "tr",
+    "legend": {"gold": "مؤيد", "grey": "محايد", "outline": "متحفظ"},
+    "points": [
+      {"label": "مصلحة الضرائب", "x": 0.86, "y": 0.9, "style": "gold"},
+      {"label": "قطاع الموازنة بوزارة المالية", "x": 0.62, "y": 0.84, "style": "gold"},
+      {"label": "اتحاد تجار التجزئة", "x": 0.9, "y": 0.66, "style": "outline"},
+      {"label": "نقابة المحاسبين", "x": 0.74, "y": 0.58, "style": "outline"},
+      {"label": "وحدة المدفوعات بالبنك المركزي", "x": 0.3, "y": 0.72, "style": "grey"},
+      {"label": "مورّدو البرمجيات", "x": 0.82, "y": 0.3, "style": "gold"},
+      {"label": "الغرف التجارية", "x": 0.58, "y": 0.4, "style": "grey"},
+      {"label": "جمعيات حماية المستهلك", "x": 0.28, "y": 0.2, "style": "grey"}
+    ],
+    "source": "مقابلات حورس مع أصحاب المصلحة. مواقف توضيحية."
+  }
+}

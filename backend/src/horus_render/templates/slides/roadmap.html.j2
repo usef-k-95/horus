@@ -1,0 +1,34 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% set n = s.periods|length %}
+{% call frame(v, meta) %}
+    <div class="rm rm-lanes-{{ s.lanes|length }}{% if s.decisions %} rm-has-decisions{% endif %}" style="--rm-n: {{ n }}">
+      {% if s.groups %}
+      <div class="rm-line rm-groups"><div class="rm-name"></div><div class="rm-track">{% for g in s.groups %}<span style="grid-column: span {{ g.span }}">{{ g.label|t }}</span>{% endfor %}</div></div>
+      {% endif %}
+      <div class="rm-line rm-periods"><div class="rm-name"></div><div class="rm-track">{% for p in s.periods %}<span class="{% if s.today == loop.index %}today{% endif %}">{{ p|t }}</span>{% endfor %}</div></div>
+      {% if s.decisions %}
+      <div class="rm-line rm-decisions">
+        <div class="rm-name"><span class="rm-lane-name">{{ L('client_decision') }}</span></div>
+        <div class="rm-track">
+          {% for p in s.periods %}<i class="rm-col" style="grid-column: {{ loop.index }}"></i>{% endfor %}
+          {% for d in s.decisions %}<div class="rm-dec" data-solid="decision" style="grid-column: {{ d.at }}"><i class="dm"></i><span>{{ d.label|t }}</span></div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% for lane in s.lanes %}
+      <div class="rm-line rm-lane">
+        <div class="rm-name"><span class="rm-lane-name">{{ lane.name|t }}</span>{% if lane.owner %}<span class="rm-owner">{{ lane.owner|t }}</span>{% endif %}</div>
+        <div class="rm-track">
+          {% for p in s.periods %}<i class="rm-col" style="grid-column: {{ loop.index }}"></i>{% endfor %}
+          {% for b in lane.bars %}<div class="rm-bar{% if b.emphasis %} em{% endif %}" data-fit="a roadmap bar" style="grid-column: {{ b.start }} / {{ b.end + 1 }}">{% if b.label %}<span>{{ b.label|t }}</span>{% endif %}</div>{% endfor %}
+          {% for m in lane.milestones %}<div class="rm-ms" data-solid="milestone" style="grid-column: {{ m.at }}"><i class="mk"></i><span>{{ m.label|t }}</span></div>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+      {% if s.today %}<div class="rm-today-line" style="--rm-today: {{ s.today }}"></div>{% endif %}
+      {% set ns = namespace(ms=false) %}
+      {% for lane in s.lanes %}{% if lane.milestones %}{% set ns.ms = true %}{% endif %}{% endfor %}
+      {% if s.decisions or ns.ms %}<p class="rm-legend">{% if s.decisions %}<i class="dm"></i><span>{{ L('client_decision') }}</span>{% endif %}{% if ns.ms %}<i class="mk"></i><span>{{ L('milestone') }}</span>{% endif %}</p>{% endif %}
+    </div>
+{% endcall %}

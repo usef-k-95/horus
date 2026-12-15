@@ -1,22 +1,72 @@
-# Horus brand
+# Horus brand (v2, December 2026)
 
-Edition 1, October 2026. The manual is `horus-brand-manual.html` (published as a private artifact for review); the assets are in `assets/`; the tokens in `assets/tokens.css`.
+The identity of the November 2026 briefing deck, now the single system for the website, decks, documents and email notes. It replaces the October system (Saira, Source Serif, gold `#C9A24A`, the serekh seal). Horus is Arabic first: every rule below has an Arabic form, and the Arabic form is the default.
 
-## What was decided, and from what
+Positioning, in the product's own words:
 
-- **Mark: the Wedjat Lens.** A single-weight drawing of the Eye of Horus whose iris is a lens. The brow is the falcon's height (oversight), the almond is attention, the lens and focus point are the instrument, the teardrop and spiral are the falcon's cheek markings (the record kept, and the return). The focus point is the only element that changes colour: lapis while Horus is live.
-- **Seal.** A round seal whose inner ring is the niche pattern of the serekh, the palace-facade frame that held the king's Horus name, the oldest royal seal. The solid mark sits at its centre. It goes only on work that has passed every Horus check: every claim traced, every option appraised, every stakeholder consulted, the adversarial review passed, every number reproducible.
-- **Palette.** Obsidian, basalt and graphite grounds; platinum and silver text; royal gold for the mark, the seal and the one line that matters; lapis for the live state only. A platinum-paper light variant for documents.
-- **Type.** Saira (variable width, engineered, DIN-like without copying SpaceX's D-DIN) for display and interface; Source Serif 4 for reading; IBM Plex Mono for data. Inter, Space Grotesk and Instrument Serif are named as faces the brand never uses.
+> **An AI agent for government decision-making.** It does comprehensive policy analysis and gives decision makers the evidence, options and recommendations to act on.
+>
+> **وكيل ذكاء اصطناعي لدعم اتخاذ القرار الحكومي.** يُجري حورس تحليلًا شاملًا للسياسات العامة، ويضع بين يدي متخذ القرار الأدلة والبدائل والتوصيات التي يبني عليها قراره.
 
-## Benchmarks and what was taken from each
+Horus is a product, an agent. It is never described as a consultancy, a firm or an advisory company.
 
-- *SpaceX roadshow deck*: black ground, white sans in capitals for display, thin rules, grey bars with one highlighted figure, the small signature glyph in the bottom corner of every page. Taken: restraint, the signed corner, chart language.
-- *Palantir Foundry*: large grotesque, technical illustration, no decoration. Taken: findings as headings, engineering seriousness.
-- *Canopy (Founders, Inc.)*: a single colour world, editorial prose, a visible form. Taken: one-colour discipline, prose over slogans, the form in the page.
-- *Veeza and OpenClaw*: an icon that is the brand. Taken: the mark as a character with one live state, without a mascot.
-- *YC Design Review, "How To Stand Out In A World Of AI Designs"*: say what it is and who it is for at the top; the form visible on the page; no scroll-jacking, blinking dots, glowing buttons, fake inputs, auto-advancing tabs or random bold words; animation only when it reinforces the point; a trust and security section for products that handle sensitive material; a long page reads as substance. All applied in `web/`.
+## The idea
 
-## Symbolism sources
+An instrument, not a brochure. An obsidian ground, one metal (gold), hairlines, square corners, mono labels, and large plain statements that say the conclusion. Nothing decorative: every mark on the page is a number, a label, a rule or an exhibit. Gold is scarce: it marks what matters (the eyebrow, the key figure, the chosen option, the client's decision), never more than about a tenth of the ink.
 
-Eye of Horus and wedjat fractions: Wikipedia, "Eye of Horus"; the Met Museum wedjat amulets. Serekh and the Horus name: Wikipedia, "Serekh" and "Horus name"; Livius, "Serekh".
+## Files
+
+| Path | What |
+|---|---|
+| `assets/tokens.css` | Colour, type and shape tokens; obsidian and paper themes |
+| `fonts/fonts.css` + `*.woff2` | The four families, self-hosted (SIL Open Font Licence 1.1) |
+| `assets/horus-mark*.svg` | The eye: gold, ink, platinum, and `horus-mark.svg` in `currentColor` |
+| `assets/horus-lockup-*.svg` | Mark with wordmark: bilingual, English, Arabic; on dark and on light; `-rtl` puts the mark on the right for Arabic layouts |
+| `assets/horus-wordmark-*.svg` | `HORUS` and `حورس` alone, outlined, `currentColor` |
+| `assets/horus-seal*.svg` | The instrument dial around the mark: covers and sealed final deliverables |
+| `assets/favicon.svg` | Gold mark on an obsidian tile |
+| `specimen/` | One slide in Arabic and in English, the reference for type and spacing |
+| `tools/build_marks.py` | Rebuilds the marks and lockups from the source drawings and fonts |
+
+## Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `--h-obsidian` | `#08090B` | Page ground |
+| `--h-basalt` | `#111317` | Panels and cards, with a 1px `--h-rule` border |
+| `--h-rule` / `--h-rule-strong` | `#262A31` / `#3A3F48` | Hairlines, dividers |
+| `--h-white` | `#F1F2F4` | Titles, key figures |
+| `--h-text` | `#D3D6DB` | Body |
+| `--h-label` / `--h-muted` | `#9AA0AA` / `#6B7280` | Labels; sources and footers |
+| `--h-gold` | `#D4AE5A` | The accent |
+| `--h-gold-deep` | `#8A6A1F` | Gold for text and thin lines on paper |
+
+Paper theme (A4 documents, anything printed): white ground, `--h-ink` titles, `--h-ink-2` body, `--h-gold-deep` accents, obsidian covers and section dividers. Sign and status colours exist for exhibits only.
+
+## Type
+
+| Role | Latin | Arabic |
+|---|---|---|
+| Titles | Archivo 700 | Alexandria 700 |
+| Headings | Archivo 600 | Alexandria 600 |
+| Text | Archivo 400 and 500 | IBM Plex Sans Arabic 400 and 500 |
+| Big numerals, wordmark | Archivo 600 at 125% width | the same (numerals stay Latin) |
+| Labels, data, sources, page numbers | IBM Plex Mono 400 and 500, capitals, tracked 0.3em | IBM Plex Sans Arabic 500, no tracking |
+
+Arabic rules. Never letter-space Arabic and never fake italics or bold. Give it more leading than Latin (titles about 1.35, text about 1.6). Digits are Latin (0 to 9) unless an engagement asks for Arabic-Indic digits. Latin fragments inside Arabic text (links, record ids, units, acronyms) are isolated with `<bdi>` or `dir="ltr"` so they do not scramble. Layouts mirror: use logical CSS properties, put the first column on the right, run step sequences and timelines right to left. The mark itself is never mirrored. Charts with a time axis keep time running left to right; bar charts with category labels put the labels on the right.
+
+## The slide (1920 by 1080 px canvas, printed as 1440 by 810 pt)
+
+- Margins 86px. Eyebrow at 56px from the top: section number, a middle dot, section name, in gold mono.
+- Action title at 104px: one sentence that states the conclusion, at most two lines, 56px Archivo 700 (Arabic 50px Alexandria 700).
+- Content from about 290px. One message per slide, proved by an exhibit: a chart, a table, a map of actors, a timeline, a comparison, a set of sized figures. A slide of paragraphs is a failed slide.
+- Footer at 38px from the bottom: small lockup, source line in mono, classification, page number in gold.
+- Components in the system: numbered rows, card grid, stat tiles (large gold numeral, label, source under a hairline), comparison table with mono row labels, two-column "what we hear / how Horus answers", six-step timeline with square markers and a gold diamond for the client's decision, actor map, tags (`LIVE`, `IN BUILD`), gold square bullets, a bold-lead takeaway line, screenshots with numbered gold callouts.
+
+## The mark
+
+The eye, the brow bar above it, the two strokes below. Gold on obsidian is the primary form; ink on paper; platinum where gold would compete with a gold exhibit. Clear space: one brow-bar thickness times three on every side. Minimum height 18px. No descriptor line under the wordmark, no outline, no gradient, no shadow, no rotation.
+
+The bilingual lockup (mark, `HORUS`, rule, `حورس`) is the signature form. On Arabic layouts use the `-rtl` arrangement, which reads mark, `حورس` from the right.
+
+The seal (dial ring with ticks around the mark) appears on covers and on final deliverables that passed every quality check. It is not a decoration for interim work.

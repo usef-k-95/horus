@@ -1,4 +1,6 @@
-# Live meetings runbook (MeetStream) — build step 0
+# Live meetings runbook (MeetStream, fallback): build step 0
+
+> **Note, 13 December 2026 (version 2).** This runbook now describes the **fallback** meeting provider, MeetStream, selected with `HORUS_MEET_PROVIDER=meetstream` in `backend/.env`. The main path since version 2 is the realtime voice runtime (`HORUS_MEET_PROVIDER=voice`, the default): a Recall.ai meeting bot, a Pipecat audio pipeline, a fast Claude tier and the `interviewer` agent as the slow tier. It is set up with `~/Horus/configure-voice` and tried with `~/Horus/test-meeting`; the steps are in [GETTING-STARTED.md](GETTING-STARTED.md) (Part A, Step 6, and Part B) and the design is in [ARCHITECTURE.md](ARCHITECTURE.md) section 5.5. Use the steps below only to try or run the MeetStream path. Horus never switches provider by itself during a meeting.
 
 | | |
 |---|---|

@@ -1,0 +1,9 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <ol class="qa qa-{{ s.items|length }}">
+      {% for it in s.items %}
+      <li><span class="qa-no">{{ loop.index|two }}</span><div><p class="qa-q">{{ it.title|t }}</p><p class="qa-a">{{ it.text|t }}</p></div></li>
+      {% endfor %}
+    </ol>
+{% endcall %}

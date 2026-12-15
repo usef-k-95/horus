@@ -1,0 +1,51 @@
+{
+  "box": "wide",
+  "slide": {
+    "en": {"eyebrow": "02 · Evidence", "title": "Countries that gave small firms more time reached higher compliance; only a phased path beat 85 per cent"},
+    "ar": {"eyebrow": "02 · الأدلة", "title": "الدول التي أمهلت المنشآت الصغيرة وقتًا أطول بلغت التزامًا أعلى، ولم يتجاوز 85% إلا مسار تدريجي"}
+  },
+  "en": {
+    "type": "scatter",
+    "title": "Small-firm compliance three years after the mandate against the notice period given",
+    "unit": "Bubble size: registered small firms",
+    "x_title": "Months of notice before the mandate applied",
+    "y_title": "Small firms issuing e-invoices after three years, per cent",
+    "y_format": "percent",
+    "size_title": "registered small firms",
+    "points": [
+      {"label": "Comparator A", "x": 6, "y": 48, "size": 2.1},
+      {"label": "Comparator B", "x": 9, "y": 57, "size": 0.8},
+      {"label": "Comparator C", "x": 12, "y": 63, "size": 3.4},
+      {"label": "Comparator D", "x": 14, "y": 61, "size": 1.2},
+      {"label": "Comparator E", "x": 18, "y": 74, "size": 0.6},
+      {"label": "Comparator F", "x": 24, "y": 79, "size": 4.8},
+      {"label": "Comparator G", "x": 30, "y": 88, "size": 1.9},
+      {"label": "Comparator H", "x": 36, "y": 91, "size": 0.9},
+      {"label": "Option B as proposed", "x": 27, "y": 84, "size": 3.2, "highlight": true}
+    ],
+    "annotations": [{"type": "line", "axis": "y", "value": 85, "label": "85%: level needed to recover the platform cost"}],
+    "source": "Tax authority annual reports of eight comparator countries, anonymised. Illustrative figures."
+  },
+  "ar": {
+    "type": "scatter",
+    "title": "التزام المنشآت الصغيرة بعد ثلاث سنوات من الإلزام مقابل مهلة الإخطار الممنوحة",
+    "unit": "حجم الدائرة: عدد المنشآت الصغيرة المسجلة",
+    "x_title": "أشهر الإخطار قبل سريان الإلزام",
+    "y_title": "المنشآت الصغيرة التي تصدر فواتير إلكترونية بعد ثلاث سنوات، %",
+    "y_format": "percent",
+    "size_title": "عدد المنشآت الصغيرة المسجلة",
+    "points": [
+      {"label": "الدولة المقارنة أ", "x": 6, "y": 48, "size": 2.1},
+      {"label": "الدولة المقارنة ب", "x": 9, "y": 57, "size": 0.8},
+      {"label": "الدولة المقارنة ج", "x": 12, "y": 63, "size": 3.4},
+      {"label": "الدولة المقارنة د", "x": 14, "y": 61, "size": 1.2},
+      {"label": "الدولة المقارنة هـ", "x": 18, "y": 74, "size": 0.6},
+      {"label": "الدولة المقارنة و", "x": 24, "y": 79, "size": 4.8},
+      {"label": "الدولة المقارنة ز", "x": 30, "y": 88, "size": 1.9},
+      {"label": "الدولة المقارنة ح", "x": 36, "y": 91, "size": 0.9},
+      {"label": "البديل ب كما هو مقترح", "x": 27, "y": 84, "size": 3.2, "highlight": true}
+    ],
+    "annotations": [{"type": "line", "axis": "y", "value": 85, "label": "85%: المستوى اللازم لاسترداد تكلفة المنصة"}],
+    "source": "التقارير السنوية للإدارات الضريبية في ثماني دول مقارنة، دون ذكر أسمائها. أرقام توضيحية."
+  }
+}

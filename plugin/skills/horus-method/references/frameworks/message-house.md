@@ -12,7 +12,7 @@ The message house is a widely used device in corporate and political communicati
 
 - P5: the communication plan deliverable opens with the message house; audience-specific messaging is derived from it; the Q&A bank sits in the foundation.
 - Decision memo and executive summary: the roof is consistent with the governing thought; the pillars echo the key line, in public language.
-- Gate meetings: the Supervisor presents from a house so that answers to questions stay consistent with the analysis.
+- Gate meetings: Horus presents from the house, so that its answers to questions stay consistent with the analysis.
 - Stakeholder-specific messaging: each audience hears the pillar that matters to it, never a different roof.
 
 ## Steps

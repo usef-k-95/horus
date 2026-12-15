@@ -1,0 +1,17 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% set n = s.cards|length %}
+{% set cols = s.columns or (2 if n in [2, 4] else 4 if n in [7, 8] else 3) %}
+{% call frame(v, meta) %}
+    <div class="cards cards-{{ n }} cards-cols-{{ cols }} cards-rows-{{ ((n + cols - 1) // cols) }}" style="--cols: {{ cols }}">
+      {% for c in s.cards %}
+      <div class="card{% if c.highlight %} hl{% endif %}" data-fit="card {{ loop.index }}">
+        {% if c.label %}<span class="card-no label">{{ c.label|t }}</span>{% elif s.numbered %}<span class="card-no">{{ loop.index|two }}</span>{% endif %}
+        <h3>{{ c.title|t }}</h3>
+        {% if c.text %}<p>{{ c.text|t }}</p>{% endif %}
+        {% if c.items %}<ul class="points small">{% for it in c.items %}<li>{{ it|t }}</li>{% endfor %}</ul>{% endif %}
+        {% if c.figure %}<div class="card-figure"><b>{{ c.figure.value|t }}</b><span>{{ c.figure.label|t }}</span></div>{% elif c.footer %}<div class="card-foot">{{ c.footer|t }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+{% endcall %}

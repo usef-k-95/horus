@@ -51,11 +51,11 @@ The comparison needs weights that sum to one over criteria that do not overlap. 
 
 1. List the criteria: one per confirmed principle, plus any brief objective not already covered. Merge overlapping principles into one criterion, or drop one, before weighting.
 2. Mark direction: `higher_is_better` true or false for each.
-3. Elicit weights by point allocation (100 points across the criteria) or by swing weighting (rank the criteria by how much it matters to move from the worst to the best shortlisted option on each, then scale), from the decision makers present. Record who allocated and the method.
+3. Elicit swing weights from the decision makers present: rank the criteria by how much it matters to move from the worst to the best shortlisted option on each, then allocate 100 points in proportion to those swings. Weights asked for in the abstract ("how important is cost?") are not used: the HM Treasury guidance on multi-criteria decision analysis treats simple weighting as invalid. Record who allocated and the method.
 4. Normalise to sum to one. A red line is not weighted: it is a screen, applied before scoring.
 5. Record a `decisions` record of kind `criteria_weights` whose `statement` is the weights table, whose `rationale` names the principles each weight derives from, and whose `affects` lists the shortlisted options and the comparison analysis.
 
-The analyst reads this decision into `mca.Criterion(name, weight, higher_is_better)` objects for `mca.mca`, and references it from `options_screening.criteria[].source`, `option_comparison.criteria_weights` and `strategic.criteria_weights`. Rank robustness (`strategic-options.md`) then shows the decision makers how much their weights matter, which is often the moment a weight gets revised; a revision is a superseding `criteria_weights` decision, never an edit.
+The analyst reads this decision into the specification's `mca` criteria (or `mca.Criterion` objects for a quick read), and references it from `options_screening.criteria[].source`, `option_comparison.criteria_weights` and `strategic.criteria_weights`. Rank robustness (`strategic-options.md`) then shows the decision makers how much their weights matter, which is often the moment a weight gets revised; a revision is a superseding `criteria_weights` decision, never an edit.
 
 ## Worked example (illustrative)
 
@@ -65,4 +65,4 @@ From the e-invoicing case in `option-design.md`. Candidate principles: P1 "Micro
 
 Principles written by Horus for Horus (motherhood statements); more than seven; weights set by the analyst "for now" and never revisited; red lines weighted instead of screened; directives taken from a junior official and recorded as the decision maker's; reactions asserted without interview evidence; a workshop that ends without the weights decision, which stalls AP4.
 
-Source: Horus method; HM Treasury, The Green Book (2022), on critical success factors for long-list screening; Department for Communities and Local Government (UK), Multi-criteria analysis: a manual (2009), on swing weighting and weight elicitation; Bardach and Patashnik, A Practical Guide for Policy Analysis (7th edition, 2023), step 4.
+Source: Horus method; HM Treasury, The Green Book (2026), on critical success factors for long-list screening; HM Treasury, Use of Multi-Criteria Decision Analysis in options appraisal of economic cases (2024), and the Government Analysis Function, An Introductory Guide to Multi-Criteria Decision Analysis (2024), on swing weighting; Bardach and Patashnik, A Practical Guide for Policy Analysis (7th edition, 2023), step 4.

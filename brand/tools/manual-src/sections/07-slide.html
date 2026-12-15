@@ -1,0 +1,141 @@
+<section class="sec" id="slide" aria-labelledby="slide-t">
+  <p class="kicker">07 · The slide</p>
+  <h2 class="sec-title" id="slide-t">Every slide states one conclusion and proves it with an exhibit</h2>
+  <p class="lede">The slide is the unit of Horus work that people meet most. It is built on one canvas with a fixed frame, a small set of components, and one rule: the title is a conclusion, and the body proves it. Every example below is a real component in the real tokens, drawn in Arabic (the form that leads) and in English. The case is invented: an e-invoicing mandate for small firms. Its figures are illustrative.</p>
+
+  <div class="block">
+    <h3>The canvas and the frame</h3>
+    <p>1920 by 1080 pixels, printed as 1440 by 810 points. Everything is placed in pixels of that canvas. The frame is the same on every body slide: an eyebrow, an action title, a content zone, a footer. Arabic mirrors the horizontal order and changes only the type.</p>
+    <figure class="fig">
+      <div class="plate">
+        <svg class="anat" viewBox="-70 -50 2060 1190" role="img" aria-label="Anatomy of the slide canvas, 1920 by 1080">
+          <rect class="cv" x="0" y="0" width="1920" height="1080"/>
+          <rect class="zone q" x="86" y="56" width="1748" height="22"/>
+          <rect class="zone" x="86" y="104" width="1594" height="150"/>
+          <rect class="zone q" x="86" y="296" width="1748" height="624"/>
+          <rect class="zone q" x="86" y="1018" width="1748" height="24"/>
+          <text x="96" y="73" class="g">EYEBROW · 22 PX MONO, TRACKED 0.3 EM, GOLD</text>
+          <text class="sl" x="96" y="162">Action title: a full sentence, a conclusion</text>
+          <text x="96" y="214" class="m">56 PX ARCHIVO 700, LEADING 1.12, UP TO TWO LINES · ARABIC 50 PX ALEXANDRIA 700, LEADING 1.38</text>
+          <text x="112" y="340" class="m">CONTENT ZONE · y 296 TO 920 · THE EXHIBIT THAT PROVES THE TITLE</text>
+          <rect class="bx" x="112" y="372" width="548" height="260"/><rect class="bx" x="686" y="372" width="548" height="260"/><rect class="bx" x="1260" y="372" width="548" height="260"/>
+          <text x="112" y="672" class="m">CARDS AND TILES · GAP 36 PX · MAXIMUM FOUR ACROSS</text>
+          <rect class="zone" x="86" y="942" width="1748" height="40" style="stroke-dasharray:none"/>
+          <text x="106" y="970">TAKEAWAY LINE · 26 PX · BOTTOM 98 PX · GOLD SQUARE, ONE BOLD LEAD</text>
+          <text x="96" y="1036" class="m">FOOTER · LOCKUP 22 PX HIGH · SOURCE MONO 18 PX MUTED · CLASSIFICATION · PAGE NUMBER GOLD 500 · BOTTOM 38 PX</text>
+          <g class="dim">
+            <path d="M0 -26H86M0 -34V-18M86 -34V-18"/><path d="M1834 -26H1920M1834 -34V-18M1920 -34V-18"/>
+            <path d="M-30 0V56M-38 0H-22M-38 56H-22"/>
+            <path d="M-30 104V296M-38 104H-22M-38 296H-22"/>
+            <path d="M1680 -26H1920M1680 -34V-18"/>
+          </g>
+          <text x="43" y="-34" text-anchor="middle" class="m">86</text><text x="1877" y="-34" text-anchor="middle" class="m">86</text>
+          <text x="1800" y="-34" text-anchor="middle" class="m">240</text>
+          <text x="-40" y="34" text-anchor="end" class="m">56</text><text x="-40" y="204" text-anchor="end" class="m">104</text>
+          <text x="1900" y="1112" text-anchor="end" class="m">1920 × 1080 PX · SAFE MARGIN 86 PX · NO CONTENT INSIDE IT</text>
+        </svg>
+      </div>
+      <figcaption><b>FIG 7.1</b>Anatomy of the canvas. Gold-washed boxes are fixed places; dotted boxes are zones. In Arabic every inline distance is mirrored, so the 240 px free space on the title line moves to the left, and the page number sits at the left end of the footer. The mark, the dial and Latin numerals never mirror.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>The rule: a body slide proves its title with an exhibit</h3>
+    <p>The title says what is true. The body shows why. A body slide that carries a conclusion and only text under it has asserted, not proved. The check is short: cover the title; can a reader still tell what the slide is about from the exhibit alone? If there is no exhibit, either the slide is a summary (numbered rows, a takeaway line) or it does not belong.</p>
+    <figure class="fig">
+      {{include slides/proof-bad.html}}
+      <figcaption><b>FAILS</b>The title is a conclusion; the body repeats it in bullets. Nothing can be checked and the figures have no source.</figcaption>
+    </figure>
+    <figure class="fig">
+      {{include slides/proof-good.html}}
+      <figcaption><b>PASSES</b>The same conclusion, proved: gold marks the option the title is about, the others stay neutral, the values sit on the bars, the source is in the footer.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>The cover</h3>
+    <p>The cover is the one slide with an image: the dial. It sits on the far side from the title (right in English, left in Arabic), runs off the edge, and a cross-hair passes through its pupil. The lockup is top, the document type is a gold mono label, the title is 64 px, the meta line is mono in the label colour.</p>
+    <figure class="fig">
+      {{include slides/cover.html}}
+      <figcaption><b>FIG 7.2</b>The cover. Title 64 px Archivo 700 (Arabic Alexandria), hairline at y 880 with the meta line under it, classification and status at the foot. The seal is not used here: the cover carries the dial.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Numbered rows: the summary</h3>
+    <p>Three to five rows: a numeral in gold, a mono label, a sentence in white. Used for the answer-first summary and for the decision slide.</p>
+    <figure class="fig">
+      {{include slides/rows.html}}
+      <figcaption><b>FIG 7.3</b>Numeral 42 px Archivo 600 at 125 percent width; label 30 px in the label colour; text 34 px, leading 48. Row pitch 215 px with a hairline between rows.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Card grid</h3>
+    <p>Parallel items of equal weight: three across, two rows at most. Each card is a numeral, a heading, two or three lines, and a mono line of what it produces.</p>
+    <figure class="fig">
+      {{include slides/cards.html}}
+      <figcaption><b>FIG 7.4</b>Card on the basalt panel, hairline border, 30 px inner padding, square corners. The gold appears only in the numerals.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Stat tiles and the takeaway line</h3>
+    <p>Four tiles at most, each with a mono label, one figure in gold at 64 px, a sentence, and a source in mono under a hairline. One tile may be the key tile (graphite ground, gold hairline, gold label) when the slide is about that figure. The takeaway line closes the slide: a gold square and a bold lead.</p>
+    <figure class="fig">
+      {{include slides/tiles.html}}
+      <figcaption><b>FIG 7.5</b>The source line inside a tile is in the label colour, not the muted one: it is part of the claim. The footer source is muted.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Comparison table</h3>
+    <p>Options in columns, criteria in rows. The recommended option is the one gold column. Letters (A, B, C) are gold numerals at 125 percent width. Cells carry short phrases, not paragraphs.</p>
+    <figure class="fig">
+      {{include slides/table.html}}
+      <figcaption><b>FIG 7.6</b>Row labels mono 19 px tracked, in the label colour; cells 24 px; row pitch 98 px. The tag under an option name states its status.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>The six-step timeline with decision points</h3>
+    <p>A plan in six steps: a square marker per step, a decision diamond in gold under each step that needs the client's decision. The line below it states the decision in gold. This is where the client is asked to decide, and where Horus does not go further without an answer.</p>
+    <figure class="fig">
+      {{include slides/timeline.html}}
+      <figcaption><b>FIG 7.7</b>Six columns of 291 px. Markers are 17 px squares in white, the last in gold; diamonds are 15 px in gold. The Arabic timeline runs right to left; the dates stay in Latin digits.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Two-column contrast</h3>
+    <p>What was heard against what the option does: each row on the left is answered on the right. The reading line between them is a hairline, not a box.</p>
+    <figure class="fig">
+      {{include slides/duo.html}}
+      <figcaption><b>FIG 7.8</b>Mono column labels over a hairline; square bullets of 13 px; row pitch 150 px.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Stakeholder map</h3>
+    <p>Bodies grouped by their position on the question, with the size of the dot showing their weight in the decision. Position is carried by fill and outline as well as colour, so the map survives black and white printing. The names here are generic roles.</p>
+    <figure class="fig">
+      {{include slides/actors.html}}
+      <figcaption><b>FIG 7.9</b>Filled gold: supportive. Gold ring: supportive with conditions. Grey: neutral. Coral ring: opposed. Columns are in reading order, so Arabic starts at the right.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Screens with numbered callouts</h3>
+    <p>A product screen or prototype sits in a window frame (three dots, a mono title). Each callout is a gold disc with a dark ring and a numeral; the legend beside it explains the numbers. The quote carries a gold rule on its start side.</p>
+    <figure class="fig">
+      {{include slides/shots.html}}
+      <figcaption><b>FIG 7.10</b>Callouts 38 px. The frame belongs to the slide; the screen inside is the product as it is, in its own direction.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Tags</h3>
+    <p>A tag states status in a word: mono 14 px, tracked, a hairline border. The default tag is grey. A live item takes the gold text and the gold hairline. Nothing else is tagged.</p>
+    <div class="plate pad tagrow"><span class="stag">IN BUILD</span><span class="stag live">LIVE</span><span class="stag" lang="ar">قيد الإعداد</span><span class="stag live" lang="ar">متاح</span></div>
+  </div>
+</section>

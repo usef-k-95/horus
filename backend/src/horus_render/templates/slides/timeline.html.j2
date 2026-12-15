@@ -1,0 +1,28 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% set ns = namespace(decisions=false) %}
+{% for st in s.steps %}{% if st.decision %}{% set ns.decisions = true %}{% endif %}{% endfor %}
+{% call frame(v, meta) %}
+    <div class="tl tl-{{ s.steps|length }}{% if ns.decisions %} tl-has-decisions{% endif %}" style="--tl-n: {{ s.steps|length }}">
+      <div class="tl-row tl-heads">
+        {% for st in s.steps %}
+        <div class="tl-head {{ st.state or '' }}"><span class="tl-no">{% if st.label %}{{ st.label|t }}{% else %}{{ loop.index|two }}{% endif %}</span><span class="tl-title">{{ st.title|t }}</span></div>
+        {% endfor %}
+      </div>
+      <div class="tl-row tl-rail">
+        {% for st in s.steps %}<div class="{{ st.state or '' }}"><i class="mk{% if loop.last or st.state == 'current' %} gold{% endif %}"></i></div>{% endfor %}
+      </div>
+      <div class="tl-row tl-texts">
+        {% for st in s.steps %}<div class="tl-text {{ st.state or '' }}">{% if st.text %}{{ st.text|t }}{% endif %}</div>{% endfor %}
+      </div>
+      {% if ns.decisions %}
+      <div class="tl-row tl-rail tl-rail-decisions">
+        {% for st in s.steps %}<div>{% if st.decision %}<i class="dm"></i>{% endif %}</div>{% endfor %}
+      </div>
+      <div class="tl-row tl-decisions">
+        {% for st in s.steps %}<div class="tl-decision">{% if st.decision %}{{ st.decision|t }}{% endif %}</div>{% endfor %}
+      </div>
+      <p class="tl-legend"><i class="dm"></i><span>{{ L('client_decision') }}</span></p>
+      {% endif %}
+    </div>
+{% endcall %}

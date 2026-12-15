@@ -1,0 +1,33 @@
+{
+  "box": "wide",
+  "slide": {
+    "en": {"eyebrow": "06 · Risk", "title": "The value rests on the time firms save; no single assumption, at either end of its range, turns option B negative"},
+    "ar": {"eyebrow": "06 · المخاطر", "title": "تقوم القيمة على الوقت الذي توفره المنشآت، ولا يجعلها أي فرض منفرد سالبة عند طرفي مداه"}
+  },
+  "en": {
+    "type": "tornado",
+    "title": "Option B: net present social value when one assumption at a time moves to its low or high value",
+    "unit": "EGP billion, 2027 to 2036, 2026 prices",
+    "base": 4.15,
+    "categories": ["Time saved per invoice", "Invoices a firm issues a year", "Cost of an hour of staff time", "Running cost of the free tool", "Compliance with the mandate", "Set-up cost with the free tool", "Real discount rate"],
+    "series": [
+      {"name": "Low value of the assumption", "values": [1.10, 2.12, 2.80, 4.81, 3.12, 4.47, 4.70], "labels": ["0.9 min", "420", "EGP 48", "EGP 150", "75%", "EGP 500", "8%"]},
+      {"name": "High value of the assumption", "values": [7.20, 6.18, 5.83, 2.87, 4.63, 3.34, 3.67], "labels": ["2.7 min", "780", "EGP 75", "EGP 600", "97%", "EGP 2,500", "12%"]}
+    ],
+    "annotations": [{"type": "line", "value": 0, "label": "Break-even"}],
+    "source": "Horus cost-benefit model, one-way sensitivity; assumption values shown for a micro firm; recovered VAT, a transfer, does not move social value. Illustrative figures."
+  },
+  "ar": {
+    "type": "tornado",
+    "title": "البديل ب: صافي القيمة الاجتماعية الحالية عند تحريك فرض واحد إلى قيمته الدنيا أو العليا",
+    "unit": "مليار جنيه، 2027 إلى 2036، بأسعار 2026",
+    "base": 4.15,
+    "categories": ["الوقت الموفَّر لكل فاتورة", "عدد الفواتير السنوية للمنشأة", "كلفة ساعة العمل", "كلفة تشغيل الأداة المجانية", "الامتثال للإلزام", "كلفة التجهيز بالأداة المجانية", "معدل الخصم الحقيقي"],
+    "series": [
+      {"name": "القيمة الدنيا للفرض", "values": [1.10, 2.12, 2.80, 4.81, 3.12, 4.47, 4.70], "labels": ["0.9 دقيقة", "420", "48 جنيهًا", "150 جنيهًا", "75%", "500 جنيه", "8%"]},
+      {"name": "القيمة العليا للفرض", "values": [7.20, 6.18, 5.83, 2.87, 4.63, 3.34, 3.67], "labels": ["2.7 دقيقة", "780", "75 جنيهًا", "600 جنيه", "97%", "2,500 جنيه", "12%"]}
+    ],
+    "annotations": [{"type": "line", "value": 0, "label": "نقطة التعادل"}],
+    "source": "نموذج حورس للتكاليف والمنافع، حساسية أحادية؛ قيم الفروض للمنشأة متناهية الصغر؛ الضريبة المستردة تحويل لا يحرّك القيمة للمجتمع. أرقام توضيحية."
+  }
+}

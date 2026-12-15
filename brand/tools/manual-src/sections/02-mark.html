@@ -1,0 +1,84 @@
+<section class="sec" id="mark" aria-labelledby="mark-t">
+  <p class="kicker">02 · The mark</p>
+  <h2 class="sec-title" id="mark-t">The mark is the eye, drawn in one weight, and it is never altered</h2>
+  <p class="lede">The eye, the brow bar above it, the two strokes below. Gold on obsidian is the primary form. The drawing is one file in three colours, and every size of it is the same drawing.</p>
+
+  <div class="block cols c2">
+    <figure class="fig">
+      <div class="plate ground mark-hero">{{kit horus-mark-gold}}</div>
+      <figcaption><b>FIG 2.1</b>The primary form: gold on obsidian. <code>horus-mark-gold.svg</code></figcaption>
+    </figure>
+    <figure class="fig">
+      <div class="plate ground mark-dg">{{include parts/mark-construction.svg}}</div>
+      <figcaption><b>FIG 2.2</b>Construction. The unit is t, the thickness of the brow bar, and the grid of t is centred on the pupil. The brow bar is as long as the eye is wide, tip to tip. Both lids are arcs of radius 9 t and one t thick. The iris is 4.5 t across, the pupil 1.6 t. The left end of the brow bar and the foot of the upright are cut at 45 degrees.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block cols c2">
+    <div>
+      <h3>Clear space</h3>
+      <p>Three times the thickness of the brow bar, on every side. Nothing enters it: no text, no rule, no edge of a panel or a page.</p>
+      <figure class="fig">
+        <div class="plate ground mark-dg">{{include parts/mark-clearspace.svg}}</div>
+        <figcaption><b>FIG 2.3</b>The clear zone is 3 t wide, measured from the outermost ink of the mark.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <h3>Minimum size</h3>
+      <p>The mark is never set below 18 pixels high on a screen, about 5 millimetres in print. Below that the iris closes up and the two strokes merge.</p>
+      <figure class="fig">
+        <div class="plate ground sizes"><div class="sizes-row">
+          <div>{{kit horus-mark-gold style="height:96px"}}<span>96 px</span></div>
+          <div>{{kit horus-mark-gold style="height:48px"}}<span>48</span></div>
+          <div>{{kit horus-mark-gold style="height:32px"}}<span>32</span></div>
+          <div>{{kit horus-mark-gold style="height:24px"}}<span>24</span></div>
+          <div>{{kit horus-mark-gold style="height:18px"}}<span>18 min</span></div>
+          <div class="too-small"><i class="no">{{kit horus-mark-gold style="height:11px"}}</i><span>below 18</span></div>
+        </div></div>
+        <figcaption><b>FIG 2.4</b>Real sizes, in CSS pixels. On the 1920 pixel slide canvas the footer lockup carries the mark at 19 pixels, its smallest use in the system.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Colour forms</h3>
+    <p>Three, and no others. The mark takes the colour of the theme it sits in; it is never tinted to match a chart or a client.</p>
+    <div class="cols c3 fig forms">
+      <figure>
+        <div class="plate ground">{{kit horus-mark-gold}}</div>
+        <figcaption><b>GOLD</b>On obsidian and basalt. The primary form. <code>horus-mark-gold.svg</code></figcaption>
+      </figure>
+      <figure>
+        <div class="plate paper">{{kit horus-mark-ink}}</div>
+        <figcaption><b>INK</b>On paper: documents, letters, anything printed. <code>horus-mark-ink.svg</code></figcaption>
+      </figure>
+      <figure>
+        <div class="plate ground with-exhibit">{{kit horus-mark-platinum}}
+          <svg class="mini-bars" viewBox="0 0 120 70" aria-hidden="true"><path class="x-n" d="M0 70V38h18v32zM26 70V26h18v44zM78 70V44h18v26zM104 70V52h16v18z"/><path class="x-h" d="M52 70V6h18v64z"/><path class="x-a" d="M0 70h120"/></svg>
+        </div>
+        <figcaption><b>PLATINUM</b>On obsidian, where gold would compete with a gold exhibit beside it. <code>horus-mark-platinum.svg</code></figcaption>
+      </figure>
+    </div>
+    <p class="cap"><b>ALSO</b><code>horus-mark.svg</code> is the same drawing in <code>currentColor</code>, for inline use in a page that sets one of the three colours above.</p>
+  </div>
+
+  <div class="block">
+    <h3>Incorrect uses</h3>
+    <p>Each of these has been seen in a draft. None is the mark.</p>
+    <div class="cols c4 fig misuse">
+      <figure><div class="plate ground no"><span style="transform:rotate(-16deg)">{{kit horus-mark-gold aria-hidden="true"}}</span></div><figcaption>Do not rotate or tilt.</figcaption></figure>
+      <figure><div class="plate ground no"><span style="transform:scaleX(1.5)">{{kit horus-mark-gold aria-hidden="true"}}</span></div><figcaption>Do not stretch or condense.</figcaption></figure>
+      <figure><div class="plate ground no"><span style="transform:scaleX(-1)">{{kit horus-mark-gold aria-hidden="true"}}</span></div><figcaption>Do not mirror, in Arabic layouts least of all.</figcaption></figure>
+      <figure><div class="plate ground no"><span>
+        <svg viewBox="3 19 114 96" aria-hidden="true" class="mis-outline"><polygon points="10,30 18,22 110,22 110,30"/><path d="M10 62 A72 72 0 0 1 110 62 A72 72 0 0 1 10 62 Z" stroke-width="8" stroke-miterlimit="12"/><path class="in" d="M10 62 A72 72 0 0 1 110 62 A72 72 0 0 1 10 62 Z" stroke-width="5" stroke-miterlimit="12"/><circle cx="60" cy="62" r="15.5" stroke-width="5"/><circle class="in" cx="60" cy="62" r="15.5" stroke-width="2"/><circle class="pp" cx="60" cy="62" r="6.5"/><polygon points="66,79 74,79 74,112 66,104"/><polygon points="19.5,70.2 28.5,73.6 42.5,112 33.5,112"/></svg>
+      </span></div><figcaption>Do not outline it or thin its strokes.</figcaption></figure>
+      <figure><div class="plate ground no"><span>
+        <svg viewBox="3 19 114 96" aria-hidden="true" class="mis-grad"><defs><linearGradient id="mis-g" gradientUnits="userSpaceOnUse" x1="3" y1="19" x2="117" y2="115"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#D4AE5A"/><stop offset="1" stop-color="#6B4E12"/></linearGradient></defs><polygon points="10,30 18,22 110,22 110,30" fill="url(#mis-g)"/><path d="M10 62 A72 72 0 0 1 110 62 A72 72 0 0 1 10 62 Z" fill="none" stroke="url(#mis-g)" stroke-width="8" stroke-miterlimit="12"/><circle cx="60" cy="62" r="15.5" fill="none" stroke="url(#mis-g)" stroke-width="5"/><circle cx="60" cy="62" r="6.5" fill="url(#mis-g)"/><polygon points="66,79 74,79 74,112 66,104" fill="url(#mis-g)"/><polygon points="19.5,70.2 28.5,73.6 42.5,112 33.5,112" fill="url(#mis-g)"/></svg>
+      </span></div><figcaption>No gradient, no metal effect.</figcaption></figure>
+      <figure><div class="plate ground no"><span class="mis-glow">{{kit horus-mark-gold aria-hidden="true"}}</span></div><figcaption>No shadow, no glow.</figcaption></figure>
+      <figure><div class="plate ground no"><span style="color:#3A6BFF">{{kit horus-mark aria-hidden="true"}}</span></div><figcaption>No other colour: gold, ink or platinum.</figcaption></figure>
+      <figure><div class="plate ground no"><span class="mis-desc">{{kit horus-lockup-en-on-dark aria-hidden="true"}}<em>AI for government</em></span></div><figcaption>No descriptor line under the wordmark.</figcaption></figure>
+    </div>
+    <p class="cap"><b>FIG 2.5</b>Incorrect uses, struck through. The same holds for every lockup and for the seal.</p>
+  </div>
+</section>

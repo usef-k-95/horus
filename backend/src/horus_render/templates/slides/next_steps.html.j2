@@ -1,0 +1,14 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% set ns = namespace(status=false) %}
+{% for st in s.steps %}{% if st.status %}{% set ns.status = true %}{% endif %}{% endfor %}
+{% call frame(v, meta) %}
+    <table class="steps steps-{{ s.steps|length }}{% if ns.status %} steps-has-status{% endif %}">
+      <thead><tr><th class="st-no"></th><th>{{ L('action') }}</th><th>{{ L('owner') }}</th><th>{{ L('due') }}</th>{% if ns.status %}<th>{{ L('status') }}</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for st in s.steps %}
+        <tr><td class="st-no">{{ loop.index|two }}</td><td class="st-action">{{ st.action|t }}</td><td class="st-owner">{{ st.owner|t }}</td><td class="st-due">{{ st.due|t }}</td>{% if ns.status %}<td class="st-status">{% if st.status %}{{ st.status|t }}{% endif %}</td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+{% endcall %}

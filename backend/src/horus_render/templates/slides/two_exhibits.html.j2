@@ -1,0 +1,8 @@
+{% from "slides/_frame.html.j2" import frame, exhibit_box with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <div class="pair">
+      {{ exhibit_box(s.exhibits[0], 's' ~ v.n ~ '-1', true) }}
+      {{ exhibit_box(s.exhibits[1], 's' ~ v.n ~ '-2', true) }}
+    </div>
+{% endcall %}

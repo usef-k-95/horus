@@ -1,0 +1,234 @@
+# ILLUSTRATIVE WORKED EXAMPLE. A fictional e-invoicing mandate for small firms. Every number below is
+# invented to show the method; none is an estimate for Egypt or any other country, and none may be
+# quoted as evidence. Run it with:  python -m horus_appraisal example <output folder>
+# The format is documented in plugin/skills/horus-policy/references/appraisal/model-specification.md.
+
+title: "Illustrative: e-invoicing for micro, small and medium firms"
+title_ar: "مثال توضيحي: الفوترة الإلكترونية للمنشآت متناهية الصغر والصغيرة والمتوسطة"
+question: "Which way of bringing smaller firms onto e-invoicing gives the most value to society, and who bears the cost?"
+illustrative: true
+currency: EGP
+unit: EGP million
+price_base_year: 2026
+start_year: 2027
+years: 10
+seed: 20261213
+
+appraisal:
+  kind: ria
+  pathway: regulatory
+  methodology: mixed
+  proportionality_level: full
+  standards_applied: [HMT-Green-Book-2026, OECD-RIA-2020, EU-BR-Toolbox-2025]
+
+discounting:
+  schedule: flat
+  rate: discount_rate
+
+inflation:
+  rate: inflation_rate
+
+groups:
+  name: firm size
+  members: [micro, small, medium]
+  labels: {micro: Micro firms, small: Small firms, medium: Medium firms}
+  labels_ar: {micro: المنشآت متناهية الصغر, small: المنشآت الصغيرة, medium: المنشآت المتوسطة}
+
+distribution:
+  party: firms
+  population: firms
+  income: turnover_per_firm
+
+counterfactual:
+  label: Counterfactual
+  label_ar: الوضع المرجعي
+  description: "Voluntary e-invoicing continues as today: firms join at the current slow pace and buy commercial software."
+  analysis: "Voluntary adoption is projected with a Bass diffusion model from the measured starting shares by firm size."
+
+options:
+  - code: A
+    label: "A. Voluntary, with incentives"
+    label_ar: "(أ) انضمام طوعي مع حوافز"
+    description: "A one-off payment to each firm that joins, an awareness campaign and a free invoicing tool."
+    set: {bass_p: incentive_p, bass_q: incentive_q, ceiling: incentive_ceiling,
+          setup_cost: setup_cost_free_tool, running_cost: running_cost_free_tool}
+  - code: B
+    label: "B. Phased mandate, free tool"
+    label_ar: "(ب) إلزام تدريجي وأداة مجانية"
+    description: "Medium firms must issue e-invoices from 2028, small firms from 2029 and micro firms from 2030, with a free tool and help desks."
+    set: {mandate_year: {micro: 2030, small: 2029, medium: 2028}, mandate_compliance: compliance_phased, ramp_years: 2,
+          setup_cost: setup_cost_free_tool, running_cost: running_cost_free_tool}
+  - code: C
+    label: "C. Immediate mandate"
+    label_ar: "(ج) إلزام فوري"
+    description: "Every firm must issue e-invoices from 2027 with commercial software; no free tool."
+    set: {mandate_year: 2027, mandate_compliance: compliance_immediate, rush_premium: rush_premium_immediate}
+
+assumptions:
+  # ---- discounting and prices
+  - {id: ASM-001, name: discount_rate, label: Discount rate, label_ar: معدل الخصم, value: 0.10, low: 0.08, high: 0.12, distribution: point,
+     unit: fraction a year, basis: convention, status: proposed,
+     source_note: "Illustrative engagement assumption: no official social discount rate is published for this jurisdiction; agree the rate with the client and show the low and high values."}
+  - {id: ASM-002, name: inflation_rate, label: Inflation for the budget view, label_ar: التضخم في عرض الموازنة, value: 0.12, unit: fraction a year,
+     basis: expert_judgement, status: proposed, source_note: "Invented for the illustration; used only to show the budget in current prices."}
+  # ---- the firms
+  - {id: {micro: ASM-003, small: ASM-004, medium: ASM-005}, name: firms, label: Firms, label_ar: عدد المنشآت, value: {micro: 400000, small: 60000, medium: 10000}, unit: firm,
+     basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-006, small: ASM-007, medium: ASM-008}, name: start_share, label: Share already issuing e-invoices (baseline), label_ar: نسبة المنشآت التي تصدر فواتير إلكترونية (خط الأساس),
+     value: {micro: 0.02, small: 0.08, medium: 0.25}, unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-009, small: ASM-010, medium: ASM-011}, name: turnover_per_firm, label: Turnover per firm, label_ar: حجم الأعمال لكل منشأة, value: {micro: 600000, small: 8000000, medium: 90000000},
+     unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  # ---- what e-invoicing saves
+  - {id: {micro: ASM-012, small: ASM-013, medium: ASM-014}, name: invoices_per_firm, label: Invoices per firm, label_ar: عدد الفواتير لكل منشأة, value: {micro: 600, small: 3000, medium: 15000},
+     low: {micro: 420, small: 2100, medium: 10500}, high: {micro: 780, small: 3900, medium: 19500}, distribution: triangular,
+     unit: invoice per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-015, small: ASM-016, medium: ASM-017}, name: hours_saved, label: Hours saved per invoice, label_ar: الساعات الموفرة لكل فاتورة, value: {micro: 0.03, small: 0.04, medium: 0.05},
+     low: {micro: 0.015, small: 0.02, medium: 0.03}, high: {micro: 0.045, small: 0.06, medium: 0.07}, distribution: triangular,
+     unit: hour per invoice, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-018, small: ASM-019, medium: ASM-020}, name: tariff, label: Cost of staff time, label_ar: تكلفة وقت العاملين, value: {micro: 60, small: 90, medium: 140},
+     low: {micro: 48, small: 72, medium: 112}, high: {micro: 75, small: 112, medium: 175}, distribution: triangular,
+     unit: EGP per hour, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration; a loaded cost (wage plus overheads)."}
+  - {id: {micro: ASM-021, small: ASM-022, medium: ASM-023}, name: admin_saving_per_firm, label: Tax administration saving per firm, label_ar: الوفر في الإدارة الضريبية لكل منشأة,
+     value: {micro: 150, small: 600, medium: 2500}, low: {micro: 50, small: 300, medium: 1500}, high: {micro: 250, small: 900, medium: 3500},
+     distribution: triangular, unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-024, small: ASM-025, medium: ASM-026}, name: vat_gap_per_firm, label: Unpaid VAT per firm, label_ar: ضريبة القيمة المضافة غير المسددة لكل منشأة,
+     value: {micro: 4000, small: 30000, medium: 120000}, low: {micro: 2000, small: 15000, medium: 60000}, high: {micro: 6000, small: 45000, medium: 180000},
+     distribution: triangular, unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-027, name: gap_closed, label: Share of the VAT gap closed, label_ar: نسبة الفجوة الضريبية التي تُسد, value: 0.5, low: 0.3, high: 0.7,
+     distribution: pert, unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  # ---- what it costs firms
+  - {id: {micro: ASM-028, small: ASM-029, medium: ASM-030}, name: setup_cost, label: "Set-up cost, commercial software", label_ar: تكلفة التجهيز ببرمجيات تجارية,
+     value: {micro: 6000, small: 25000, medium: 120000}, low: {micro: 4500, small: 20000, medium: 100000}, high: {micro: 10000, small: 40000, medium: 180000},
+     distribution: pert, unit: EGP per firm, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-031, small: ASM-032, medium: ASM-033}, name: setup_cost_free_tool, label: "Set-up cost, free tool", label_ar: تكلفة التجهيز بالأداة المجانية,
+     value: {micro: 1000, small: 6000, medium: 100000}, low: {micro: 500, small: 4000, medium: 80000}, high: {micro: 2500, small: 10000, medium: 150000},
+     distribution: pert, unit: EGP per firm, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-034, small: ASM-035, medium: ASM-036}, name: running_cost, label: "Running cost, commercial software", label_ar: تكلفة التشغيل ببرمجيات تجارية,
+     value: {micro: 1500, small: 6000, medium: 24000}, low: {micro: 1000, small: 4500, medium: 18000}, high: {micro: 2500, small: 9000, medium: 36000},
+     distribution: pert, unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: {micro: ASM-037, small: ASM-038, medium: ASM-039}, name: running_cost_free_tool, label: "Running cost, free tool", label_ar: تكلفة التشغيل بالأداة المجانية,
+     value: {micro: 300, small: 2000, medium: 20000}, low: {micro: 150, small: 1200, medium: 15000}, high: {micro: 600, small: 3500, medium: 30000},
+     distribution: pert, unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-040, name: rush_premium, label: Extra set-up cost when rushed, label_ar: التكلفة الإضافية للتجهيز المتعجل, value: 0, unit: fraction,
+     basis: convention, status: proposed, source_note: "No rush outside option C."}
+  - {id: ASM-041, name: rush_premium_immediate, label: Extra set-up cost when rushed, label_ar: التكلفة الإضافية للتجهيز المتعجل, value: 0.25, low: 0.1, high: 0.5,
+     distribution: pert, unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  # ---- adoption
+  - {id: ASM-042, name: bass_p, label: Spontaneous joining rate, label_ar: معدل الانضمام التلقائي, value: 0.01, low: 0.005, high: 0.02, distribution: triangular,
+     unit: fraction a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration; in an engagement, fit to the adoption record."}
+  - {id: ASM-043, name: bass_q, label: Joining by imitation, label_ar: الانضمام بالمحاكاة, value: 0.15, low: 0.08, high: 0.25, distribution: triangular,
+     unit: fraction a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-044, name: ceiling, label: Most firms that would join voluntarily, label_ar: أقصى نسبة انضمام طوعي, value: 0.6, low: 0.45, high: 0.7, distribution: triangular,
+     unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-045, name: incentive_p, label: Spontaneous joining with incentives, label_ar: معدل الانضمام التلقائي مع الحوافز, value: 0.04, low: 0.02, high: 0.06,
+     distribution: triangular, unit: fraction a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-046, name: incentive_q, label: Joining by imitation with incentives, label_ar: الانضمام بالمحاكاة مع الحوافز, value: 0.30, low: 0.2, high: 0.4,
+     distribution: triangular, unit: fraction a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-047, name: incentive_ceiling, label: Most firms that would join with incentives, label_ar: أقصى نسبة انضمام مع الحوافز, value: 0.8, low: 0.65, high: 0.9,
+     distribution: triangular, unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-048, name: mandate_year, label: First year of the mandate, label_ar: سنة بدء الإلزام, value: null, unit: calendar year, basis: convention, status: proposed,
+     source_note: "No mandate in the counterfactual or option A."}
+  - {id: ASM-049, name: mandate_compliance, label: Compliance with a mandate, label_ar: نسبة الالتزام بالإلزام, value: 1.0, unit: fraction, basis: convention,
+     status: proposed, source_note: "Placeholder; each mandate option sets its own compliance."}
+  - {id: ASM-050, name: compliance_phased, label: Compliance under a phased mandate, label_ar: نسبة الالتزام في الإلزام التدريجي, value: 0.9, low: 0.75, high: 0.97,
+     distribution: pert, unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-051, name: compliance_immediate, label: Compliance under an immediate mandate, label_ar: نسبة الالتزام في الإلزام الفوري, value: 0.8, low: 0.6, high: 0.9,
+     distribution: pert, unit: fraction, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-052, name: ramp_years, label: Years for compliance to build up, label_ar: سنوات بلوغ الالتزام الكامل, value: 1, unit: number, basis: convention, status: proposed,
+     source_note: "Option B allows two years per size class."}
+  # ---- what it costs government
+  - {id: ASM-053, name: platform_build_cost, label: Platform upgrade cost, label_ar: تكلفة تطوير المنصة, value: 400, low: 350, high: 550, distribution: triangular,
+     unit: EGP million, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration; before optimism bias."}
+  - {id: ASM-054, name: platform_cost_per_adopter, label: Platform cost per firm, label_ar: تكلفة المنصة لكل منشأة, value: 100, low: 60, high: 150, distribution: triangular,
+     unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-055, name: free_tool_build, label: Free tool build cost, label_ar: تكلفة بناء الأداة المجانية, value: 100, low: 80, high: 160, distribution: triangular,
+     unit: EGP million, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-056, name: free_tool_running, label: Free tool running cost, label_ar: تكلفة تشغيل الأداة المجانية, value: 20, unit: EGP million a year,
+     basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-057, name: help_desk_cost, label: Help desks, label_ar: مكاتب المساعدة, value: 60, unit: EGP million a year, basis: expert_judgement, status: proposed,
+     source_note: "Invented for the illustration; three years."}
+  - {id: ASM-058, name: campaign_cost, label: Awareness campaign, label_ar: حملة التوعية, value: 30, unit: EGP million a year, basis: expert_judgement, status: proposed,
+     source_note: "Invented for the illustration; three years."}
+  - {id: {micro: ASM-059, small: ASM-060, medium: ASM-061}, name: incentive_per_adopter, label: Incentive per joining firm, label_ar: الحافز لكل منشأة منضمة, value: {micro: 1500, small: 4000, medium: 0},
+     unit: EGP per firm, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+  - {id: ASM-062, name: enforcement_per_firm, label: Enforcement cost per firm, label_ar: تكلفة الإنفاذ لكل منشأة, value: 100, low: 60, high: 150, distribution: triangular,
+     unit: EGP per firm a year, basis: expert_judgement, status: proposed, source_note: "Invented for the illustration."}
+
+correlations:
+  - {between: [setup_cost, running_cost], rank: 0.5}
+  - {between: [setup_cost_free_tool, running_cost_free_tool], rank: 0.5}
+
+components:
+  - name: uptake
+    model: adoption
+    label: Firms issuing e-invoices
+    label_ar: المنشآت التي تصدر فواتير إلكترونية
+    options: {model: bass}
+    params: {start_share: start_share, ceiling: ceiling, p: bass_p, q: bass_q, mandate_year: mandate_year,
+             compliance: mandate_compliance, ramp_years: ramp_years, population: firms}
+  - name: costs
+    model: compliance
+    label: Compliance costs and time saved
+    label_ar: تكاليف الالتزام والوقت الموفر
+    params: {firms: firms, share: uptake.share, new: uptake.new, one_off_per_firm: "setup_cost * (1 + rush_premium)",
+             recurring_per_firm: running_cost, actions_per_firm: invoices_per_firm, hours_saved_per_action: hours_saved,
+             tariff: tariff, turnover_per_firm: turnover_per_firm}
+
+lines:
+  - {name: firm_time_saving, label: Time saved by firms, label_ar: الوقت الذي توفره المنشآت, kind: benefit, bearer: firms,
+     formula: costs.time_saving, impact_dimension: administrative_burden}
+  - {name: admin_saving, label: Lower tax administration costs, label_ar: انخفاض تكاليف الإدارة الضريبية, kind: benefit, bearer: government,
+     formula: "admin_saving_per_firm * uptake.adopters", impact_dimension: fiscal_cost}
+  - {name: vat_recovered, label: Recovered VAT (transfer), label_ar: ضريبة القيمة المضافة المستردة (تحويل), kind: benefit, bearer: government, transfer_from: firms,
+     formula: "vat_gap_per_firm * gap_closed * uptake.adopters", impact_dimension: fiscal_revenue}
+  - {name: firm_setup, label: "Firms: set-up", label_ar: "المنشآت: التجهيز", kind: cost, bearer: firms, formula: costs.one_off, impact_dimension: business_compliance_cost}
+  - {name: firm_running, label: "Firms: running costs", label_ar: "المنشآت: التشغيل", kind: cost, bearer: firms, formula: costs.recurring, impact_dimension: business_compliance_cost}
+  - {name: platform_build, label: Platform upgrade, label_ar: تطوير المنصة, kind: cost, bearer: government, worlds: [B, C],
+     formula: "once(2027) * platform_build_cost", optimism_bias: {type: equipment_development, mitigation: 0.75}, impact_dimension: fiscal_cost}
+  - {name: platform_running, label: Platform running costs, label_ar: تشغيل المنصة, kind: cost, bearer: government,
+     formula: "platform_cost_per_adopter * uptake.adopters", impact_dimension: fiscal_cost}
+  - {name: free_tool, label: Free invoicing tool, label_ar: أداة الفوترة المجانية, kind: cost, bearer: government, worlds: [A, B],
+     formula: "once(2027) * free_tool_build + step(2028) * free_tool_running", impact_dimension: fiscal_cost}
+  - {name: help_desks, label: Help desks, label_ar: مكاتب المساعدة, kind: cost, bearer: government, worlds: [B],
+     formula: "between(2027, 2029) * help_desk_cost", impact_dimension: fiscal_cost}
+  - {name: campaign, label: Awareness campaign, label_ar: حملة التوعية, kind: cost, bearer: government, worlds: [A],
+     formula: "between(2027, 2029) * campaign_cost", impact_dimension: fiscal_cost}
+  - {name: enforcement, label: Enforcement, label_ar: الإنفاذ, kind: cost, bearer: government,
+     formula: "enforcement_per_firm * firms * (year >= mandate_year)", impact_dimension: fiscal_cost}
+  - {name: incentives, label: Incentive payments (transfer), label_ar: مدفوعات الحوافز (تحويل), kind: benefit, bearer: firms, transfer_from: government, worlds: [A],
+     formula: "incentive_per_adopter * uptake.new * firms", impact_dimension: sme}
+
+risks:
+  - {name: platform_failure, label: Platform failure at peak filing, label_ar: تعطل المنصة في ذروة الإقرارات, likelihood: 2,
+     impact: {value: 120, low: 50, high: 300}, years: [2029], options: [B, C], bearer: government, impact_dimension: fiscal_cost}
+  - {name: legal_challenge, label: Legal challenge to the mandate, label_ar: طعن قانوني على الإلزام, likelihood: 3,
+     impact: {value: 200, low: 80, high: 500}, years: [2027], options: [C], bearer: government, impact_dimension: legal_and_institutional}
+  - {name: free_tool_delay, label: Free tool delivered late, label_ar: تأخر تسليم الأداة المجانية, probability: 0.3,
+     impact: {value: 60, low: 20, high: 150}, years: [2028], options: [A, B], bearer: government, impact_dimension: fiscal_cost}
+
+outcomes:
+  - {name: firm_years, label: Extra firm-years on e-invoicing, label_ar: سنوات إضافية للمنشآت على الفوترة الإلكترونية, formula: uptake.adopters,
+     unit: firm-year, discount: false}
+
+scenarios:
+  - {name: slow_adoption, label: Slower voluntary joining, label_ar: انضمام طوعي أبطأ, set: {bass_q: 0.08, incentive_q: 0.18}}
+  - {name: high_costs, label: Set-up costs half as high again, label_ar: تكاليف تجهيز أعلى بمقدار النصف,
+     set: {setup_cost: {micro: 9000, small: 37500, medium: 180000}, setup_cost_free_tool: {micro: 1500, small: 9000, medium: 150000}}}
+  - {name: weak_enforcement, label: Weaker compliance with a mandate, label_ar: التزام أضعف بالإلزام, set: {compliance_phased: 0.7, compliance_immediate: 0.6}}
+
+mca:
+  weights_source: "Illustrative weights; in an engagement they are set with the client before options are scored."
+  criteria:
+    - {name: social_value, label: Net value to society, label_ar: صافي القيمة للمجتمع, weight: 0.35, from: npsv}
+    - {name: budget, label: Effect on the public budget, label_ar: الأثر على الموازنة العامة, weight: 0.2, from: fiscal}
+    - {name: micro_burden, label: Cost per micro firm, label_ar: التكلفة لكل منشأة متناهية الصغر, weight: 0.2, from: "group_cost_per_unit:micro", higher_is_better: false}
+    - {name: deliverability, label: Deliverability, label_ar: قابلية التنفيذ, weight: 0.15, scale: [1, 5], scores: {A: 4, B: 4, C: 2}}
+    - {name: legal_readiness, label: Legal readiness, label_ar: الجاهزية القانونية, weight: 0.1, scale: [1, 5], scores: {A: 5, B: 4, C: 2}}
+
+unmonetised:
+  - "Better data for tax policy and for public statistics is not valued."
+  - "Firms that leave the formal economy rather than comply are not modelled; the immediate mandate makes this more likely."
+
+method:
+  monte_carlo: {runs: 20000}
+  sensitivity: {tornado: true, switching_values: true}

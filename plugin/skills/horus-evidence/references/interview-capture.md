@@ -2,7 +2,7 @@
 
 A diarised transcript becomes evidence only through this protocol: speaker mapping verified, off-record segments removed, every substantive turn classified as a position or an asserted fact, quotes verbatim with turn references, attribution carried on every record, and stakeholder and hypothesis updates proposed for the Principal to confirm. This is the `interviewer`'s capture and debrief standard and the Principal's integration checklist.
 
-**When Horus uses this:** after every live interview conducted through `horus-meet`; after co-led gate meetings, where the Principal captures; and when a human-led meeting is captured from notes (`conduct_mode: human`).
+**When Horus uses this:** after every live interview or meeting conducted through `horus-meet`, gate meetings included, which Horus leads under the default profile (`conduct_mode: interviewer`); after a gate meeting under the `supervised` profile, where the operator presents and the Principal captures (`conduct_mode: principal_co_led`); and when a human-led meeting is captured from notes (`conduct_mode: human`).
 
 ## Inputs and the first three checks
 
@@ -46,7 +46,7 @@ The interviewer proposes in `interview_record.proposed_updates`; the Principal c
 - **Documents promised**: `mark(document_promised)` during the call; afterwards an `actions` record of kind `follow_up` (owner the stakeholder, `requested_via` the MTG, due date as stated, `linked` to the RQ), listed in `interview_record.documents_promised`. When the file arrives the Principal runs `import_document` (a `documents` record with `origin: stakeholder`, `received_via` the MTG or the COM, `kind` by content, plus a `sources` record if the document is public), sets the action's `fulfilled_by` and `status: done`, and mines it into evidence.
 - **Documents shared in the call** (a link in chat, a figure read out): the link is logged in `live.marks` and imported by the Principal; a figure read out is an asserted fact at Tier C until the document is in the library.
 - **Requests to Horus** ("send us the draft before it goes to the minister"): the interviewer makes no commitment; record an `actions` record of kind `follow_up` with owner `principal`, flagged in the debrief for the Supervisor when it touches confidentiality or scope.
-- **Instructions or directives** from a client-side participant (`is_client: true`): the interviewer writes an `open_questions` record if the instruction conflicts with the plan or the brief, and proposes a `client_inputs` record in the debrief (kind `instruction`, `directive` or `preference`, `from`, `via` the MTG, `content_verbatim`, `paraphrase`) for the Principal to create; the interviewer's write scope excludes `client_inputs`, `documents`, `decisions` and `communications`. In a co-led gate meeting the Principal writes `client_inputs` directly and, where the forum decided, a `decisions` record with the meeting as `forum`.
+- **Instructions or directives** from a client-side participant (`is_client: true`): the interviewer writes a `client_inputs` record (kind `instruction`, `directive` or `preference`, `from`, `via` the MTG, `content_verbatim`, `paraphrase`), adds an `open_questions` record if the instruction conflicts with the plan or the brief, and flags both in the debrief. It may not write `decisions` or `communications`. Where the forum decided, the Principal writes the `decisions` record with the meeting as `forum`: from the interviewer's debrief when Horus led the meeting (`interviewer`, the default), from its own capture of a co-led meeting under the `supervised` profile (`principal_co_led`).
 - **Facts about the client's own operations** stated by a client participant are still asserted facts; the corroborating file is requested as `client_request_document`.
 
 ## The meeting record after capture
@@ -71,7 +71,7 @@ Saved at `meetings/<MTG>/debrief.md`, written for a Principal who has not read t
 
 ## Integration by the Principal
 
-Confirm or amend the patches; create referrals as stakeholders, and the client inputs and documents; refresh the reaction matrix; queue the corroboration pass; draft the thank-you and follow-up `communications` record for approval, naming promised documents and next steps; checkpoint.
+Confirm or amend the patches; create referrals as stakeholders; check the client inputs and documents the interviewer recorded and import the rest; refresh the reaction matrix; queue the corroboration pass; draft the thank-you and follow-up `communications` record for approval, naming promised documents and next steps; checkpoint.
 
 ## Proposed schema additions
 

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
 from .gates import all_checklists, compute_checklist
+from .language import describe as describe_language
 
 
 def _t(rows: list[list[Any]], header: list[str]) -> str:
@@ -35,6 +36,50 @@ def _fmt(d: Any) -> str:
 
 # ---- views ------------------------------------------------------------------------------
 
+EMAIL_CLASSES = ("client_pm_email", "decision_maker_email", "stakeholder_email", "meeting_scheduling")
+
+
+def autonomy_line(eng: dict) -> str:
+    """One line that says what Horus may do without the Supervisor, so nobody has to read the table."""
+    autonomy = (eng.get("settings") or {}).get("autonomy") or {}
+    levels = {str(k): str(v) for k, v in (autonomy.get("levels") or {}).items()}
+    approve = sorted(k for k, v in levels.items() if v == "approve")
+    human = sorted(k for k, v in levels.items() if v == "human")
+    head = f"Autonomy **{autonomy.get('profile')}**: "
+    if not approve and not human:
+        return head + "Horus acts without the Supervisor's approval in every action class (emails, meeting plans, scheduling, releases, gates). Each such action leaves a `not_required` approval record, and the operator gets a blind copy of every email."
+    parts = []
+    if approve:
+        parts.append("the Supervisor approves " + ", ".join(approve))
+    if human:
+        parts.append("a person performs " + ", ".join(human))
+    free = sorted(k for k in EMAIL_CLASSES if levels.get(k) in ("auto", "notify"))
+    tail = (" Emails that leave without approval: " + ", ".join(free) + ".") if free else " No email leaves without the Supervisor's approval."
+    return head + "; ".join(parts) + ". Everything else proceeds and is logged." + tail
+
+
+def mailbox_line() -> str:
+    """The Horus mailbox as configured on this machine (address and sender name only)."""
+    try:
+        from horus_mail.client import MailSettings
+
+        settings = MailSettings.load()
+    except Exception:  # the mail package or its settings are not available
+        return "Mailbox: not available on this machine."
+    if settings.missing():
+        return "Mailbox: not configured, so nothing can be sent or read (the operator runs ~/Horus/configure)."
+    personal = settings.personal_address() if hasattr(settings, "personal_address") else None
+    if personal and not getattr(settings, "allow_personal_mailbox", False):
+        from horus_mail.client import PERSONAL_MAILBOX_PROBLEM, mask_address
+
+        return (f"Mailbox: {PERSONAL_MAILBOX_PROBLEM} (it is {mask_address(personal)}). Until the operator does, no email leaves on its own: "
+                "`horus send COM-…` puts each email in the Supervisor's queue instead, and the Supervisor sends it with `horus send COM-… --approve`. Read with `horus-mail inbox`.")
+    line = f"Mailbox: {settings.address} (sender name {settings.from_name}). Send with `horus send COM-…`; read with `horus-mail inbox`."
+    if not settings.operator_email:
+        line += " No operator address is set: an email at level notify is refused until HORUS_OPERATOR_EMAIL is set."
+    return line
+
+
 def status(svc, params: dict) -> str:
     eng = svc.engagement()
     fmt = params.get("format", "brief")
@@ -46,19 +91,37 @@ def status(svc, params: dict) -> str:
     inbox = svc.list("communications", {"direction": "inbound", "status": "received"})
     upcoming = [m for m in svc.list("meetings", {"status": {"in": ["requested", "scheduled", "proposed"]}}) if m.get("scheduled_at") or m.get("status") in ("requested", "proposed")]
     cp = svc.last_checkpoint()
+    settings = eng.get("settings") or {}
     lines = [
         f"# {eng.get('name')} ({eng.get('code')})",
-        f"Phase **{eng.get('phase')}** · pathway **{(eng.get('pathway') or {}).get('primary') or 'not set'}** · autonomy profile **{((eng.get('settings') or {}).get('autonomy') or {}).get('profile')}**",
+        f"Phase **{eng.get('phase')}** · pathway **{(eng.get('pathway') or {}).get('primary') or 'not set'}** · autonomy profile **{(settings.get('autonomy') or {}).get('profile')}**",
+    ]
+    if eng.get("status") == "paused":
+        lines.append("**PAUSED by the Supervisor.** Nothing leaves: no email is sent and no meeting is joined until the Supervisor resumes the engagement (`horus resume`). Work inside the state may continue.")
+    lines += [
+        describe_language(settings.get("language")),
+        autonomy_line(eng),
+    ]
+    if fmt in ("context", "full"):
+        lines.append(mailbox_line())
+    lines += [
         "",
         "Gates: " + " · ".join(f"{g} {d['status']}{' (ready)' if d['ready'] and d['status'] != 'passed' else ''}" for g, d in gates.items()),
         f"Pending approvals: {len(pending)} · P1 open questions: {len(oqs)} · actions with due dates: {len(due)} · untriaged inbound: {len(inbox)} · meetings ahead: {len(upcoming)}",
     ]
     if cp and cp.get("checkpoint"):
         c = cp["checkpoint"]
-        lines += ["", f"Last checkpoint {cp['ts'][:16]}:", "- next: " + "; ".join(c.get("next") or []) or "- next: (none)", "- blockers: " + ("; ".join(c.get("blockers") or []) or "none")]
+        lines += ["", f"Last checkpoint {cp['ts'][:16]}:", "- next: " + ("; ".join(c.get("next") or []) or "(none)"), "- blockers: " + ("; ".join(c.get("blockers") or []) or "none")]
+        if c.get("waiting_on"):
+            lines.append("- waiting on: " + "; ".join(c["waiting_on"]))
+        if c.get("wake_at"):
+            lines.append(f"- wake at: {c['wake_at']} (the autopilot resumes the Principal then, or earlier on a new email or a meeting)")
     if fmt in ("context", "full"):
         if pending:
             lines += ["", "Pending approvals:"] + [f"- {a['id']} [{a['risk_class']}] {a['action_class']}: {a['summary']}" for a in pending[:10]]
+        recent = _recent_without_approval(svc)
+        if recent:
+            lines += ["", "Done without approval in the last 7 days (audit records):"] + [f"- {a['id']} {a['action_class']} ({a.get('autonomy_level_at_request')}): {a['summary']}" for a in recent[-8:]]
         if oqs:
             lines += ["", "P1 open questions:"] + [f"- {q['id']} ({q['owner']}): {q['question']}" for q in oqs[:10]]
         if due:
@@ -72,6 +135,22 @@ def status(svc, params: dict) -> str:
     return "\n".join(lines)
 
 
+def _as_utc(value: Any) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        dt = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _recent_without_approval(svc, days: int = 7) -> list[dict]:
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    rows = [a for a in svc.store.iter_records("approvals") if a.get("status") == "not_required" and (_as_utc(a.get("requested_at")) or since) >= since]
+    return sorted(rows, key=lambda a: (str(a.get("requested_at") or ""), a["id"]))
+
+
 def gate_checklist(svc, params: dict) -> str:
     gate = params.get("gate")
     data = {gate: compute_checklist(svc, gate).as_dict()} if gate else all_checklists(svc)
@@ -83,7 +162,17 @@ def gate_checklist(svc, params: dict) -> str:
 
 
 def approvals_queue(svc, params: dict) -> str:
-    rows = [[a["id"], a["risk_class"], a["action_class"], f"{a['target'].get('collection')}/{a['target'].get('id')}" + (f" v{a['target'].get('version')}" if a['target'].get("version") else ""), _fmt(a["requested_at"]), a["summary"]] for a in sorted(svc.pending_approvals(), key=lambda a: ({"high": 0, "medium": 1, "low": 2}[a["risk_class"]], str(a["requested_at"])))]
+    """Pending approvals. With `all`, every approval record instead, newest last: what the Supervisor decided and what
+    went ahead without approval (`not_required`) under `auto` or `notify`."""
+
+    def target(a: dict) -> str:
+        return f"{a['target'].get('collection')}/{a['target'].get('id')}" + (f" v{a['target'].get('version')}" if a["target"].get("version") else "")
+
+    if str(params.get("all") or "").lower() in ("1", "true", "yes", "all"):
+        records = sorted(svc.store.iter_records("approvals"), key=lambda a: (str(a.get("requested_at") or ""), a["id"]))
+        rows = [[a["id"], a.get("status"), a.get("autonomy_level_at_request"), a["action_class"], target(a), _fmt(a["requested_at"]), a.get("decided_by") or a.get("requested_by"), a["summary"]] for a in records]
+        return "# Approval records\n\n" + _t(rows, ["id", "status", "level", "class", "target", "requested", "by", "summary"])
+    rows = [[a["id"], a["risk_class"], a["action_class"], target(a), _fmt(a["requested_at"]), a["summary"]] for a in sorted(svc.pending_approvals(), key=lambda a: ({"high": 0, "medium": 1, "low": 2}[a["risk_class"]], str(a["requested_at"])))]
     return "# Approvals queue\n\n" + _t(rows, ["id", "risk", "class", "target", "requested", "summary"])
 
 
@@ -301,9 +390,25 @@ VIEWS: dict[str, Callable] = {
 }
 
 
+# the views that are about one record, and the parameter that names it (with an example id)
+REQUIRED_PARAMS: dict[str, tuple[str, str]] = {"traceability": ("deliverable", "DEL-001"), "meeting_plan": ("meeting", "MTG-001"), "interview_debrief": ("meeting", "MTG-001")}
+
+
+class MissingParam(ValueError):
+    """A view about one record was asked for without the parameter that names the record."""
+
+    def __init__(self, view: str, param: str, example: str) -> None:
+        super().__init__(f"the {view} view needs the parameter {param} (for example {param}={example})")
+        self.view, self.param, self.example = view, param, example
+
+
 def render(svc, name: str, params: Optional[dict] = None) -> str:
     try:
         fn = VIEWS[name]
     except KeyError as exc:
         raise KeyError(f"unknown view {name!r}; available: {', '.join(sorted(VIEWS))}") from exc
-    return fn(svc, params or {})
+    params = params or {}
+    needed = REQUIRED_PARAMS.get(name)
+    if needed and not params.get(needed[0]):
+        raise MissingParam(name, *needed)
+    return fn(svc, params)

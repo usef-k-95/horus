@@ -40,13 +40,21 @@ def check_env(env: Optional[Path] = typer.Option(None, help="Path to a .env file
     settings = Settings.load(env)
     for key, value in settings.redacted().items():
         typer.echo(f"{key:28} {value}")
+    if settings.provider == "voice":
+        from horus_voice.config import VoiceSettings
+
+        typer.echo("\nVoice path (HORUS_MEET_PROVIDER=voice):")
+        for key, value in VoiceSettings.load(env).describe().items():
+            typer.echo(f"{key:28} {value}")
     missing = settings.missing_for_real_run()
     if missing:
-        typer.echo("\nNot ready for a real run. Missing:")
+        typer.echo(f"\nNot ready for a real run on the {settings.provider} path. Missing:")
         for item in missing:
             typer.echo(f"  - {item}")
+        if settings.provider == "voice":
+            typer.echo("\nRun ~/Horus/configure-voice to complete it, or set HORUS_MEET_PROVIDER=meetstream to use the fallback path.")
         raise typer.Exit(code=2)
-    typer.echo("\nReady for a real run.")
+    typer.echo(f"\nReady for a real run on the {settings.provider} path.")
 
 
 @app.command("mock-run")

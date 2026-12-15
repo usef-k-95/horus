@@ -1,0 +1,80 @@
+<section class="sec" id="web" aria-labelledby="web-t">
+  <p class="kicker">10 · Web and product</p>
+  <h2 class="sec-title" id="web-t">The website and product screens are the same instrument, with controls that are square and plain</h2>
+  <p class="lede">On screen Horus uses the obsidian theme. The page is quiet: hairline rules, square controls, gold for the one action and for the state the user is in. The components below are the ones the website at horushq.ai uses, shown in both directions. Direction comes from the <code>lang</code> and <code>dir</code> attributes, and the layout is written in logical properties (<code>inline-start</code>, not <code>left</code>), so Arabic is the same stylesheet.</p>
+
+  <div class="block">
+    <h3>Header and language</h3>
+    <p>A sticky bar, 60 pixels high: the lockup on the start side, the section links, a language button that names the other language in that language, and, in the wider layout, one call to action. Below 900 pixels the links fold into a menu button.</p>
+    <figure class="fig">
+      <div class="webpair">
+        <div class="web" lang="ar" dir="rtl">
+          <div class="hdr"><span class="brand">{{kit horus-lockup-ar-on-dark-rtl}}</span><nav><a class="on" href="#web">المنتج</a><a href="#web">المنهجية</a></nav><span class="lang" lang="en" dir="ltr">English</span></div>
+          <div class="body"><span class="lab">العنوان</span><p class="ttl" style="margin-top:0">من السؤال إلى القرار، بالأدلة وبالبدائل</p></div>
+        </div>
+        <div class="web" lang="en">
+          <div class="hdr"><span class="brand">{{kit horus-lockup-en-on-dark}}</span><nav><a class="on" href="#web">Product</a><a href="#web">Method</a></nav><span class="lang" lang="ar" dir="rtl">العربية</span></div>
+          <div class="body"><span class="lab">Headline</span><p class="ttl" style="margin-top:0">From the question to the decision, with evidence and options</p></div>
+        </div>
+      </div>
+      <figcaption><b>FIG 10.1</b>The current page is gold. The language button is set in the language it switches to.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Buttons, links and focus</h3>
+    <p>A button is a rectangle with a hairline, 46 pixels high at least. The primary button is solid gold with obsidian text, and there is one per view. On hover it turns into the outline form, so the gold stays scarce. Links in running text are gold and underlined; the underline sits lower in Arabic so it clears the letters. Focus is a 2 pixel gold outline, 3 pixels off the control, on everything that can be reached by keyboard. It is never removed.</p>
+    <figure class="fig">
+      <div class="webpair">
+        <div class="web" lang="ar" dir="rtl"><div class="body">
+          <span class="lab">الأزرار</span><div class="row"><span class="btn p">اطلب مهمة</span><span class="btn p hv">عند التمرير</span><span class="btn">إرسال ملف</span><span class="btn off">غير متاح</span></div>
+          <span class="lab">التركيز بلوحة المفاتيح</span><div class="row"><span class="btn p fo">اطلب مهمة</span><span class="btn fo">إرسال ملف</span></div>
+          <span class="lab">الروابط</span><p>اطّلع على <span class="link">المنهجية الكاملة</span> أو <span class="link hv">عند التمرير</span>.</p>
+        </div></div>
+        <div class="web" lang="en"><div class="body">
+          <span class="lab">Buttons</span><div class="row"><span class="btn p">Request an engagement</span><span class="btn p hv">Hover</span><span class="btn">Send a file</span><span class="btn off">Unavailable</span></div>
+          <span class="lab">Keyboard focus</span><div class="row"><span class="btn p fo">Request an engagement</span><span class="btn fo">Send a file</span></div>
+          <span class="lab">Links</span><p>Read the <span class="link">full method</span> or <span class="link hv">on hover</span>.</p>
+        </div></div>
+      </div>
+      <figcaption><b>FIG 10.2</b>Primary, secondary, hover, disabled (55 percent) and focus states, and the link in rest and hover.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Form fields</h3>
+    <p>A field is a label above a box: the label is plain 13.5 pixel text, the box has a hairline border and the obsidian ground, the text inside is 16 pixels so a phone does not zoom. Focus turns the border gold and adds the outline. An error is a coral border and a sentence that says what to do, never colour alone. An email address stays left to right in Arabic, with its own alignment. A choice between two options is a joined pair of squares; the chosen one is gold-washed with a filled square.</p>
+    <figure class="fig">
+      <div class="webpair">
+        <div class="web" lang="ar" dir="rtl"><div class="body">
+          <div class="field"><label>الجهة</label><span class="fld-in ph">اسم الوزارة أو الهيئة</span></div>
+          <div class="field" style="margin-top:18px"><label>وصف المهمة</label><span class="fld-in fo">إلزام المنشآت الصغيرة بالفاتورة الإلكترونية</span></div>
+          <div class="field" style="margin-top:18px"><label>البريد الإلكتروني</label><span class="fld-in bad" dir="ltr" style="text-align:end">name@</span><span class="help bad">اكتب عنوانًا كاملًا، مثل اسم المستخدم متبوعًا باسم النطاق.</span></div>
+          <div class="lab" style="margin-top:22px">لغة المهمة</div>
+          <div class="choice"><span class="on"><i></i>العربية</span><span><i></i>English</span></div>
+          <p class="stat ok">وصلنا طلبك. سنرد عليك على البريد المذكور.</p>
+        </div></div>
+        <div class="web" lang="en"><div class="body">
+          <div class="field"><label>Organisation</label><span class="fld-in ph">Name of the ministry or agency</span></div>
+          <div class="field" style="margin-top:18px"><label>What the engagement is about</label><span class="fld-in fo">A mandate for small-firm e-invoicing</span></div>
+          <div class="field" style="margin-top:18px"><label>Email</label><span class="fld-in bad">name@</span><span class="help bad">Enter a full address, a name followed by a domain.</span></div>
+          <div class="lab" style="margin-top:22px">Language of the engagement</div>
+          <div class="choice"><span class="on"><i></i>English</span><span><i></i>العربية</span></div>
+          <p class="stat ok">We have your request. We will reply to the address given.</p>
+        </div></div>
+      </div>
+      <figcaption><b>FIG 10.3</b>Rest, focus, error, choice and a status message. Placeholder text is the muted grey, which is allowed here because it never carries the meaning: the label does.</figcaption>
+    </figure>
+  </div>
+
+  <div class="block">
+    <h3>Rules for product screens</h3>
+    <ul class="plain">
+      <li><b>One gold action per view,</b> and gold for the current state. A second gold control means the page has two answers.</li>
+      <li><b>Status is a word first.</b> A tag, a label or a sentence; colour supports it and never replaces it.</li>
+      <li><b>Numbers are Latin digits,</b> in the 125 percent width face when they are the point, in mono when they are data in a table.</li>
+      <li><b>Motion is rare and short:</b> a state change takes at most 150 milliseconds, and nothing moves for its own sake. Respect the reduced-motion setting.</li>
+      <li><b>Every control reaches a 44 pixel target,</b> and every text meets the contrast table in section 05.</li>
+    </ul>
+  </div>
+</section>

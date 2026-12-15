@@ -211,6 +211,22 @@ def validate_all(service) -> list[Issue]:
             if until_d < now.date():
                 issues.append(Issue(24, "error", "meetings", m["id"], "recording retention expired but file not deleted"))
 
+    # rules 5, 12 and 21: whatever left carries an approval record, either the Supervisor's (`approved`) or the audit
+    # record of an action taken at level auto or notify (`not_required`)
+    def cleared(approval_id) -> bool:
+        return bool(approval_id) and (index.get(approval_id) or {}).get("status") in ("approved", "not_required")
+
+    for c in records["communications"]:
+        if c.get("direction") == "outbound" and c.get("status") == "sent" and (c.get("channel") or "email") == "email" and not cleared(c.get("approval")):
+            issues.append(Issue(12, "warning", "communications", c["id"], "sent without an approval or audit record linked (approval)"))
+    for d in records["deliverables"]:
+        for v in d.get("versions") or []:
+            if v.get("status") in ("supervisor_approved", "sent", "client_approved") and not cleared(v.get("approval")):
+                issues.append(Issue(5, "warning", "deliverables", d["id"], f"version {v.get('v')} is {v.get('status')} without an approval or audit record linked"))
+    for m in records["meetings"]:
+        if m.get("status") in ("joining", "in_progress", "held") and m.get("conduct_mode") not in (None, "human") and m.get("plan") and not cleared((m.get("plan") or {}).get("approval")):
+            issues.append(Issue(21, "warning", "meetings", m["id"], "joined without an approval or audit record linked to its plan (plan.approval)"))
+
     # rule 19 pathway before AP1
     gates = engagement.get("gates", {})
     if gates.get("AP1", {}).get("status") == "passed" and not (engagement.get("pathway") or {}).get("primary"):

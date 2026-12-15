@@ -1,4 +1,6 @@
-"""`horus send`: resolving recipients, attachments, body and threading from the state; approving, sending, refusing."""
+"""`horus send` under the `supervised` profile (the Supervisor approves what leaves): resolving recipients, attachments,
+body and threading from the state; approving, sending, refusing. Sending without approval (the `default` profile) is
+covered in test_state_send_direct.py. Nothing here connects to a mail server: the settings and the client are fakes."""
 
 from datetime import datetime, timezone
 
@@ -44,10 +46,23 @@ Horus
 """
 
 
+@pytest.fixture(autouse=True)
+def no_real_mail(monkeypatch):
+    """No test in this file may reach a mail server or read the machine's mail settings."""
+    def refuse(*args, **kwargs):
+        raise AssertionError("a test tried to open a real mail connection")
+
+    monkeypatch.setattr("smtplib.SMTP_SSL", refuse)
+    monkeypatch.setattr("smtplib.SMTP", refuse)
+    monkeypatch.setattr("imaplib.IMAP4_SSL", refuse)
+    monkeypatch.setattr("horus_mail.client.MailSettings.load", classmethod(lambda cls: MailSettings()))
+
+
 @pytest.fixture
 def svc(tmp_path):
     s = Service(tmp_path, actor="principal", session_id="test")
-    s.init_engagement("TST-2026-001", "Test engagement", {"entity": "Ministry of Testing", "country": "EGY"}, supervisors=["sup"])
+    s.init_engagement("TST-2026-001", "Test engagement", {"entity": "Ministry of Testing", "country": "EGY"}, supervisors=["sup"], language="en")
+    Service(tmp_path, actor="supervisor:sup", session_id="test").set_autonomy(profile="supervised")
     return s
 
 
@@ -62,8 +77,8 @@ def mail(monkeypatch):
     settings = MailSettings(user="horus@example.com", app_password="app-password", from_name="Horus", from_address="hello@horushq.ai")
     monkeypatch.setattr("horus_mail.client.MailSettings.load", classmethod(lambda cls: settings))
 
-    def fake_send(self, to, subject, body, *, cc=(), html=None, attachments=(), in_reply_to=None):
-        sent.append({"to": list(to), "subject": subject, "body": body, "cc": list(cc), "attachments": [str(a) for a in attachments], "in_reply_to": in_reply_to, "from": self.settings.from_address})
+    def fake_send(self, to, subject, body, *, cc=(), html=None, attachments=(), in_reply_to=None, bcc=(), headers=None, references=None, reply_to=None):
+        sent.append({"to": list(to), "subject": subject, "body": body, "cc": list(cc), "bcc": list(bcc), "html": html, "attachments": [str(a[0] if isinstance(a, tuple) else a) for a in attachments], "in_reply_to": in_reply_to, "references": references, "from": self.settings.from_address})
         return f"<msg-{len(sent)}@horushq.ai>"
 
     monkeypatch.setattr("horus_mail.client.MailClient.send", fake_send)
@@ -92,7 +107,7 @@ def sent_outbound(svc, to, external_ref, date):
     try:
         return svc.create("communications", {"direction": "outbound", "from": "system", "to": list(to), "date": date, "subject": "earlier", "summary": "earlier email", "classification": "client_pm", "status": "sent", "external_ref": external_ref})
     finally:
-        sup(svc).set_autonomy(profile="default")
+        sup(svc).set_autonomy(profile="supervised")
 
 
 # ---- body ------------------------------------------------------------------------------------------

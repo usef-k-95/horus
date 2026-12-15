@@ -1,6 +1,6 @@
 # Storyline and the ghost deck
 
-How the Principal builds an answer-first storyline and writes the ghost deck that every rendering follows. Covers the pyramid, SCQA openings, MECE, the horizontal and vertical logic tests, and the exact storyboard format with a worked example.
+How the Principal builds an answer-first storyline and writes the ghost deck that every rendering follows. Covers the pyramid, SCQA openings, MECE, the logic tests, and the storyboard written as a render spec, with a worked example.
 
 When Horus uses this: before any deliverable is rendered (step 1 of the alignment-point protocol), when restructuring after client feedback, and whenever the logic audit or the partner review questions the argument.
 
@@ -19,7 +19,7 @@ When Horus uses this: before any deliverable is rendered (step 1 of the alignmen
 - **Question**: the question the complication forces, phrased as the decision maker would ask it.
 - **Answer**: the governing thought.
 
-Choose the order by audience. Tier 0 is answer-first: the recommendation is the first sentence and the situation and complication are compressed into the issue paragraph. Tier 1 steering decks use the standard order on the executive-summary slide. When the audience disputes that there is a problem (a sceptical diagnostic readout), open with the complication and its evidence before the answer.
+Choose the order by audience. Tier 0 is answer-first: the recommendation is the first sentence and the situation and complication are compressed into the issue paragraph. Tier 1 steering decks use the standard order on the executive-summary slide (`executive_summary`). When the audience disputes that there is a problem (a sceptical diagnostic readout), open with the complication and its evidence before the answer.
 
 ## MECE
 
@@ -42,106 +42,118 @@ Failing patterns: label titles ("Market overview"); description titles ("This ch
 
 ## The ghost deck
 
-The ghost deck is the storyboard the Principal writes before any rendering. `producer` renders only what it contains; the file path is `deliverables.storyboard_path`, and `deliverables.evidence_used` is parsed from its `Evidence:` lines. Documents follow the same format with one block per section and a paragraph budget instead of a body-word budget, so the memo, the deck and the report are one argument with one set of evidence IDs.
+The ghost deck is the storyboard the Principal writes before anything is rendered, and it is written directly as the render spec (`references/render-spec.md`): one YAML file per deliverable at `deliverables/<DEL>/spec.yaml`, registered as `deliverables.storyboard_path`. There is no separate storyboard to translate. The words in the spec are the words on the page, so the producer renders them as written and the logic audit reads the same file.
 
-Procedure: write the question and governing thought; write the key line; draft every action title; run the horizontal test; assign an archetype to each slide and specify the exhibit and evidence IDs from the ledger, writing `GAP` where evidence is missing and raising a research brief for it; write the "so what" and speaker notes; run the vertical test; reconcile tiers (each Tier 0 paragraph maps to a Tier 1 slide, each Tier 1 slide to a Tier 2 section); register the storyboard path on the deliverable and open a version.
+Procedure:
 
-## Storyboard format
+1. Write the `storyline` block: the question, the governing thought, the situation and complication, the audience and tier, the meeting, the decisions sought.
+2. Draft every action title in order, then read the titles alone (`horus-render check spec.yaml --static --titles` prints them in order and flags a title too long for two lines). This is the horizontal test.
+3. Give each slide its type (`references/slide-archetypes.md`) and its exhibit (`references/exhibits.md`): the chart that proves the title, its unit, its highlight on the title's number, its source line. Where the evidence is missing, write the slide anyway with `tag: "GAP"` (or `GAP` in the field itself) and raise a research brief; the engine refuses to render a spec that still contains `GAP`.
+4. Write the `evidence` and `draws_on` ids on every body slide, the panel or takeaway (the "so what", at most 25 words), and the speaker notes.
+5. Run the vertical test on every slide, and reconcile the tiers: each Tier 0 paragraph maps to a Tier 1 slide, each Tier 1 slide to a Tier 2 section.
+6. Run `scripts/storyboard_lint.py spec.yaml --workspace <engagement folder>` (the engine's static checks, plus every cited id against the state), fix what it reports, and brief the producer.
 
-Markdown, fixed keys, one block per slide. Header:
+Documents follow the same rule: the document spec is the outline, with the summary and the section titles written first; the note spec is the decision note. The memo, the deck and the report make one argument with one set of evidence ids.
 
-```
-# Storyboard: <deliverable title>
-Deliverable: DEL-nnn | Type: <deliverables.type> | Tier: T0..T3 | Version: n
-Audience: STK-nnn (role), ... | Meeting: MTG-nnn (<kind>, <date>) | Language: en
-Template: <template id and version> | Confidentiality: client-confidential
-Question: <the client's question in one sentence>
-Governing thought: <one sentence>
-SCQA: S: ... | C: ... | Q: ... | A: ...
-Decisions sought: DEC-nnn (proposed) ...
-Horizontal logic: 1. <title> 2. <title> ... (all titles, in order)
-```
+## What the spec must carry
 
-Slide block:
+| Storyboard element | Where it goes in the spec |
+|---|---|
+| Deliverable id, version, date, classification, status | `meta.reference`, `meta.version`, `meta.date`, `meta.classification`, `meta.status` |
+| Question, governing thought, SCQA, audience, tier, meeting, decisions sought | `storyline` (kept for the audits, never printed) |
+| Language and theme | `lang` (Arabic unless the client chose English), `theme` |
+| Section label | `section` on the first slide of the section, carried to the slides after it; `section` slides open each part |
+| Action title | `title`; `**bold**` on the one number the title rests on |
+| Archetype | `type` |
+| Exhibit (type, series, units, highlight, source line) | `exhibit` or `exhibits`, with `unit`, `highlight` and `source` |
+| So what | the `panel` of an exhibit slide, or `takeaway` |
+| Evidence and analyses | `evidence` (EVD ids) and `draws_on` (ANA, APL, OPT, DEC, ASM ids) |
+| Speaker notes | `notes`: what the presenter says in 30 to 60 seconds, the likely question and its answer |
 
-```
-## Slide <n>
-Title: <full sentence, one claim, at most two lines at the tier's title size>
-Archetype: <id from slide-archetypes.md>
-Section: <tracker label, for example "Where we are (2 of 5)">
-Body: <bullets or table outline within the tier's word limit>
-Exhibit:
-  Type: <chart or table type, or "none">
-  Series: <what is plotted, by what, for which period>
-  Units: <unit, currency and price base year where relevant>
-  Highlight: <the one series or data point the title rests on>
-  Source line: <"Source: <SRC citations>; Horus analysis">
-Evidence: EVD-nnnn, EVD-nnnn (EVD ids only; "none" allowed only for cover, road-marker, decisions-sought and next-steps)
-Draws on: ANA-nnn, APL-nnn, OPT-x, DEC-nnn, ASM-nnn (as applicable)
-So what: <the implication for the decision, at most 25 words>
-Notes: <what the presenter says in 30 to 60 seconds; the likely question and its answer>
-```
-
-Rules: titles have no terminal full stop; `Evidence:` holds evidence IDs only; a number in the title or body with no evidence ID is a traceability fail; `GAP` in any field blocks rendering; the `Section:` label must match a road-marker entry.
+Rules: titles have no terminal full stop; every number in a title, panel or table maps to an EVD id in `evidence` or to an APL or ASM id in `draws_on`; `evidence` holds evidence ids only; body slides never go without them, while the cover, the section dividers, the agenda, the decision and the closing may. The engine writes every slide's ids to `deck.outline.json`, which the traceability audit and `deliverables.evidence_used` read.
 
 ## Worked example (illustrative)
 
-Fictional engagement on an e-invoicing policy for small firms. Every number below is invented for training purposes and must not be reused as data.
+Fictional engagement on an e-invoicing mandate for small firms; every figure is invented and must not be reused as data. The cover and three slides of the shipped example `deck-ar.yaml` (31 slides; `horus-render examples`), shortened.
 
+```yaml
+kind: deck
+lang: ar
+meta:
+  title: "الفاتورة الإلكترونية للمنشآت الصغيرة: إلزام متدرّج تسنده أداة مجانية"
+  kicker: "عرض نتائج التقييم"
+  client: "اللجنة التوجيهية لبرنامج الفاتورة الإلكترونية"
+  date: 2026-12-13
+  classification: confidential
+  status: draft_for_discussion
+  reference: "DEL-014"
+  version: "0.3"
+  illustrative: true
+storyline:
+  question: "أيّ أداة تُدخل المنشآت الصغيرة ومتناهية الصغر في منظومة الفاتورة الإلكترونية بأقل كلفة عليها؟"
+  governing_thought: "إلزام متدرّج على ثلاث موجات تسنده أداة مجانية يبلغ هدف 90% في 2029 بأقل كلفة على المنشآت."
+  complication: "الانضمام الطوعي للمنشآت الصغيرة توقف عند 18% منذ مطلع 2025."
+  tier: T1
+  meeting: "MTG-012"
+  decisions_sought: ["اعتماد البديل «ب»", "التكليف بإعداد القرار الوزاري", "تخصيص ميزانية 2027"]
+slides:
+  - type: cover
+    notes: "نعرض نتائج تقييم ثلاثة بدائل، وننتهي بثلاثة قرارات مطلوبة من اللجنة."
+  - type: exhibit
+    section: "المشكلة"
+    title: "بعد أربع سنوات، لا تبلغ الفاتورة الإلكترونية **خُمس** المنشآت الصغيرة ومتناهية الصغر"
+    exhibit:
+      type: bar
+      title: "المنشآت التي أصدرت فاتورة إلكترونية في 2025، حسب فئة الحجم"
+      unit: "% من المنشآت المسجلة"
+      categories: ["متناهية الصغر", "صغيرة", "متوسطة", "كبيرة"]
+      series: [{name: "2025", values: [16, 23, 71, 96]}]
+      highlight: ["متناهية الصغر", "صغيرة"]
+      sort: none
+      source: "سجل الفاتورة الإلكترونية، مصلحة الضرائب، 2025 (SRC-0022)؛ تحليل حورس"
+    panel:
+      figure: {value: "18%", label: "من المنشآت الصغيرة ومتناهية الصغر"}
+      points:
+        - {lead: "الفجوة في القاعدة.", text: "نحو 610 آلاف منشأة من 742 ألفًا خارج المنظومة."}
+        - {lead: "النظام يعمل.", text: "تغطية كبار الممولين 96%، فالعائق كلفة الانضمام لا التقنية."}
+    evidence: [EVD-0047, EVD-0052]
+    draws_on: [ANA-007]
+    notes: "النسبة ثابتة منذ ثلاث سنوات. السؤال المتوقع: هل ترتفع؟ الجواب: لا، بحسب السجل (EVD-0052)."
+  - type: options_matrix
+    section: "البدائل"
+    title: "أمام المعايير الخمسة المتفق عليها، البديل «ب» هو الوحيد الذي لا يخفق في أيٍّ منها"
+    options:
+      - {name: "الانضمام الطوعي", text: "استمرار الوضع القائم", baseline: true}
+      - {key: "أ", name: "إلزام فوري شامل"}
+      - {key: "ب", name: "إلزام متدرّج مع أداة مجانية", recommended: true}
+      - {key: "ج", name: "حوافز دون إلزام"}
+    criteria:
+      - name: "الشمول المتحقق في 2029"
+        weight: "30%"
+        cells: [{rating: 1, text: "31%"}, {rating: 3, text: "88%"}, {rating: 4, text: "91%"}, {rating: 2, text: "52%"}]
+      - name: "الكلفة على المنشآت"
+        weight: "25%"
+        cells: [{rating: 4, text: "لا كلفة جديدة"}, {rating: 1, text: "6.8 مليار"}, {rating: 3, text: "3.9 مليار"}, {rating: 4, text: "1.2 مليار"}]
+    verdict: ["لا يبلغ الهدف", "يبلغه بكلفة أعلى", "الموصى به", "لا يبلغ الهدف"]
+    source: "تقييم حورس وفق المعايير التي اعتمدتها اللجنة (APL-004 إلى APL-007)"
+    evidence: [EVD-0047, EVD-0063, EVD-0071]
+    draws_on: [APL-004, APL-005, APL-006, APL-007, ANA-014]
+    notes: "اقرأ الجدول صفًّا صفًّا. السؤال المتوقع: لماذا لا «ج» وهو الأرخص؟ الجواب: لا يبلغ الهدف."
+  - type: decision
+    section: "القرارات"
+    title: "المطلوب من اللجنة اليوم ثلاثة قرارات تفتح الطريق لبدء الموجة الأولى في يوليو 2027"
+    decisions:
+      - "اعتماد البديل «ب»: إلزام متدرّج على ثلاث موجات مع أداة مجانية ودعم ميداني."
+      - "تكليف الوزارة بإعداد القرار الوزاري ولائحته التنفيذية خلال 30 يومًا."
+      - "تخصيص 310 ملايين جنيه في موازنة 2027 للمنصة والأداة والدعم."
+    recommendation: "نوصي بالبديل «ب»: يبلغ هدف 90% بأقل كلفة على المنشآت."
+    next:
+      - {when: "خلال 30 يومًا", what: "مسودة القرار الوزاري واللائحة"}
+      - {when: "يوليو 2027", what: "بدء الموجة الأولى"}
+    draws_on: [DEC-021, DEC-022]
+    notes: "اقرأ كل قرار واطلب الموافقة عليه منفردًا، ثم سجّل النتيجة على MTG-012."
 ```
-# Storyboard: Appraisal readout, e-invoicing for micro and small firms
-Deliverable: DEL-014 | Type: appraisal_deck | Tier: T1 | Version: 1
-Audience: STK-003 (sponsor), STK-004 (deputy minister), STK-006 (tax authority) | Meeting: MTG-012 (steering, 2026-12-09) | Language: en
-Template: horus-deck-16x9 v1 | Confidentiality: client-confidential
-Question: Which instrument should the ministry adopt to bring micro and small firms into e-invoicing?
-Governing thought: A phased mandate paired with free invoicing tools reaches the coverage target at the lowest compliance cost and is the only shortlisted option merchant associations would accept.
-SCQA: S: E-invoicing has been mandatory for large firms since 2022 | C: Micro-firm take-up has stalled below one in five | Q: Which instrument closes the gap without a backlash from small merchants? | A: The phased mandate with free tooling (OPT-B2)
-Decisions sought: DEC-021 (preferred option), DEC-022 (phasing principle)
-Horizontal logic: 1. Four years in, e-invoicing covers large firms almost fully but fewer than one micro-firm in five  2. Among the shortlisted options, the phased mandate with free tooling reaches the target at the lowest compliance cost  3. The steering committee is asked to confirm OPT-B2 as preferred and to agree the phasing principle
 
-## Slide 1
-Title: Four years in, e-invoicing covers large firms almost fully but fewer than one micro-firm in five
-Archetype: baseline-trend
-Section: Where we are (1 of 3)
-Body: One line under the chart: "Micro-firms are 91 per cent of registered businesses (illustrative)."
-Exhibit:
-  Type: column chart, emphasis form
-  Series: share of registered firms issuing at least one e-invoice in 2025, by size class (micro, small, medium, large)
-  Units: per cent of firms
-  Highlight: micro (18 per cent, illustrative); other columns grey
-  Source line: Source: national tax authority e-invoicing registry, 2025 extract (SRC-0022); business register 2025 (SRC-0031); Horus analysis. Illustrative figures.
-Evidence: EVD-0047, EVD-0052
-Draws on: ANA-007
-So what: The policy problem is the micro segment; any instrument is judged on reach there.
-Notes: Say that large-firm coverage shows the system works; the gap is adoption cost, not technology. Likely question: is the 18 per cent rising? Answer: flat for three years (EVD-0052).
-
-## Slide 2
-Title: Among the shortlisted options, the phased mandate with free tooling reaches the target at the lowest compliance cost
-Archetype: appraisal-comparison
-Section: What the options deliver (2 of 3)
-Body: Table, options as columns: do-nothing, OPT-A (incentive only), OPT-B2 (phased mandate plus free tools), OPT-C (single-date mandate); rows: micro-firm coverage in year 3, compliance cost per firm per year, fiscal cost, administrative feasibility, predicted reaction of merchant associations, verdict.
-Exhibit:
-  Type: comparison table with Harvey balls for qualitative rows and low-to-high ranges for quantified rows
-  Series: appraisal results for four options against the same baseline and assumptions register
-  Units: per cent of micro-firms; local currency per firm per year, 2026 prices; fiscal cost in millions, 2026 prices
-  Highlight: OPT-B2 column
-  Source line: Source: Horus appraisal APL-004 to APL-007 (standard cost model, 2026 prices, assumptions ASM-003 to ASM-011). Illustrative figures.
-Evidence: EVD-0047, EVD-0063, EVD-0071, EVD-0078
-Draws on: APL-004, APL-005, APL-006, APL-007, ANA-014, DEC-011
-So what: OPT-B2 is the only option that scores well on reach and acceptability at once.
-Notes: Walk the table by row, not by column. Likely question: why not OPT-C, which is cheaper to run? Answer: predicted blocking by merchant associations (ANA-014) and a coverage dip in year 1.
-
-## Slide 3
-Title: The steering committee is asked to confirm OPT-B2 as preferred and to agree the phasing principle
-Archetype: decisions-sought
-Section: Decisions (3 of 3)
-Body: 1. Agree that OPT-B2 is the preferred option for the final recommendation. 2. Agree the principle that obligations on micro-firms are phased over 36 months and paired with free tooling. 3. Note the next steps: implementation plan and communication plan for AP5 on 2027-01-20.
-Exhibit:
-  Type: none
-Evidence: none
-Draws on: DEC-021, DEC-022, ACT-040
-So what: Two decisions today keep the final recommendation on schedule.
-Notes: Read each decision aloud and ask for confirmation one at a time; record outcomes on MTG-012.
-```
+Read the titles alone: the gap, the only option that passes every criterion, the three decisions. Each would be false if its exhibit showed other data, and each panel says why the number matters for the decision.
 
 Source: Barbara Minto, The Pyramid Principle: Logic in Writing and Thinking (Minto International; third edition, Pearson, 2009). MECE and the ghost deck are McKinsey working practice with no single canonical document; the deck conventions observed in BENCHMARKS.md A3 are the public evidence for them.

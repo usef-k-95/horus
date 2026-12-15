@@ -1,0 +1,25 @@
+{
+  "box": "std",
+  "slide": {
+    "en": {"eyebrow": "04 · Options appraisal", "title": "Every option pays back, but only the phased mandate earns more than twice what it costs"},
+    "ar": {"eyebrow": "04 · تقييم البدائل", "title": "كل البدائل تسترد تكلفتها، لكن الإلزام التدريجي وحده يعود بأكثر من ضعف ما يُنفق عليه"}
+  },
+  "en": {
+    "type": "bar",
+    "title": "Present value of costs and benefits by option",
+    "unit": "EGP billion, 2027 to 2036, 2026 prices",
+    "categories": ["Option A", "Option B", "Option C"],
+    "series": [{"name": "Costs", "values": [2.3, 3.6, 5.8]}, {"name": "Benefits", "values": [4.2, 7.8, 8.9]}],
+    "highlight": {"series": "Benefits", "category": "Option B"},
+    "source": "Horus cost-benefit model, central case. Illustrative figures."
+  },
+  "ar": {
+    "type": "bar",
+    "title": "القيمة الحالية للتكاليف والعوائد لكل بديل",
+    "unit": "مليار جنيه، 2027 إلى 2036، بأسعار 2026",
+    "categories": ["البديل أ", "البديل ب", "البديل ج"],
+    "series": [{"name": "التكاليف", "values": [2.3, 3.6, 5.8]}, {"name": "العوائد", "values": [4.2, 7.8, 8.9]}],
+    "highlight": {"series": "العوائد", "category": "البديل ب"},
+    "source": "نموذج حورس لتحليل التكلفة والعائد، الحالة الأساسية. أرقام توضيحية."
+  }
+}

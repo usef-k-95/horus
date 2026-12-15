@@ -1,24 +1,35 @@
-"""From a website request to a running engagement: folder, state, inbox, acknowledgement, kick-off."""
+"""From a website request to an engagement Horus is working on: the folder, the state, the request in the inbox,
+the acknowledgement to the requester in their language, and the hand-over to the autopilot, which starts the
+Principal and keeps the engagement moving (autopilot.py).
+
+The intake starts nothing itself any more. It opens the engagement in the language the requester chose on the
+website (Arabic unless they chose English), acknowledges through the same sending path the Principal uses
+(`horus send`: recorded in state, blind copy to the operator, right-to-left HTML for Arabic), switches the autopilot
+on for the new engagement and marks it as waiting for its kick-off. The next autopilot pass starts it."""
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import re
-import shlex
 import subprocess
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from .client import IntakeSettings, SiteClient
-from .countries import iso3
+from . import autopilot, runner, texts
+from .client import IntakeSettings, SiteClient, config_dir
+from .countries import arabic_key, iso3
 
-CONFIG_DIR = Path.home() / ".horus"
-LEDGER_FILE = CONFIG_DIR / "intake-ledger.json"
-LOG_FILE = CONFIG_DIR / "intake.log"
-BACKEND = Path(__file__).resolve().parents[2]
+
+def ledger_file() -> Path:
+    return config_dir() / "intake-ledger.json"
+
+
+def log_file() -> Path:
+    return config_dir() / "intake.log"
 
 
 def now_iso() -> str:
@@ -26,27 +37,61 @@ def now_iso() -> str:
 
 
 def log(message: str) -> None:
-    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with LOG_FILE.open("a", encoding="utf-8") as fh:
+    path = log_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
         fh.write(f"{now_iso()} {message}\n")
 
 
 def notify_mac(title: str, text: str) -> None:
-    """A macOS notification for the Supervisor; silent when osascript is unavailable."""
+    """A macOS notification for the operator; silent when osascript is unavailable or HORUS_NO_NOTIFY is set."""
+    if os.environ.get("HORUS_NO_NOTIFY"):
+        return
     try:
-        subprocess.run(["osascript", "-e", f"display notification {json.dumps(text)} with title {json.dumps(title)}"], check=False, capture_output=True, timeout=10)
+        subprocess.run(["osascript", "-e", f"display notification {json.dumps(text)} with title {json.dumps(title)}"], check=False, capture_output=True, timeout=10, env=runner.child_env())
     except Exception:  # noqa: BLE001
         pass
 
 
 # ---- naming ------------------------------------------------------------------------------------
+# The folder name is Latin whatever language the request is in. Words that name what an Arabic-speaking government
+# body does, after `arabic_key`, so `وزارة المالية` becomes `finance` and not a transliteration nobody can read.
+AR_SLUG_WORDS = {
+    "الماليه": "finance", "الصحه": "health", "التعليم": "education", "التربيه": "education", "النقل": "transport", "الاتصالات": "communications",
+    "التخطيط": "planning", "الاستثمار": "investment", "الكهرباء": "electricity", "الطاقه": "energy", "البييه": "environment", "السياحه": "tourism",
+    "الثقافه": "culture", "الزراعه": "agriculture", "الصناعه": "industry", "التجاره": "trade", "العدل": "justice", "الداخليه": "interior",
+    "الخارجيه": "foreign-affairs", "الاسكان": "housing", "البترول": "petroleum", "العمل": "labour", "الشباب": "youth", "الرياضه": "sport",
+    "التضامن": "solidarity", "التموين": "supply", "الري": "irrigation", "الاوقاف": "awqaf", "الطيران": "aviation", "التنميه": "development",
+    "الضرايب": "tax", "الجمارك": "customs", "الاقتصاد": "economy", "المركزي": "central-bank", "الوزراء": "cabinet", "الرقابه": "oversight",
+    "الاحصاء": "statistics", "المياه": "water", "الرقمي": "digital", "الرقميه": "digital", "التكنولوجيا": "technology", "المعلومات": "information",
+    "السكان": "population", "الهجره": "migration", "الدفاع": "defence", "الاعلام": "media", "البلديات": "municipal", "البلديه": "municipal",
+    "الموارد": "resources", "التعاون": "cooperation", "البحث": "research", "الاجتماعي": "social", "الاجتماعيه": "social", "المحليه": "local",
+}
+
+
+def _arabic_word(token: str) -> Optional[str]:
+    """The English word for an Arabic one, also when it carries a joined particle (`والتعليم`, `للاستثمار`, `بالصحه`)."""
+    forms = [token]
+    if token.startswith("لل"):
+        forms.append("ال" + token[2:])
+    if token[:1] in ("و", "ب", "ل") and len(token) > 3:
+        forms.append(token[1:])
+        if token[1:].startswith("لل"):
+            forms.append("ال" + token[3:])
+    return next((AR_SLUG_WORDS[f] for f in forms if f in AR_SLUG_WORDS), None)
+
+
 def slugify(text: str, limit: int = 18) -> str:
-    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
-    text = re.sub(r"\b(the|of|and|for|ministry|department|authority|agency|government|national|general|office)\b", " ", text)
-    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
-    if len(text) > limit:
-        text = text[:limit].rsplit("-", 1)[0] if "-" in text[:limit] else text[:limit]
-    return text.strip("-") or "scope"
+    raw = text or ""
+    ascii_text = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode().lower()
+    ascii_text = re.sub(r"\b(the|of|and|for|ministry|department|authority|agency|government|national|general|office)\b", " ", ascii_text)
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_text).strip("-")
+    if not slug:
+        words = [word for word in (_arabic_word(w) for w in arabic_key(raw).split()) if word]
+        slug = "-".join(dict.fromkeys(words))
+    if len(slug) > limit:
+        slug = slug[:limit].rsplit("-", 1)[0] if "-" in slug[:limit] else slug[:limit]
+    return slug.strip("-") or "scope"
 
 
 def derive_code(request: dict, engagements_dir: Path) -> str:
@@ -70,7 +115,7 @@ def engagement_name(request: dict) -> str:
     first_line = next((ln.strip() for ln in (request.get("scope_text") or "").splitlines() if ln.strip()), "")
     if not first_line and request.get("attachment"):
         first_line = Path(request["attachment"].get("name", "")).stem.replace("_", " ").replace("-", " ").strip()
-    first_line = re.sub(r"\s+", " ", first_line)[:90].rstrip(" .,;:")
+    first_line = re.sub(r"\s+", " ", first_line)[:90].rstrip(" .,;:،")
     if request.get("kind") == "demo":
         return f"Demo for {org}" + (f": {first_line}" if first_line else "")
     return f"{org}: {first_line}" if first_line else f"{org}: scope of work"
@@ -78,12 +123,12 @@ def engagement_name(request: dict) -> str:
 
 # ---- the ledger: what this Mac has already taken -------------------------------------------------
 class Ledger:
-    def __init__(self, path: Path = LEDGER_FILE) -> None:
-        self.path = path
+    def __init__(self, path: Optional[Path] = None) -> None:
+        self.path = path or ledger_file()
         self.data: dict = {}
-        if path.exists():
+        if self.path.exists():
             try:
-                self.data = json.loads(path.read_text(encoding="utf-8"))
+                self.data = json.loads(self.path.read_text(encoding="utf-8"))
             except ValueError:
                 self.data = {}
 
@@ -101,19 +146,22 @@ class Ledger:
 
 
 # ---- the engagement folder ---------------------------------------------------------------------
-def init_engagement(folder: Path, code: str, request: dict) -> None:
+def init_engagement(folder: Path, code: str, request: dict, language: Optional[str] = None) -> str:
+    """Create the engagement state in the language the requester chose. Returns the language that was set."""
     from horus_state.service import Service
 
+    language = language if language in texts.LANGUAGES else texts.request_language(request)
     folder.mkdir(parents=True, exist_ok=True)
     country = iso3(request.get("country") or "") or (request.get("country") or "").strip()[:60] or "unknown"
     svc = Service(folder, actor="principal")
-    svc.init_engagement(
-        code,
-        engagement_name(request),
-        {"entity": (request.get("organisation") or "").strip()[:200], "country": country},
-        supervisors=[os.environ.get("USER", "supervisor")],
-        received=(request.get("received_at") or now_iso())[:10],
-    )
+    options: dict = {"supervisors": [os.environ.get("USER", "supervisor")], "received": (request.get("received_at") or now_iso())[:10]}
+    accepted = inspect.signature(svc.init_engagement).parameters
+    if "language" in accepted:
+        options["language"] = language  # the engagement's language switch (settings.language.primary)
+    elif "languages" in accepted:
+        options["languages"] = [language]  # a state package from before the switch: the first listed language decides
+    svc.init_engagement(code, engagement_name(request), {"entity": (request.get("organisation") or "").strip()[:200], "country": country}, **options)
+    return language
 
 
 def write_request(folder: Path, request: dict, scope_file: Optional[Path]) -> Path:
@@ -126,20 +174,37 @@ def write_request(folder: Path, request: dict, scope_file: Optional[Path]) -> Pa
         document = "(attached on the site but not downloaded: " + str(request["attachment"].get("name", "")) + ")"
     else:
         document = "(none attached)"
+    language = texts.request_language(request)
+    by_email = request.get("channel") == "email"
+    if by_email:
+        chosen = "the language of the email, as the front desk read it" if str(request.get("language") or "").strip() else "the default: the front desk named no language"
+    else:
+        chosen = "chosen on the website" if str(request.get("language") or "").strip() else "the default: the request named no language"
     lines = [
-        f"# Website request {request.get('id', '')}: {kind}",
+        f"# {'Email' if by_email else 'Website'} request {request.get('id', '')}: {kind}",
         "",
         f"- Received: {request.get('received_at', '')}",
-        f"- Channel: web form at {request.get('page') or 'horushq.ai'}",
-        f"- Requester: {request.get('name', '')}",
+        f"- Channel: email to the Horus mailbox, Message-ID {request.get('message_id') or '(unknown)'}, subject \"{request.get('subject') or ''}\"" if by_email else f"- Channel: web form at {request.get('page') or 'horushq.ai'}",
+        f"- Requester: {request.get('name', '')}" + (f", {request['title']}" if request.get("title") else ""),
         f"- Email: {request.get('email', '')}",
+    ]
+    if request.get("phone"):
+        lines.append(f"- Contact number: {request['phone']}")
+    lines += [
         f"- Organisation: {request.get('organisation', '')}",
         f"- Country: {request.get('country', '') or '(not given)'}",
+        f"- Language: {texts.language_name(language)} ({chosen})",
     ]
-    if request.get("kind") == "demo":
-        lines.append(f"- Preferred week: {request.get('preferred_week') or '(not given)'}")
+    if request.get("forwarded_by_operator"):
+        lines.append("- Forwarded by the operator: the requester did not write to Horus themselves")
+    if request.get("kind") == "demo" and request.get("preferred_week"):
+        lines.append(f"- Preferred week: {request['preferred_week']}")
     lines.append(f"- Scope document: {document}")
-    lines += ["", "## Scope as submitted", "", (request.get("scope_text") or "(no text; see the document)").strip(), ""]
+    if by_email:
+        lines.append("- The email itself and everything attached to it: inbox/email/")
+    heading = "The request as the front desk summarised it" if by_email else "Scope as submitted"
+    empty = "(no scope: a request for a call that presents Horus with a demo)" if request.get("kind") == "demo" else "(no text; see the document)"
+    lines += ["", f"## {heading}", "", (request.get("scope_text") or empty).strip(), ""]
     path = inbox / "request.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     (inbox / "request.json").write_text(json.dumps(request, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -147,280 +212,102 @@ def write_request(folder: Path, request: dict, scope_file: Optional[Path]) -> Pa
 
 
 def git_commit(folder: Path, message: str) -> None:
+    """The engagement folder keeps its own history (it is not part of the Horus repository)."""
+    env = runner.child_env()
     try:
         if not (folder / ".git").exists():
-            subprocess.run(["git", "init", "-q"], cwd=folder, check=False, capture_output=True, timeout=30)
-        subprocess.run(["git", "add", "-A"], cwd=folder, check=False, capture_output=True, timeout=60)
-        subprocess.run(["git", "commit", "-q", "-m", message], cwd=folder, check=False, capture_output=True, timeout=60)
+            subprocess.run(["git", "init", "-q"], cwd=folder, check=False, capture_output=True, timeout=30, env=env)
+        subprocess.run(["git", "add", "-A"], cwd=folder, check=False, capture_output=True, timeout=60, env=env)
+        subprocess.run(["git", "commit", "-q", "-m", message], cwd=folder, check=False, capture_output=True, timeout=60, env=env)
     except Exception:  # noqa: BLE001
         pass
 
 
 # ---- the acknowledgement to the requester -----------------------------------------------------
-def acknowledgement_text(request: dict, code: str) -> tuple[str, str]:
-    name = (request.get("name") or "").split(",")[0].strip() or "there"
-    org = (request.get("organisation") or "your organisation").strip()
-    if request.get("kind") == "demo":
-        when = f"in the week of {request['preferred_week'].strip()}" if (request.get("preferred_week") or "").strip() else "within one working day"
-        subject = f"Your Horus demo · {code}"
-        body = (
-            f"Dear {name},\n\n"
-            f"Thank you. Horus has received the scope for the demo from {org} and has opened {code} for it.\n\n"
-            f"Horus is reading the scope now and will propose two times {when}, with a short note on what it will show against your scope: "
-            "the questions it would answer, the stakeholders it would consult, the options it would appraise and the documents it would deliver.\n\n"
-            "Nothing further is needed from you at this stage. Replies to this email reach the engagement directly.\n"
-        )
-    else:
-        subject = f"Horus has received your scope of work · {code}"
-        body = (
-            f"Dear {name},\n\n"
-            f"Thank you. Horus has received the scope of work from {org} and has opened engagement {code}.\n\n"
-            "Horus is reading the scope now. Within one working day you will receive its reading of the problem, the questions it needs answered, "
-            "the proposed approach and a proposal for the kickoff meeting.\n\n"
-            "Nothing further is needed from you at this stage. Replies to this email reach the engagement directly.\n"
-        )
-    body += f"\nHorus\nEngagement {code}\nHorus is a technology company. Its AI runs policy engagements for governments end to end.\n"
-    return subject, body
+ACK_BODY = "inbox/acknowledgement.md"
+ACK_RECEIPT = "inbox/acknowledgement-sent.md"
 
 
-def record_acknowledgement(folder: Path, request: dict, code: str, *, sender: str, subject: str, message_id: str, body_path: Path) -> Optional[str]:
-    """Record the acknowledgement in the engagement state as a sent communication. The Supervisor's standing instruction
-    (HORUS_INTAKE_AUTO_ACK) is the approval: it is requested and decided here in their name, so the audit trail is complete
-    and the Principal does not have to ask for a retroactive one. Returns the communication id, or None if the state refused."""
+def acknowledge(folder: Path, request: dict, code: str, *, scope_file: Optional[Path] = None, today: Optional[date] = None) -> dict:
+    """Write the acknowledgement in the requester's language and send it from the engagement state, exactly as the
+    Principal sends: `horus send` checks the recipient, blind-copies the operator, records the Message-ID and marks
+    the communication sent. Nothing is sent around the state: when that path refuses or fails, no acknowledgement
+    goes out, the reason is logged, and the Principal's first email opens with the thanks instead.
+
+    Returns {"sent", "recorded", "communication", "message_id", "promised_by", "language", "why"}."""
+    ack = texts.acknowledgement(request, code, scope_file=scope_file.name if scope_file else None, today=today, country=iso3(request.get("country") or ""))
+    result = {"sent": False, "recorded": False, "communication": None, "message_id": None, "promised_by": ack["promised_by"], "language": ack["language"], "why": ""}
+    body = folder / ACK_BODY
+    body.parent.mkdir(parents=True, exist_ok=True)
+    body.write_text(ack["text"], encoding="utf-8")
     try:
+        from horus_state import send as sending
         from horus_state.service import Service
-
-        svc = Service(folder, actor="principal")
-        com = svc.create(
+    except Exception as exc:  # noqa: BLE001
+        result["why"] = f"the sending tools are not available: {exc}"
+        return result
+    svc = Service(folder, actor="system:intake")
+    try:
+        record = svc.create(
             "communications",
             {
                 "channel": "email",
                 "direction": "outbound",
-                "from": sender,
+                "from": "Horus",
                 "to": [request["email"]],
                 "date": datetime.now(timezone.utc),
-                "subject": subject,
-                "summary": "Automatic acknowledgement of the website request: the engagement is open and Horus's reading of the brief follows within one working day.",
-                "body_path": str(body_path.relative_to(folder)),
+                "subject": ack["subject"],
+                "summary": f"Acknowledgement of the website request {request.get('id') or ''}: received and filed under {code}; first reading promised by the end of {ack['promised_by']}.".replace("  ", " "),
+                "body_path": ACK_BODY,
                 "classification": "client_pm",
                 "action_class": "client_pm_email",
-                "external_ref": message_id or None,
                 "status": "draft",
+                **({"thread_ref": request["message_id"]} if str(request.get("message_id") or "").startswith("<") else {}),
             },
         )
-        approval = svc.request_approval(
-            {"collection": "communications", "id": com["id"]},
-            "client_pm_email",
-            "Automatic acknowledgement of the website request (fixed template, no judgement; standing instruction HORUS_INTAKE_AUTO_ACK)",
-            risk_class="low",
-        )
-        if approval.get("status") == "pending":
-            svc.decide_approval(
-                approval["id"],
-                "approved",
-                note="Standing instruction: the intake acknowledges every website request at once with the fixed template.",
-                actor=f"supervisor:{os.environ.get('USER', 'supervisor')}",
-            )
-        svc.update("communications", com["id"], {"status": "sent", "approval": approval["id"]}, reason="sent by the intake watcher")
-        return com["id"]
+        result["communication"] = record["id"]
+        prepared = sending.prepare(svc, record["id"])
+        if not prepared.direct:
+            result["why"] = f"this engagement holds client emails for approval ({prepared.action_class} is at level {prepared.level}); the draft is {record['id']}"
+            svc.request_approval({"collection": "communications", "id": record["id"]}, prepared.action_class, "Acknowledgement of the website request (fixed text)", risk_class="low")
+            return result
+        sent = sending.send_direct(svc, prepared)
     except Exception as exc:  # noqa: BLE001
-        log(f"{code}: acknowledgement sent but not recorded in state: {exc}")
-        return None
-
-
-def acknowledge(folder: Path, request: dict, code: str) -> Optional[Path]:
-    """Send the acknowledgement through the Supervisor's mail account and record it in the inbox. None when it could not be sent."""
-    from horus_mail import MailClient, MailSettings
-
-    settings = MailSettings.load()
-    if settings.missing():
-        log(f"{code}: acknowledgement not sent, mail not configured ({', '.join(settings.missing())})")
-        return None
-    subject, body = acknowledgement_text(request, code)
-    try:
-        message_id = MailClient(settings).send([request["email"]], subject, body)
-    except Exception as exc:  # noqa: BLE001
-        log(f"{code}: acknowledgement failed: {exc}")
-        return None
-    path = folder / "inbox" / "acknowledgement-sent.md"
-    sender = settings.from_address or settings.user
-    path.write_text(
-        f"# Acknowledgement sent\n\n- To: {request['email']}\n- From: {settings.from_name} <{sender}>\n- Sent: {now_iso()}\n- Message-ID: {message_id}\n- Subject: {subject}\n\n```\n{body}```\n",
-        encoding="utf-8",
-    )
-    record_id = record_acknowledgement(folder, request, code, sender=sender, subject=subject, message_id=message_id, body_path=path)
-    if record_id:
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(f"\nRecorded in the engagement state as {record_id} (sent; approved under the Supervisor's standing instruction).\n")
-    return path
-
-
-# ---- the kick-off: the Horus Principal, unattended -----------------------------------------------
-SYSTEM_APPEND = (
-    "You are running unattended as the Horus Principal in a kick-off session that the website intake started. No one can answer "
-    "questions in this session: make reasonable assumptions, record them as provisional notes and open questions, and never wait "
-    "for input. A tool that is denied is unavailable in this run; work around it. Bash works only inside this folder; read files "
-    "elsewhere (the plugin's references, the project docs) with Read, Glob and Grep. Nothing leaves this folder: no email, no meeting, "
-    "no release. Draft what should go out, request the approval in state, and stop; the Supervisor sends approved emails from the "
-    "Claude app. Run every worker in the foreground and wait for its result: the session ends when your turn ends, and background "
-    "work is lost with it. Do not end your turn before the profiles exist, validate has run and the checkpoint that names what waits "
-    "for the Supervisor is written."
-)
-
-CONTINUE_PROMPT = (
-    "Your previous turn ended while workers were still running in the background; that work was lost when the session ended, and the "
-    "engagement has no checkpoint yet. Finish Phase 0 now without redoing what is already recorded: run the remaining researcher workers "
-    "in the foreground and wait for them, create the profile records and link them to their stakeholders, re-run validate, and write the "
-    "checkpoint naming what waits for the Supervisor. Then stop."
-)
-
-
-def kickoff_prompt(request: dict, code: str, ack_path: Optional[Path]) -> str:
-    kind = request.get("kind") or "engagement"
-    recorded = bool(ack_path) and ack_path.exists() and "Recorded in the engagement state as" in ack_path.read_text(encoding="utf-8")
-    if recorded:
-        ack = (
-            f"An acknowledgement was already emailed to the requester at {request.get('email')} and is recorded in state as a sent communication, approved under "
-            "the Supervisor's standing instruction (see inbox/acknowledgement-sent.md); do not record, resend or approve it again."
-        )
-    elif ack_path:
-        ack = (
-            f"An acknowledgement was already emailed to the requester at {request.get('email')} (see inbox/acknowledgement-sent.md) but could not be recorded in state; "
-            "record it as an outbound communication at status draft with the note ALREADY SENT, and do not request an approval for it."
-        )
+        text = " ".join(str(exc).split())
+        if "WAS SENT" in text:  # it left, but the state could not be updated: say so, and never send it twice
+            found = re.search(r"Message-ID\s+(<[^>]+>)", text)
+            result.update(sent=True, message_id=found.group(1) if found else None, why=text[:300])
+        else:
+            result["why"] = text[:300]
+            return result
     else:
-        ack = "No acknowledgement has been sent yet; the first email to the requester must open with thanks and confirmation of what was received."
-    head = (
-        f"A new {'demo request' if kind == 'demo' else 'scope of work'} arrived through the Horus website (horushq.ai) and this engagement folder, {code}, "
-        "was created for it automatically; `horus init` has run. The request record is inbox/request.md (who asked, organisation, country, email, "
-        "and the scope text as submitted); the attached scope document, if any, is in inbox/ as well. Record the website request itself as the "
-        f"inbound communication (channel web form, request id {request.get('id')}), and treat the requester as the client PM until the brief says otherwise. {ack}\n\n"
-    )
-    if kind == "demo":
-        when = f"in the week of {request['preferred_week'].strip()}" if (request.get("preferred_week") or "").strip() else "within the next ten working days"
-        task = (
-            "Run the Horus method's intake lightly for a demo (/horus:horus-method intake): import the documents, read the scope in full, draft the brief v0 "
-            "and classify the problem with its pathway. Then prepare the demo plan as an analysis record: what Horus will show in 45 minutes against this scope, "
-            "the questions it would answer, the stakeholders it would consult, the options it would appraise, the deliverables it would produce, and the two or "
-            f"three facts about the organisation and the decision maker it should know going in (one researcher run, 20 fetches). Draft the reply proposing two times {when} "
-            "(working hours in the requester's country), request the approval on it and stop."
-        )
-    else:
-        task = (
-            "Run Phase 0 of the Horus method now (/horus:horus-method intake): import the documents, read them in full, draft the brief v0, list the clarifications "
-            "that matter, create the stakeholders, classify the problem and select the pathway, start the two P0 profiles with researcher workers, and draft the AP0 "
-            "email to the requester as the client PM with the questions and the kickoff proposal. Request the approval on it and stop there."
-        )
-    return head + task
-
-
-def kickoff(folder: Path, request: dict, code: str, ack_path: Optional[Path], settings: IntakeSettings, *, resume: Optional[str] = None, prompt: Optional[str] = None) -> Optional[Path]:
-    """Start the Principal in the background and return the log path; None when the claude command is not available.
-    With `resume`, the earlier claude session is resumed (a continuation run) and `prompt` replaces the kick-off prompt."""
-    if not settings.claude_bin:
-        log(f"{code}: kick-off skipped, the claude command was not found (install the Claude app or set HORUS_CLAUDE_BIN)")
-        return None
-    runs = folder / ".horus" / "kickoff"
-    runs.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S") + ("-continue" if resume else "")
-    prompt_file = runs / f"{stamp}-prompt.md"
-    system_file = runs / f"{stamp}-system.md"
-    log_file = runs / f"{stamp}.jsonl"
-    err_file = runs / f"{stamp}.err"
-    wrapper = runs / f"{stamp}-run.sh"
-    prompt_file.write_text(prompt or kickoff_prompt(request, code, ack_path), encoding="utf-8")
-    system_file.write_text(SYSTEM_APPEND, encoding="utf-8")
-    cmd = [
-        settings.claude_bin, "-p", "--output-format", "stream-json", "--verbose", "--max-turns", str(settings.max_turns),
-        "--permission-mode", "acceptEdits", "--permission-prompts", "none", "--append-system-prompt-file", str(system_file),
-        "--allowedTools", *settings.allowed_tools,
+        result.update(sent=True, recorded=True, message_id=sent.get("message_id"))
+    lines = [
+        "# Acknowledgement sent",
+        "",
+        f"- To: {request['email']}",
+        f"- Sent: {now_iso()}",
+        f"- Message-ID: {result['message_id'] or '(unknown)'}",
+        f"- Subject: {ack['subject']}",
+        f"- Language: {texts.language_name(ack['language'])}",
+        f"- Promised by: {ack['promised_by']} (the end of that day): the first reading of the brief, the questions and the kick-off proposal",
+        f"- Text: {ACK_BODY}",
+        "",
     ]
-    if resume:
-        cmd += ["--resume", resume]
-    uvw = BACKEND / "uvw"
-    q = shlex.quote
-    script = (
-        "#!/bin/sh\n"
-        f"# Horus kick-off for {code}, started by the intake watcher at {now_iso()}\n"
-        f"cd {q(str(folder))} || exit 1\n"
-        f"{' '.join(q(c) for c in cmd)} < {q(str(prompt_file))} > {q(str(log_file))} 2> {q(str(err_file))}\n"
-        "status=$?\n"
-        f"cd {q(str(BACKEND))} && {q(str(uvw))} run --no-sync horus-intake finished {q(code)} \"$status\" {q(str(log_file))} >> {q(str(LOG_FILE))} 2>&1\n"
-    )
-    wrapper.write_text(script, encoding="utf-8")
-    wrapper.chmod(0o700)
-    subprocess.Popen(["/bin/sh", str(wrapper)], cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    log(f"{code}: kick-off started (log {log_file})")
-    return log_file
+    if result["recorded"]:
+        lines.append(f"Recorded in the engagement state as {result['communication']} (sent; no approval needed at this engagement's autonomy level, blind copy to the operator).")
+    else:
+        lines.append(f"NOT recorded as sent in the engagement state ({result['why']}). The draft record is {result['communication']}: mark it sent, do not send it again.")
+    (folder / ACK_RECEIPT).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return result
 
 
-def summarise_run(code: str, status: str, log_path: Path) -> dict:
-    """Read the stream-json log of a finished kick-off: the result line, cost, turns and whether sign-in is missing."""
-    summary = {"code": code, "exit_status": status, "log": str(log_path), "result": "", "is_error": None, "num_turns": None, "cost_usd": None, "duration_s": None, "not_logged_in": False, "session_id": None}
-    text = log_path.read_text(encoding="utf-8", errors="ignore") if log_path.exists() else ""
-    err_path = log_path.with_suffix(".err")
-    err_text = err_path.read_text(encoding="utf-8", errors="ignore") if err_path.exists() else ""
-    for line in reversed(text.splitlines()):
-        line = line.strip()
-        if not line.startswith("{"):
-            continue
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        if event.get("type") == "result":
-            summary.update(
-                result=str(event.get("result") or "")[:4000],
-                is_error=bool(event.get("is_error")),
-                num_turns=event.get("num_turns"),
-                cost_usd=event.get("total_cost_usd"),
-                duration_s=round((event.get("duration_ms") or 0) / 1000),
-                session_id=event.get("session_id"),
-            )
-            break
-    if not summary["session_id"]:
-        for line in text.splitlines():
-            if line.startswith("{") and '"session_id"' in line:
-                try:
-                    summary["session_id"] = json.loads(line).get("session_id") or None
-                except ValueError:
-                    continue
-                if summary["session_id"]:
-                    break
-    lowered = (text + err_text).lower()
-    if "not logged in" in lowered or "please run /login" in lowered:
-        summary["not_logged_in"] = True
-    if not summary["result"] and err_text.strip():
-        summary["result"] = err_text.strip()[-2000:]
-    return summary
-
-
-def has_checkpoint(folder: Path) -> bool:
-    try:
-        from horus_state.service import Service
-
-        return Service(folder, actor="principal").last_checkpoint() is not None
-    except Exception:  # noqa: BLE001
-        return False
-
-
-def latest_session_id(folder: Path) -> Optional[str]:
-    """The claude session id of the most recent kick-off run, read from its log."""
-    for log_path in sorted((folder / ".horus" / "kickoff").glob("*.jsonl"), reverse=True):
-        sid = summarise_run("", "", log_path).get("session_id")
-        if sid:
-            return sid
-    return None
-
-
-def needs_continuation(status: str, summary: dict, log_path: Path, folder: Path) -> bool:
-    """A run that ended cleanly but left no checkpoint stopped early, typically with workers still running in the background
-    (lost when the session ends). One continuation run is started; never for a run that was itself a continuation."""
-    if status != "0" or summary.get("is_error") or summary.get("not_logged_in"):
-        return False
-    if "-continue" in log_path.stem:
-        return False
-    return not has_checkpoint(folder)
+# ---- the hand-over to the autopilot --------------------------------------------------------------
+def hand_over(folder: Path, by: str = "intake") -> None:
+    """Switch the autopilot on for an engagement opened from the website and mark it as waiting for its kick-off."""
+    autopilot.enable(folder, by=by)
+    with autopilot.state_txn(folder) as state:
+        state["pending"]["kickoff"] = True
 
 
 # ---- orchestration -----------------------------------------------------------------------------
@@ -440,7 +327,7 @@ def process(request: dict, client: SiteClient, settings: IntakeSettings, ledger:
     code = derive_code(request, settings.engagements_dir)
     folder = settings.engagements_dir / code
     try:
-        init_engagement(folder, code, request)
+        language = init_engagement(folder, code, request)
     except Exception as exc:  # noqa: BLE001
         log(f"{rid}: could not initialise {code}: {exc}")
         raise
@@ -451,7 +338,7 @@ def process(request: dict, client: SiteClient, settings: IntakeSettings, ledger:
         except Exception as exc:  # noqa: BLE001
             log(f"{code}: scope document download failed: {exc}")
     write_request(folder, request, scope_file)
-    ledger.put(rid, code=code, folder=str(folder), taken_at=now_iso(), acked=False)
+    ledger.put(rid, code=code, folder=str(folder), taken_at=now_iso(), acked=False, language=language)
     try:
         client.ack(rid, "taken", code)
         ledger.put(rid, acked=True)
@@ -459,20 +346,96 @@ def process(request: dict, client: SiteClient, settings: IntakeSettings, ledger:
         log(f"{code}: ack failed, will retry: {exc}")
     git_commit(folder, f"Engagement {code} opened from website request {rid}")
     org = request.get("organisation") or "an organisation"
-    log(f"{rid}: engagement {code} created for {org} ({request.get('kind')})")
+    log(f"{rid}: engagement {code} created for {org} ({request.get('kind')}, {texts.language_name(language)})")
 
-    ack_path = None
+    ack = {"sent": False, "why": "acknowledgements are switched off"}
     if do_ack and settings.auto_ack:
-        ack_path = acknowledge(folder, request, code)
-        if ack_path:
-            log(f"{code}: acknowledgement sent to {request.get('email')}")
-            git_commit(folder, "Acknowledgement sent")
-    kick_log = None
+        try:
+            ack = acknowledge(folder, request, code, scope_file=scope_file)
+        except Exception as exc:  # noqa: BLE001
+            ack = {"sent": False, "why": f"{type(exc).__name__}: {exc}"}
+        if ack.get("sent"):
+            log(f"{code}: acknowledgement sent to the requester in {texts.language_name(language)}" + ("" if ack.get("recorded") else f" (not recorded in state: {ack.get('why')})"))
+        else:
+            log(f"{code}: no acknowledgement sent: {ack.get('why')}")
+        git_commit(folder, "Acknowledgement of the website request")
+    started = False
     if do_kickoff and settings.autostart:
-        kick_log = kickoff(folder, request, code, ack_path, settings)
-    ledger.put(rid, acknowledged=bool(ack_path), kickoff_log=str(kick_log) if kick_log else None)
-    notify_mac("Horus", f"New {'demo request' if request.get('kind') == 'demo' else 'engagement'} {code} from {org}." + (" Kick-off started." if kick_log else ""))
-    return {"id": rid, "code": code, "folder": str(folder), "scope_file": str(scope_file) if scope_file else None, "acknowledged": bool(ack_path), "kickoff_log": str(kick_log) if kick_log else None}
+        hand_over(folder)
+        started = True
+        log(f"{code}: autopilot on; the kick-off starts at the next pass")
+    ledger.put(rid, acknowledged=bool(ack.get("sent")), autopilot=started)
+    what = "demo request" if request.get("kind") == "demo" else "engagement"
+    notify_mac("Horus", f"New {what} {code} from {org}." + (" Horus is starting on it." if started else f" Horus has not been started on it: ~/Horus/autopilot on {code}"))
+    return {"id": rid, "code": code, "folder": str(folder), "language": language, "scope_file": str(scope_file) if scope_file else None, "acknowledged": bool(ack.get("sent")), "autopilot": started}
+
+
+def open_from_email(request: dict, settings: IntakeSettings, *, source: Optional[Path] = None, do_ack: bool = True, do_kickoff: bool = True, ledger: Optional[Ledger] = None) -> dict:
+    """Open an engagement (or a demo) for a request the front desk read in the Horus mailbox, exactly as a website
+    request is opened: the folder and its state, the request record, the email and its attachments in inbox/email/,
+    the acknowledgement in the requester's own thread, and the autopilot on for the kick-off. `request` carries the
+    same keys as a website request, with channel "email" and the Message-ID of the email."""
+    from . import frontdesk
+
+    ledger = ledger or Ledger()
+    rid = request.get("id") or "MAIL-unknown"
+    if ledger.has(rid):
+        return {"id": rid, "code": ledger.get(rid).get("code"), "skipped": "already opened from this email"}
+    settings.engagements_dir.mkdir(parents=True, exist_ok=True)
+    code = derive_code(request, settings.engagements_dir)
+    folder = settings.engagements_dir / code
+    try:
+        language = init_engagement(folder, code, request)
+    except Exception as exc:  # noqa: BLE001
+        log(f"{rid}: could not initialise {code}: {exc}")
+        return {"id": rid, "code": None, "error": f"could not initialise {code}: {exc}"}
+    scope_file = None
+    if source is not None:
+        try:
+            frontdesk.copy_fetched(source, folder / "inbox" / "email")
+            scope_file = frontdesk.pick_scope_file(folder / "inbox" / "email")
+        except OSError as exc:
+            log(f"{code}: the email's files could not be copied: {exc}")
+    write_request(folder, request, scope_file)
+    ledger.put(rid, code=code, folder=str(folder), taken_at=now_iso(), acked=True, language=language, channel="email")
+    git_commit(folder, f"Engagement {code} opened from an email ({rid})")
+    org = request.get("organisation") or "an organisation"
+    log(f"{rid}: engagement {code} opened from an email for {org} ({request.get('kind')}, {texts.language_name(language)})")
+    ack = {"sent": False, "why": "the front desk asked for no acknowledgement"}
+    if do_ack and settings.auto_ack:
+        try:
+            ack = acknowledge(folder, request, code, scope_file=scope_file)
+        except Exception as exc:  # noqa: BLE001
+            ack = {"sent": False, "why": f"{type(exc).__name__}: {exc}"}
+        log(f"{code}: " + ("acknowledgement sent in the requester's thread" if ack.get("sent") else f"no acknowledgement sent: {ack.get('why')}"))
+        git_commit(folder, "Acknowledgement of the email request")
+    started = False
+    if do_kickoff and settings.autostart:
+        hand_over(folder, by="frontdesk")
+        started = True
+    ledger.put(rid, acknowledged=bool(ack.get("sent")), autopilot=started)
+    what = "demo request" if request.get("kind") == "demo" else "engagement"
+    notify_mac("Horus", f"New {what} {code} from {org}, by email." + (" Horus is starting on it." if started else ""))
+    return {"id": rid, "code": code, "folder": str(folder), "language": language, "acknowledged": bool(ack.get("sent")), "autopilot": started}
+
+
+def _pull_state_file() -> Path:
+    return config_dir() / "intake-state.json"
+
+
+def note_pull(error: Optional[str]) -> bool:
+    """Remember whether the last look at the site failed, so the same failure is logged once and not every two minutes.
+    Returns True when this is news (a new failure, a different one, or the first success after failures)."""
+    path = _pull_state_file()
+    try:
+        before = json.loads(path.read_text(encoding="utf-8")).get("pull_error")
+    except (OSError, ValueError, AttributeError):
+        before = None
+    if (error or None) == (before or None):
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"pull_error": error or None, "since": now_iso()}), encoding="utf-8")
+    return True
 
 
 def pull(client: SiteClient, settings: IntakeSettings, *, do_ack: bool = True, do_kickoff: bool = True, ledger: Optional[Ledger] = None) -> list[dict]:

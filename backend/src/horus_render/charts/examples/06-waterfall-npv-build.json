@@ -1,0 +1,25 @@
+{
+  "box": "wide",
+  "slide": {
+    "en": {"eyebrow": "04 · Options appraisal", "title": "Option B's value comes from the time firms save; recovered VAT is a transfer and is not in the EGP 4.2 billion"},
+    "ar": {"eyebrow": "04 · تقييم البدائل", "title": "قيمة البديل ب مصدرها الوقت الذي توفره المنشآت، ولا تدخل فيها ضريبة القيمة المضافة المستردة لأنها تحويل"}
+  },
+  "en": {
+    "type": "waterfall",
+    "title": "Option B: build-up of net present social value from resource benefits and costs",
+    "unit": "EGP billion, present value, 2027 to 2036, 2026 prices",
+    "categories": ["Time saved by firms", "Lower tax administration costs", "Total benefits", "Firms: set-up", "Firms: running", "Platform, free tool and help desks", "Enforcement and expected cost of risks", "Net present social value"],
+    "series": [{"name": "Present value", "values": [6.77, 0.37, null, -0.72, -0.92, -1.12, -0.23, null]}],
+    "decimals": 2,
+    "source": "Horus cost-benefit model, central case. Recovered VAT is a transfer and is shown in the fiscal view. Illustrative figures."
+  },
+  "ar": {
+    "type": "waterfall",
+    "title": "البديل ب: بناء صافي القيمة الاجتماعية الحالية من المنافع والتكاليف",
+    "unit": "مليار جنيه، قيمة حالية، 2027 إلى 2036، بأسعار 2026",
+    "categories": ["الوقت الذي توفره المنشآت", "انخفاض تكاليف الإدارة الضريبية", "إجمالي المنافع", "المنشآت: التجهيز", "المنشآت: التشغيل", "المنصة والأداة المجانية ومكاتب المساعدة", "الإنفاذ والكلفة المتوقعة للمخاطر", "صافي القيمة الاجتماعية الحالية"],
+    "series": [{"name": "القيمة الحالية", "values": [6.77, 0.37, null, -0.72, -0.92, -1.12, -0.23, null]}],
+    "decimals": 2,
+    "source": "نموذج حورس للتكاليف والمنافع، الحالة الأساسية. الضريبة المستردة تحويل يُعرض في منظور الموازنة. أرقام توضيحية."
+  }
+}

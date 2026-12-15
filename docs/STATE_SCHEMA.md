@@ -2,10 +2,26 @@
 
 | | |
 |---|---|
-| **Version** | 0.3 — implemented in `backend/src/horus_state` (pydantic models export the JSON Schema with `horus schema export`); scheduling block, `meeting_scheduling` action class, `created_in_phase` envelope field |
-| **Date** | 25 October 2026 |
-| **Status** | Design only. Field definitions here become pydantic models and JSON Schemas in `backend/` once approved. |
+| **Version** | 0.4 (schema `0.4.0`) — implemented in `backend/src/horus_state` (pydantic models export the JSON Schema with `horus schema export`); language switch, autonomy profiles with Horus acting by default, direct sending with safeguards, checkpoint wake time. 0.3 added the scheduling block, the `meeting_scheduling` action class and the `created_in_phase` envelope field |
+| **Date** | 13 December 2026 |
+| **Status** | Implemented. State written by an earlier schema is read and upgraded in memory; the next write saves the upgraded form (§10). |
 | **Companions** | [ARCHITECTURE.md](ARCHITECTURE.md) · [BENCHMARKS.md](BENCHMARKS.md) |
+
+### Changes in 0.4
+
+| Change | Where |
+|---|---|
+| Language switch `settings.language {primary, spoken_variety, numerals}`; Arabic by default; `languages` defaults to `["ar"]` and `settings.meetings.default_language` to `ar`; `horus init --language`, `horus settings language`; `horus_state.language.engagement_language()` | A1 |
+| Autonomy profiles `default` (new: Horus acts and tells the operator), `supervised` (the behaviour that 0.3 called `default`), `shadow`, `custom`; `horus settings autonomy --profile` | A1.1 |
+| Email safeguards `settings.email {daily_send_cap, per_recipient_daily_cap, signature}` | A1, E6 |
+| `horus send COM-…` sends at `auto` or `notify` with a `not_required` audit record and a blind copy to the operator; Message-ID in `external_ref`; threading through `thread_ref`; attachments by DOC id, DEL id or file | E6, §8.4 |
+| Communications gain `language`, `thread_ref` and the `scheduling` classification | E6 |
+| Every action taken without approval leaves a `not_required` approval record | E7, §6 rules 5, 8, 12, 21 |
+| Engagement `status: paused` stops every email and meeting join; `horus pause`, `horus resume` (the Supervisor's decision) | A1, §6 rules 12, 21, 26 |
+| Send caps, the autonomy table and resuming are the Supervisor's switches | §6 rule 26 |
+| Checkpoints gain `wake_at` and `waiting_on` | G1, §8.1, §8.4 |
+| Analysis kinds `stakeholder_scan`, `consultation_summary` and `literature_review`; assumption distributions `pert` and `discrete` | D1, D4 |
+| MCP tool `send_email` (new; `release_version`, `append` and `record_intervention` are now documented too: 21 tools); `horus-mail inbox` reads the Horus mailbox over IMAP; the hooks consult the autonomy level | §8.1, §8.5 |
 
 ## 0. Purpose and principles
 
@@ -128,21 +144,41 @@ Grouped as: A. Scope and plan · B. People and politics · C. Knowledge · D. An
 | `client` | object | yes | `entity`, `acronym`, `country` (ISO), `level` (`national`, `subnational`, `supranational`), `sector` |
 | `policy_domain` | string[] | yes | |
 | `pathway` | object | yes from AP0 | `{primary (enum §4), secondary[], rationale, classified_in: → ANA, confirmed_in: → DEC, revisions[] {date, from, to, decision: → DEC}}` |
-| `languages` | string[] | yes | Working, deliverable and meeting languages |
+| `languages` | string[] | yes | Languages of the engagement, the primary first; default `["ar"]`. Kept in step with `settings.language.primary` on every write; read the primary from `settings.language` |
 | `currency`, `price_base_year`, `fiscal_year_start` | string, int, string | yes | Defaults for the toolkit |
-| `status` | enum | yes | `active`, `paused`, `closed` |
+| `status` | enum | yes | `active`, `paused`, `closed`. `paused` stops everything that leaves the engagement: no email is sent and no meeting is joined (rules 12, 21) until a Supervisor runs `horus resume` (rule 26); `horus pause` sets it |
 | `phase` | enum | yes | `P0`…`P5`, `closed` |
 | `gates` | map AP → object | yes | `{status: not_ready\|ready\|passed, passed_in: → DEC, passed_at}` for AP0–AP5 |
 | `dates` | object | yes | `received`, `started`, `target_end`, `closed` |
 | `team` | object | yes | `supervisors[]`, `principal_model`, `worker_models {researcher, researcher_profiles, analyst, producer, interviewer_live, interviewer_debrief}` |
-| `settings.autonomy` | object | yes | `profile: default\|shadow\|custom` and a map of action class (§4) → level `auto\|notify\|approve\|human`; the guard, `horus-meet` and the Principal read it |
-| `settings.meetings` | object | yes | `default_language`, `disclosure_jurisdiction`, `recording_retention: delete_after_verification\|retain_days:<n>\|retain`, `off_record_handling: remove\|flag`, `providers {bot, stt, tts}`, `latency_target_ms`, `max_duration_min` |
+| `settings.language` | object | yes | The language of everything that reaches people. `primary`: `ar` (default) or `en`; `spoken_variety`: default `ar-EG` (educated Egyptian Arabic) for Arabic and `en` for English, reset to that default when `primary` changes and the variety belongs to the other language; `numerals`: `latn` (0-9, default) or `arab` (Eastern Arabic digits). Written work in Arabic is formal Modern Standard Arabic; internal records (state, evidence, analysis, logs) stay in English. Set by `horus init --language` and `horus settings language`; read with `horus_state.language.engagement_language(workspace)`, which returns `{primary, spoken_variety, numerals}` and the defaults when there is no engagement. A record from before 0.4 has none: it is derived from its own `languages[0]` |
+| `settings.autonomy` | object | yes | `profile: default\|supervised\|shadow\|custom` and a map of action class (§4) → level `auto\|notify\|approve\|human` (tables in A1.1); the guard, `horus-meet`, `horus send` and the Principal read it. Changing it is the Supervisor's decision (rule 26) |
+| `settings.email` | object | yes | `daily_send_cap` (default 50: emails from this engagement in any 24 hours), `per_recipient_daily_cap` (default 8: emails to one address in any 24 hours), `signature` (map `ar`/`en` → text; empty uses the built-in block). The caps hold at every autonomy level; changing a cap is the Supervisor's decision (rule 26); `horus settings email` |
+| `settings.meetings` | object | yes | `default_language` (default `ar`), `disclosure_jurisdiction`, `recording_retention: delete_after_verification\|retain_days:<n>\|retain`, `off_record_handling: remove\|flag`, `providers {bot, stt, tts}`, `latency_target_ms`, `max_duration_min` |
 | `settings.evidence` | object | yes | `grade_floor` (default `B`), `two_source_rule` (default true) |
 | `settings.research_budget` | object | yes | `per_phase: {runs, fetches}` |
 | `settings.default_discount_rate` | → ASM | no | |
 | `counters` | map prefix → int | yes | ID counters |
 | `last_checkpoint` | → EVT | no | |
 | `workspace` | object | yes | Relative paths of `inbox`, `library`, `analysis`, `deliverables`, `meetings` |
+
+#### A1.1 Autonomy profiles
+
+`auto` and `notify` act at once and leave an approval record with status `not_required`, linked from the record it concerns, as the audit trail; `notify` also tells the operator (a blind copy of every email, and the log). `approve` waits for the Supervisor's decision. `human` means a person performs the action (for a gate meeting: the Supervisor leads it; at `auto` Horus may lead it). A profile name follows its table: a table that matches none of the three is `custom` (`horus settings autonomy --set class=level`).
+
+| Action class | `default` | `supervised` | `shadow` |
+|---|---|---|---|
+| `research_and_analysis`, `state_write`, `deliverable_production`, `interview_conduct` | auto | auto | auto |
+| `interview_plan` | notify | approve | notify |
+| `stakeholder_email`, `client_pm_email` | notify | approve | notify |
+| `decision_maker_email` | notify | approve | approve |
+| `tier0_tier1_release` | notify | approve | approve |
+| `tier2_release` | notify | approve | notify |
+| `gate_transition` | notify | approve | approve |
+| `gate_meeting` | auto | human | auto |
+| `meeting_scheduling` | notify | approve | notify |
+
+`default` is what new engagements get: Horus sends its emails, schedules and leads meetings, releases and passes gates on the client's confirmed decisions without asking, and the operator sees every email. `supervised` is the behaviour before 0.4 (then named `default`; engagements created before 0.4 keep their levels exactly and are relabelled `supervised` when read, or `custom` if their table had been changed). `shadow` lets routine work leave on its own and keeps the decision maker, Tier 0 and 1 releases and gates with the Supervisor.
 
 #### A2. `brief` (singleton, versioned)
 
@@ -390,7 +426,7 @@ Structured analytical outputs. One collection with a `kind` field avoids a colle
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `kind` | enum | yes | `problem_classification`, `problem_framing`, `issue_tree`, `baseline`, `diagnostic`, `strategic_position`, `institutional_diagnostic`, `delivery_chain`, `strategic_case`, `user_and_service_research`, `benchmark`, `scenario_analysis`, `public_sentiment`, `internal_politics`, `decision_maker_lens`, `stakeholder_reaction_matrix`, `options_screening`, `option_comparison`, `implementation_plan`, `communication_plan`, `research_memo`, `interview_debrief`, `other` |
+| `kind` | enum | yes | `problem_classification`, `problem_framing`, `issue_tree`, `baseline`, `diagnostic`, `strategic_position`, `institutional_diagnostic`, `delivery_chain`, `strategic_case`, `user_and_service_research`, `benchmark`, `scenario_analysis`, `public_sentiment`, `internal_politics`, `decision_maker_lens`, `stakeholder_reaction_matrix`, `options_screening`, `option_comparison`, `implementation_plan`, `communication_plan`, `research_memo`, `interview_debrief`, `stakeholder_scan`, `consultation_summary`, `literature_review`, `other`. New in 0.4: `stakeholder_scan` (every affected group, in government, the private sector and society, and who represents it) and `consultation_summary` (what the consultations heard, by group, and what changed because of it); earlier records used `other` with tags |
 | `title`, `question` | string | yes | |
 | `frameworks` | catalogue ids[] | no | |
 | `inputs` | → EVD, SRC, MTG, ANA, DOC[] | yes | |
@@ -454,7 +490,7 @@ One record per option (or package) and version, in the method the pathway pack p
 | `kind` | enum | yes | `ria`, `strategic_options`, `operating_model`, `delivery_intervention`, `business_case`, `service_concept`, `other` |
 | `pathway` | enum | yes | The pathway whose pack defined the method |
 | `baseline` | object | yes | `{description, analysis: → ANA}` — the do-nothing or business-as-usual counterfactual |
-| `standards_applied` | string[] | yes | For example `OECD-RIA-2020`, `EU-BR-Toolbox-2025`, `HMT-Green-Book-2026`, `OMB-A4-2023` (method), `Five-Case-Model` |
+| `standards_applied` | string[] | yes | For example `OECD-RIA-2020`, `EU-BR-Toolbox-2025`, `HMT-Green-Book-2026`, `OMB-A4-2003` (method), `Five-Case-Model` |
 | `methodology` | enum | yes | `cba`, `cea`, `mca`, `scm`, `qualitative`, `mixed` |
 | `proportionality_level` | enum | yes | `light`, `standard`, `full` |
 | `time_horizon` | object | yes | `{start_year, years}` |
@@ -487,7 +523,7 @@ The register every model draws from, so a discount rate or population figure is 
 | `category` | enum | yes | `macro`, `demographic`, `cost`, `behavioural`, `policy`, `technical`, `financial` |
 | `value`, `unit` | number, string | yes | |
 | `low`, `high` | number | no | Range for sensitivity |
-| `distribution` | enum | no | `point`, `uniform`, `triangular`, `normal`, `lognormal` |
+| `distribution` | enum | no | `point`, `uniform`, `triangular`, `pert`, `normal`, `lognormal`, `discrete` (the appraisal toolkit's set) |
 | `basis` | enum | yes | `evidence`, `expert_judgement`, `client`, `convention` |
 | `evidence` | → EVD[] | if basis is evidence | |
 | `source_note` | string | yes | |
@@ -651,24 +687,28 @@ Internal tasks, requests to the client for data, documents, meetings or decision
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `channel` | enum | yes | `email`, `message`, `letter`, `portal`, `call_note` |
+| `channel` | enum | yes | `email`, `message`, `letter`, `portal`, `call_note`, `meeting_chat` |
 | `direction` | enum | yes | `inbound`, `outbound` |
-| `external_ref` | string | no | Gmail thread or message ID |
+| `external_ref` | string | no | The email's Message-ID (`<…>`): written by `horus send` when it leaves; for inbound mail the Message-ID `horus-mail` reports. Records from before 0.4 may hold a Gmail id |
+| `thread_ref` | string | no | What the email answers: a `COM-…` id or a Message-ID; `new` starts a new conversation. Unset, `horus send` answers the latest exchange with the same people and records the `COM-…` it answered. It sets `In-Reply-To` and `References` from the chain |
 | `from` | → STK or actor | yes | |
 | `to`, `cc` | → STK or email[] | yes, no | |
 | `date` | datetime | yes | |
 | `subject`, `summary` | string | yes | |
 | `body_path` | path | yes | Archived `.eml` or `.md` under `inbox/` |
-| `attachments` | → DOC[] | no | |
-| `classification` | enum | yes | `client_pm`, `client_dm`, `stakeholder`, `internal`, `vendor` |
+| `attachments` | string[] | no | `DOC-…` ids, `DEL-…` ids (the PDF of the current version, which must have passed its five audits with the review resolved, rule 5; `DEL-…@v2` names one version) or paths of files inside the engagement folder. At most 18 MB in all; the deliverable versions sent are marked `sent` with this email |
+| `language` | enum | no | `ar` or `en`, only when this message departs from the engagement language. Arabic email leaves as right-to-left HTML with a plain-text alternative; an Arabic engagement refuses a mostly English letter unless `language: en` is set |
+| `classification` | enum | yes | `client_pm`, `client_dm`, `stakeholder`, `internal`, `vendor`, `scheduling` |
 | `extracted` | object | after triage | `{actions: → ACT[], client_inputs: → CIN[], open_questions: → OQ[], decisions: → DEC[], evidence: → EVD[]}` |
-| `approval` | → APV | outbound | Required when the autonomy level for the action class is `approve`; the guard checks it |
+| `approval` | → APV | outbound | Before sending: an `approved` approval when the level for the action class is `approve` or `human`. At `auto` or `notify` `horus send` writes the `not_required` audit record and links it here. The outbound guard checks the same record |
 | `related` | → MTG or DEL[] | no | |
 | `status` | enum | yes | Outbound: `draft`, `pending_approval`, `approved`, `sent`. Inbound: `received`, `triaged`, `processed` |
 
+The action class of an outbound email is its `action_class` when set, else follows its classification: `client_pm` and `vendor` → `client_pm_email`, `client_dm` → `decision_maker_email`, `stakeholder` → `stakeholder_email`, `scheduling` → `meeting_scheduling`, `internal` → `state_write`. `horus send COM-…` (and the `send_email` tool) sends from the Horus mailbox and refuses, with a message that says what to fix, when: the engagement is paused; a recipient is not recorded in the engagement (a stakeholder's contact email or assistant, a meeting participant, the sender of an inbound communication, or the requester in `inbox/request.json`); the daily cap or the per-recipient cap is reached; the email was already sent; an attachment is missing, outside the folder, empty, over the limit, or a deliverable that rule 5 holds back; the level is `notify` and no operator address is set (`HORUS_OPERATOR_EMAIL`); the actor is a worker; or the Horus mailbox is a personal address (Gmail, Outlook.com, Yahoo and the like), unless the operator set `HORUS_ALLOW_PERSONAL_MAILBOX=1`. In the last case the email waits as a `pending` approval in the Supervisor's queue and the Supervisor can send it with `--approve`. Every email sent at `auto` or `notify` is blind-copied to the operator.
+
 #### E7. `approvals`
 
-The record the outbound guard, `horus-meet` and the release rules consult. Created by Horus when the autonomy level for an action class is `approve` (or, for the audit trail, as `not_required` under `notify`); decided by a Supervisor from the console.
+The record the outbound guard, `horus-meet` and the release rules consult. Created by Horus when the autonomy level for an action class is `approve` or `human`, and decided by a Supervisor from the console. At `auto` or `notify` the action goes ahead and the record is created as the audit trail with status `not_required`, linked from what it concerns: a sent email, a released version, a joined meeting's plan, a passed gate (one record per gate). `request_approval` at those levels returns a `not_required` record at once. A Supervisor can endorse such a record (`horus approve`) or object to it (`horus reject`): an email not yet sent is then held.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -730,12 +770,12 @@ Version object:
 | `id` | string | `EVT-<timestamp>-<seq>` |
 | `ts` | datetime | |
 | `actor`, `session_id` | | |
-| `op` | enum | `create`, `update`, `append`, `link`, `delete`, `checkpoint`, `gate_change`, `phase_change`, `approval`, `validate`, `import`, `export` |
+| `op` | enum | `create`, `update`, `append`, `link`, `delete`, `checkpoint`, `gate_change`, `phase_change`, `approval`, `intervention`, `validate`, `import`, `export` |
 | `collection`, `record_id` | | Null for checkpoints |
 | `summary` | string | One line |
 | `diff` | object | Optional compact field-level diff |
 | `reason` | string | Required for `delete`, `phase_change` overrides and `gate_change` |
-| `checkpoint` | object | For `op: checkpoint`: `{done[], decided[], learned[], next[], blockers[], phase, gates}` — the narrative the `SessionStart` hook replays |
+| `checkpoint` | object | For `op: checkpoint`: `{done[], decided[], learned[], next[], blockers[], wake_at, waiting_on[], phase, gates}` — the narrative the `SessionStart` hook replays. `wake_at` (new in 0.4, optional): when the autopilot should resume the Principal; given with a UTC offset (`2026-12-14T09:00:00+02:00` or `…Z`), refused without one, stored in UTC as `YYYY-MM-DDTHH:MM:SSZ`. `waiting_on` (new, optional): what the engagement waits for, for example a reply to a `COM-…`, a meeting or a client file. Both appear in the resume context |
 
 Deletion is soft: the record's `status` becomes `withdrawn` or `superseded` and the event records why. Hard deletion exists only for `profiles` on request and is itself logged.
 
@@ -753,7 +793,10 @@ Deletion is soft: the record's `status` becomes `withdrawn` or `superseded` and 
 | Autonomy level | `auto`, `notify`, `approve`, `human` |
 | Action class | `research_and_analysis`, `state_write`, `deliverable_production`, `interview_plan`, `interview_conduct`, `stakeholder_email`, `client_pm_email`, `decision_maker_email`, `tier0_tier1_release`, `tier2_release`, `gate_transition`, `gate_meeting`, `meeting_scheduling` |
 | Conduct mode | `interviewer`, `principal_co_led`, `human` |
-| Approval status | `pending`, `approved`, `rejected`, `expired`, `not_required` |
+| Approval status | `pending`, `approved`, `rejected`, `expired`, `not_required` (the audit record of an action taken at `auto` or `notify`) |
+| Autonomy profile | `default`, `supervised`, `shadow`, `custom` (A1.1) |
+| Language | `ar`, `en`; spoken variety default `ar-EG` or `en`; numerals `latn`, `arab` |
+| Analysis kind | as listed in D1, including `stakeholder_scan`, `consultation_summary` and `literature_review` (new in 0.4) |
 | Appraisal kind | `ria`, `strategic_options`, `operating_model`, `delivery_intervention`, `business_case`, `service_concept`, `other` |
 | Option kind | `regulatory_instrument`, `strategic_choice`, `operating_model`, `delivery_intervention`, `investment_option`, `service_concept`, `package`, `do_nothing` |
 | Stakeholder category | `client_decision_maker`, `client_pm`, `client_internal`, `government_executive`, `legislature`, `regulator`, `judiciary`, `subnational_government`, `state_owned_enterprise`, `political_party`, `industry_association`, `private_firm`, `labour`, `civil_society`, `academia_or_think_tank`, `media`, `international_organisation`, `donor_or_dfi`, `public_segment` |
@@ -833,14 +876,14 @@ E = enforced at write time (the write is rejected). V = reported by `validate` a
 | 2 | Every reference resolves to an existing record of the right collection; relation types are on the allowed list | E |
 | 3 | `evidence.sources` has at least one entry; `grade`, `independence_count` and `validated` are computed by the server, never written by clients | E |
 | 4 | An evidence record is `validated` only with one Tier-A source, or two or more sources from distinct `independence_group`s at Tier B or better, and corroboration not `contested` or `refuted`. A source of type `interview`, `speech_or_statement` or `social_media` keeps its tier for evidence of kind `position` or `quote` and is capped at Tier C for any other kind (an asserted fact needs corroboration) | computed |
-| 5 | A deliverable version cannot move to `sent` unless all five QA audits are `pass` or `n/a`, `review.resolved` is true, and either an `approvals` record for the release is `approved` or the autonomy level for that release class is `auto` or `notify` | E |
+| 5 | A deliverable version cannot be released (`supervisor_approved`, or `sent` with an email) unless all five QA audits are `pass` or `n/a`, `review.resolved` is true, and either an `approvals` record for the release is `approved` or the autonomy level for that release class is `auto` or `notify`; then `release_version` writes a `not_required` audit record and links it from the version | E |
 | 6 | Every evidence ID referenced in a storyboard must exist; unvalidated evidence used in a T0 or T1 deliverable is reported, and the traceability audit must mark it indicative | V |
 | 7 | A decision cannot be `confirmed` without `made_by`, a `forum` or `channel`, and a `date` | E |
-| 8 | A gate moves to `passed` only through a confirmed decision of kind `gate` naming that gate, and only with an `approved` approval when the `gate_transition` level is `approve`; unsatisfied criteria are listed in the event as overrides with a reason | E |
+| 8 | A gate moves to `passed` only through a confirmed decision of kind `gate` naming that gate, and only with an `approved` approval when the `gate_transition` level is `approve` or `human`; at `auto` or `notify` each gate passed leaves its own `not_required` audit record. Unsatisfied criteria are listed in the event as overrides with a reason | E |
 | 9 | `engagement.phase` can advance only when the previous gate is `passed`, unless an override reason is supplied and logged | E |
 | 10 | A stakeholder with a known `stance` needs `stance_basis` or `stance_confidence: low` with a note | V |
 | 11 | `profiles.confidentiality` is always `sensitive-personal`; assessment fields require `confidence` and `basis` | E |
-| 12 | An outbound communication cannot be `sent` without an `approved` approval unless the autonomy level for its action class is `auto` or `notify`; the outbound hook checks the same record | E |
+| 12 | An outbound communication cannot be `sent` while the engagement is `paused` (unless a Supervisor sends it), nor without an `approved` approval unless the autonomy level for its action class is `auto` or `notify`; then a `not_required` audit record is linked from it, and `validate` warns about a sent email with neither. The outbound hook checks the same record | E |
 | 13 | An open question that blocks a gate must be `answered`, `closed` or `parked` before that gate reports `ready` | V |
 | 14 | Every assumption used in a final appraisal must be `agreed`, or `proposed` with an owner and a flag in the appraisal caveats | V |
 | 15 | Every client input older than the next deliverable version must have a disposition before that version is released | V |
@@ -849,12 +892,12 @@ E = enforced at write time (the write is rejected). V = reported by `validate` a
 | 18 | Any `delete` is soft except for profiles on request; every mutation writes an event | E |
 | 19 | `engagement.pathway.primary` must be set and a `pathway` decision `confirmed` before AP1 can pass; a change of primary pathway requires a superseding decision | E |
 | 20 | An appraisal's `kind` must be one the pathway pack allows, and its method-specific block must be present and complete | E |
-| 21 | A meeting cannot move to `joining` without `conduct_mode`, a `plan` with a disclosure script, and either an `approved` plan approval or an `interview_plan` level of `auto` or `notify` | E |
+| 21 | A meeting cannot move to `joining` while the engagement is `paused` (unless a Supervisor moves it), nor without `conduct_mode`, a `plan` with a disclosure script, and either an `approved` plan approval or an `interview_plan` level of `auto` or `notify`; then a `not_required` audit record is linked from the plan | E |
 | 22 | A meeting cannot move to `in_progress` until `consent.ai_participant` is true and `consent.given_at` is set; if `consent.recording` is false no `recording` block may exist | E |
 | 23 | Interview-sourced evidence must carry `attribution` and reference its meeting; evidence whose transcript turns fall inside an off-record segment is rejected | E |
 | 24 | Transcript and recording retention follow `settings.meetings`; `validate` flags overdue deletions and unverified transcripts older than two days | V |
 | 25 | Approvals are immutable once decided; a change of target version or content requires a new request, and a meeting-plan approval expires at the meeting's end | E |
-| 26 | Workers may write only their declared collections; the `interviewer` may not create `communications`; only `supervisor` actors may decide approvals or change `settings.autonomy` | E |
+| 26 | Workers may write only their declared collections; the `interviewer` may not create `communications`; only `supervisor` (or `system`) actors may decide approvals, change `settings.autonomy` or the send caps in `settings.email`, or resume a paused engagement | E |
 | 27 | Every Supervisor intervention in a live meeting is written both to `meetings.live.supervisor_interventions` and as an event | E |
 
 ## 7. Gate checklists (computed readiness)
@@ -864,7 +907,7 @@ Criteria are evaluated from the records; thresholds and pathway-specific items c
 | Gate | Criteria the server evaluates |
 |---|---|
 | **AP0 Brief and pathway confirmed** | Brief has objectives, scope in and out, required deliverables mapped, timeline; a `problem_classification` analysis exists; `engagement.pathway.primary` set; client PM, sponsor and ultimate decision maker exist as stakeholders; P1 clarifications `answered` or `parked`; decisions of kind `scope` and `pathway` `confirmed` |
-| **AP1 Kickoff** | Brief `confirmed`; approach and workplan at version 1 or later; frameworks selected from the pathway pack; at least one hypothesis per workstream; every stakeholder at engagement priority 1 has a `client_request_meeting` action; profiles started for the ultimate decision maker and the client entity; kickoff deck version has QA passed and the required approval; meeting record has decisions sought; decisions of kind `methodology` and `workplan` `confirmed` |
+| **AP1 Kickoff** | Brief `confirmed`; approach and workplan at version 1 or later; frameworks selected from the pathway pack; at least one hypothesis per workstream; every stakeholder at engagement priority 1 has a `client_request_meeting` action; profiles started for the ultimate decision maker and the client entity; kickoff deck released (five audits passed, review resolved, and approved where the release class asks for it); meeting record has decisions sought; decisions of kind `methodology` and `workplan` `confirmed` |
 | **AP2 Diagnostic readout** | All planned research questions `done` or `dropped` with reason; the pack's diagnostic analysis kinds exist at `reviewed`; at least 70 per cent of priority-1 interviews `held` with consent recorded and transcripts verified (threshold configurable); `decision_maker_lens` and `internal_politics` analyses exist; every hypothesis has a status other than `untested`; every held interview has its `proposed_updates` confirmed; diagnostic deck released; P1 open questions not `open` |
 | **AP3 Principles workshop** | Short list of at least two options plus do-nothing with a screening analysis; candidate guiding principles recorded as `proposed` decisions; reaction matrix covers every priority-1 stakeholder and every shortlisted option; principles deck released; after the workshop: principles, directives and criteria weights `confirmed` |
 | **AP4 Appraisal readout** | Every shortlisted option has an appraisal of the pack's kind at `reviewed` or `final` using the same baseline and assumptions register; sensitivity run for every quantified appraisal; option-comparison analysis `reviewed`; appraisal deck and method annex released; decision of kind `preferred_option` `confirmed` |
@@ -872,32 +915,36 @@ Criteria are evaluated from the records; thresholds and pathway-specific items c
 
 ## 8. Backend API
 
-Two Python packages with the same conventions. `horus_state` has three faces over one code base: an MCP server (stdio) for the plugin and its workers, the `horus` CLI for the Supervisor, and an importable library for the toolkit and tests. `horus_meet` has an MCP server for the `interviewer` and the Principal, the `horus meet` console commands, and the runtime that talks to the providers. Both are launched from the plugin's `.mcp.json` with the engagement folder passed explicitly (`--workspace ${CLAUDE_PROJECT_DIR}`), because Claude Code does not specify a plugin server's working directory; each falls back to the MCP `roots` list and refuses to start without a resolvable workspace.
+Two Python packages with the same conventions, and the mailbox package `horus_mail` (§8.5) that both use. `horus_state` has three faces over one code base: an MCP server (stdio) for the plugin and its workers, the `horus` CLI for the Supervisor, and an importable library for the toolkit and tests. `horus_meet` has an MCP server for the `interviewer` and the Principal, the `horus meet` console commands, and the runtime that talks to the providers. Both are launched from the plugin's `.mcp.json` with the engagement folder passed explicitly (`--workspace ${CLAUDE_PROJECT_DIR}`), because Claude Code does not specify a plugin server's working directory; each falls back to the MCP `roots` list and refuses to start without a resolvable workspace.
 
 ### 8.1 `horus-state` MCP tools
 
-Tool names appear to Claude as `mcp__plugin_horus_horus-state__<name>` (Claude Code's naming for a plugin-bundled server; confirmed on first run). Each takes and returns JSON; every mutation writes an event and returns the IDs touched. Workers receive only `get`, `list`, `search`, `view`, `create`, `update`, `link` and `import_document` (plus `register_version` for `producer`); `request_approval`, `set_gate`, `set_phase`, `checkpoint`, `validate` and `export` are reserved to the Principal; `decide_approval` and autonomy changes are reserved to `supervisor` actors through the CLI.
+Tool names appear to Claude as `mcp__plugin_horus_horus-state__<name>` (Claude Code's naming for a plugin-bundled server; confirmed on first run). Each takes and returns JSON; every mutation writes an event and returns the IDs touched. Workers receive only `get`, `list_records`, `search`, `view`, `create`, `update`, `append`, `link` and `import_document` (plus `register_version` for `producer`); `request_approval`, `release_version`, `send_email`, `set_gate`, `set_phase`, `checkpoint`, `validate` and `export` are reserved to the Principal (workers never send email); `decide_approval`, autonomy and send-cap changes and resuming are reserved to `supervisor` actors through the CLI.
 
 | Tool | Purpose | Key parameters |
 |---|---|---|
 | `status` | The resume summary: phase, pathway, gate readiness, pending approvals, last checkpoint, P1 questions, due actions, new inbox items, upcoming meetings | `format: brief\|context\|full` |
 | `get` | Fetch one record, optionally with linked records expanded one level | `collection, id, expand` |
-| `list` | Filtered listing with selected fields | `collection, filter, fields[], limit, sort` |
+| `list_records` | Filtered listing with selected fields | `collection, filter, fields[], limit, sort` |
 | `search` | Full-text search over statements, titles, summaries, notes and transcripts | `query, collections[], limit` |
 | `create` | Validated create with ID assignment | `collection, record` |
 | `update` | Validated partial update; rejects writes to computed fields | `collection, id, patch, reason` |
-| `link` | Add a typed relation | `from, to, rel` |
+| `append` | Append items to a list field without rewriting the record | `collection, id, field, items` |
+| `link` | Add a typed relation | `from_id, to_id, rel` |
 | `import_document` | Copy a file into `inbox/` or `library/` immutably, hash it, create the `documents` and optional `sources` records | `path, metadata` |
 | `register_version` | Add a deliverable version with files, QA and review; enforces rule 5 | `deliverable_id, paths, change_summary, qa, review, based_on_feedback[]` |
+| `release_version` | Release a version under rule 5; at `auto` or `notify` writes the audit record; with `sent_in` marks it sent with that email | `deliverable_id, v, sent_in` |
 | `request_approval` | Create an `approvals` record for a target under its action class; returns `not_required` immediately when the autonomy level is `auto` or `notify` | `target, action_class, summary` |
 | `decide_approval` | Approve or reject with a note and conditions; supervisor actors only | `approval_id, decision, note, conditions[]` |
 | `set_gate` / `set_phase` | Gate and phase transitions with rule checks and override reasons | `gate, status, decision_id, override_reason` |
-| `checkpoint` | Write the session narrative event | `done[], decided[], learned[], next[], blockers[]` |
+| `checkpoint` | Write the session narrative event; `wake_at` (ISO 8601 with a UTC offset) asks the autopilot to resume the Principal then, `waiting_on` says what the engagement waits for | `done[], decided[], learned[], next[], blockers[], wake_at, waiting_on[]` |
+| `send_email` | Send an outbound communication, exactly as `horus send`: at `auto` or `notify` at once, with the safeguards (E6), the operator's blind copy, the audit record and the Message-ID; at `approve` or `human` nothing is sent (request the approval) | `communication_id, dry_run` |
 | `view` | Render a named view (§9) as Markdown or JSON | `name, params, format` |
 | `validate` | Run all V rules and return issues by severity | `scope` |
 | `export` | Bundle state, optionally filtered by confidentiality, for a portal, handover or audit | `include_profiles, format` |
+| `record_intervention` | Record a Supervisor's intervention in a live meeting (rule 27) | `meeting_id, kind, text, by` |
 
-Sixteen tools. `create`, `update`, `list` and `get` are generic across collections, so adding a collection never adds a tool; the specialised tools exist only where a rule must be enforced on the way in.
+Twenty-one tools. `create`, `update`, `list` and `get` are generic across collections, so adding a collection never adds a tool; the specialised tools exist only where a rule must be enforced on the way in.
 
 ### 8.2 `horus-meet` MCP tools
 
@@ -922,7 +969,36 @@ Read-only resources for cheap context: `horus://status`, `horus://brief`, `horus
 
 ### 8.4 CLI
 
-`horus init`, `horus status`, `horus view <name>`, `horus validate`, `horus approvals`, `horus approve <APV-id> [--note]`, `horus reject <APV-id> --note`, `horus settings autonomy [--profile default|shadow] [--set <class>=<level>]`, `horus events --follow`, `horus checkpoint`, `horus export`, `horus reindex`, `horus meet watch|whisper|pause|resume|takeover|leave <MTG-id>`. Same code paths as the MCP tools; used by the Supervisor and by hooks.
+Same code paths as the MCP tools; used by the Supervisor, by sessions through the shell and by the hooks. Every command takes `--workspace` (default: the current folder or `$HORUS_WORKSPACE`); writing commands take `--actor` (default `$HORUS_ACTOR`, else `supervisor:<user>`; Horus sessions run as `principal`, which the SessionStart hook exports).
+
+| Command | What it does |
+|---|---|
+| `horus init <code> --name --entity --country [--pathway] [--supervisor] [--language ar\|en] [--spoken-variety] [--numerals latn\|arab]` | Create the engagement; Arabic unless `--language en`; autonomy profile `default` |
+| `horus status`, `horus view <name>`, `horus gates`, `horus validate`, `horus get`, `horus list`, `horus events [--follow]`, `horus export`, `horus reindex`, `horus schema export` | Read the state |
+| `horus approvals [--all]` | Pending approvals; `--all` adds every decided and `not_required` audit record |
+| `horus approve <APV-id> [--note] [--condition]` | Approve a pending approval, or endorse an audit record (Supervisor) |
+| `horus reject <APV-id> --note` | Reject a pending approval, or object to an audit record: an email not yet sent is then held (Supervisor) |
+| `horus send <COM-id> [--dry-run] [--json]` | Send an outbound email: at once when its level is `auto` or `notify`; at `approve` or `human` it only shows the email. `--dry-run` shows sender, recipients, blind copy, subject, thread, attachments and text, and what blocks it |
+| `horus send <COM-id> --approve [--note]` · `--send-only` · `--reject --reason` | The Supervisor approves and sends one email at any level · sends one already approved · turns it down (back to draft) |
+| `horus pause [--reason]` · `horus resume [--reason]` | Stop every email and meeting join · start again (resuming is the Supervisor's decision) |
+| `horus settings autonomy [--profile default\|supervised\|shadow] [--set <class>=<level>]` | Show or change the autonomy table (Supervisor) |
+| `horus settings language [--primary ar\|en] [--spoken-variety] [--numerals latn\|arab]` | Show or change the language switch |
+| `horus settings email [--daily-send-cap] [--per-recipient-daily-cap] [--signature-ar-file] [--signature-en-file]` | Show or change the send caps (Supervisor) and the signature blocks |
+| `horus checkpoint [--done] [--decided] [--learned] [--next] [--blocker] [--wake-at] [--waiting-on]` | Write a checkpoint; `--wake-at` needs a UTC offset |
+| `horus meet watch\|whisper\|pause\|resume\|takeover\|leave <MTG-id>` | Live-meeting controls |
+
+The operator's console wraps these: `~/Horus/horus` runs any of them for an engagement, and `~/Horus/send <COM-id>` shows an email and sends nothing unless a decision flag (`--approve`, `--send-only`, `--reject`) is given.
+
+### 8.5 `horus-mail` and the hooks
+
+`horus_mail` is the Horus mailbox over IMAP and SMTP with an app password, so changing provider is configuration only. The defaults are Google's (a Google Workspace user: `imap.gmail.com` 993 and `smtp.gmail.com` 465); `HORUS_MAIL_IMAP_HOST`, `HORUS_MAIL_IMAP_PORT`, `HORUS_MAIL_SMTP_HOST` and `HORUS_MAIL_SMTP_PORT` point it elsewhere (port 465 is TLS, any other port STARTTLS). Settings: `HORUS_MAIL_USER`, `HORUS_MAIL_APP_PASSWORD`, `HORUS_MAIL_FROM_NAME` (default Horus), `HORUS_MAIL_FROM_ADDRESS` (the public alias; default the mailbox), `HORUS_OPERATOR_EMAIL` (blind copies; falls back to `HORUS_INTAKE_NOTIFY_EMAIL`) and `HORUS_ALLOW_PERSONAL_MAILBOX` (`1` lets Horus send on its own from a personal address; without it nothing leaves a personal mailbox without the Supervisor). Reading never changes the mailbox: folders are opened read-only and messages fetched with `BODY.PEEK`.
+
+- `horus-mail check [--connect]`: what is configured; `--connect` also signs in to IMAP and SMTP. Exit 2: something missing; 3: sign-in failed; 4: the mailbox is a personal address.
+- `horus-mail inbox [--since <date, ISO time, or an age such as 90m, 6h, 2d>] [--limit] [--unseen] [--folder] [--json]`, `horus-mail thread <id>`, `horus-mail fetch <id> [--out]` (an id is a Message-ID, an IMAP UID, or Google's message id where the server offers it), `horus-mail list`, `horus-mail parse-ics`.
+- `horus-mail send`: the low-level sender. Inside an engagement the outbound guard lets it through only when it matches a recorded, sendable email; use `horus send`.
+- Library: `MailClient.inbox(since=None, limit=50) -> list[dict]`, newest first, with the keys `id`, `message_id`, `in_reply_to`, `references`, `from`, `to`, `cc`, `subject`, `date` (ISO, UTC), `has_attachments`, `snippet` (plus `from_name`, `from_address`, `attachments`, `automatic`, `received_at`, `seen`, `uid`, `gmail_id`, `folder`). `MailClient.send(to, subject, body, *, cc, bcc, html, attachments, headers, in_reply_to, references, reply_to)` returns the Message-ID; blind copies go on the envelope only. `horus_mail.client.is_personal_address(address)` and `MailSettings.personal_address()` tell whether Horus would write from a personal address.
+
+The plugin's hooks use the same code (`horus_state.guard`). SessionStart puts the commands on the session's PATH, exports `HORUS_ACTOR=principal` and, in an engagement folder, injects the resume context: language and registers, autonomy profile, mailbox, gates, approvals and the last checkpoint with `waiting_on` and `wake_at`. PreToolUse lets `horus send`, a matching `horus-mail send` and the `send_email` tool through without a prompt at `auto` or `notify`, asks a person for anything that is the Supervisor's decision (approving, rejecting, resuming, autonomy and cap changes, the personal-mailbox override, or a command that takes on the Supervisor's identity through `HORUS_ACTOR`) and for sends that go around the state record or leave from a connector's own account, and denies sends by workers and sends while paused. In a run with nobody to answer, a question is a refusal. SubagentStop gives a Horus worker the integrity findings on the records it wrote, once.
 
 ## 9. Views
 
@@ -955,7 +1031,7 @@ Server-rendered, deterministic, and the only way the Principal should consume bu
 - **Concurrency.** Records are written atomically (temporary file then rename). ID assignment and event appends take a short file lock. Parallel subagents therefore never corrupt a file; conflicting updates to the same record are resolved last-writer-wins with both versions in the event log, which `validate` flags when it sees two writers in the same minute.
 - **Versioning.** Singletons snapshot to `history/` at every approved version. Deliverables keep every version. Other records rely on the event log diff. The engagement folder is a git repository; `checkpoint` can commit automatically (decision in ARCHITECTURE.md §13.5).
 - **Index.** `.index.sqlite` is derived; `horus reindex` rebuilds it from the files; it is never the source of truth.
-- **Schema evolution.** `schema.lock` records the schema version that wrote the state. The package carries migrations; the server refuses to open a newer state with an older package and offers to migrate an older state.
+- **Schema evolution.** `schema.lock` records the schema version that last wrote the engagement record. Older state is upgraded lazily: each record is upgraded in memory when it is read (`horus_state/upgrade.py`), and the next write saves the upgraded form and stamps `schema.lock`; nothing is rewritten just because it was opened. An upgrade only adds what a later schema introduced and never changes a choice saved in the file. For 0.4: the engagement gains `settings.language`, derived from its own `languages[0]` (an engagement started in English stays in English), and `settings.email` with the default caps; its autonomy levels are kept exactly, and the profile that 0.3 called `default` is relabelled `supervised` because that is what its table is.
 - **Portability.** The same pydantic models and views will later be served over HTTP for a client portal and a multi-engagement dashboard; nothing in the plugin changes.
 
 ## 11. Open schema questions

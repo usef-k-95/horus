@@ -1,4 +1,5 @@
-"""Settings and the HTTP client for the site's intake API (web/worker/worker-src.js)."""
+"""Settings and the HTTP client for the site's intake API (web/worker/worker-src.js), and the permission lists
+for unattended Principal sessions (kick-off and autopilot wakes)."""
 
 from __future__ import annotations
 
@@ -16,14 +17,59 @@ from dotenv import load_dotenv
 BACKEND = Path(__file__).resolve().parents[2]
 ENV_FILE = BACKEND / ".env"
 
-# What the unattended kick-off session may use. State goes through the horus-state tools; research through
-# WebSearch and WebFetch and the evidence scripts (python3). Nothing here can send an email or join a meeting.
-DEFAULT_TOOLS = [
+
+def config_dir() -> Path:
+    """What belongs to this Mac rather than to one engagement: the intake ledger, the log, the autopilot's own files."""
+    return Path(os.environ.get("HORUS_CONFIG_DIR") or (Path.home() / ".horus")).expanduser()
+
+
+# ---- what an unattended Principal session may use ------------------------------------------------
+# Nobody can answer a permission prompt in these sessions (--permission-prompts none), so anything that is not on
+# this list is simply unavailable. The list has three parts.
+#
+# 1. Files, research, delegation, the engagement state, and a short set of shell commands. `curl` and `cat` are out:
+#    these sessions read untrusted web pages, and `cat` piped to `curl` would read the settings file and send it off
+#    the machine in one allowed command. Reading goes through the Read tool (which refuses the key files) and every
+#    download through `horus-evidence`. `python3` stays for analysis: it is the known gap, see DENIED_TOOLS.
+BASE_TOOLS = [
     "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "LS", "WebSearch", "WebFetch", "Agent", "Task", "Skill", "TodoWrite",
     "mcp__plugin_horus_horus-state", "mcp__horus-state",
-    "Bash(python3:*)", "Bash(git:*)", "Bash(curl:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)",
+    "Bash(python3:*)", "Bash(git:*)", "Bash(ls:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)",
     "Bash(file:*)", "Bash(find:*)", "Bash(grep:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)", "Bash(shasum:*)", "Bash(date:*)",
 ]
+# 2. New with the autonomy decision (Horus acts without the operator's consent): the Horus commands that send, read
+#    the mailbox, schedule, render and run meetings, each by its plain name. Sending goes through `horus send COM-...`
+#    only, because that command carries the safeguards (recorded recipients, daily cap, blind copy to the operator);
+#    the raw sender `horus-mail send` stays out. Reading commands of `horus` are listed one by one so that the
+#    supervisor's commands (approve, reject, settings, init, meet) are not swept in by a prefix.
+AUTONOMY_TOOLS = [
+    "mcp__plugin_horus_horus-meet", "mcp__horus-meet", "mcp__plugin_horus_horus-voice", "mcp__horus-voice",
+    "Bash(horus send:*)",
+    "Bash(horus status:*)", "Bash(horus view:*)", "Bash(horus validate:*)", "Bash(horus list:*)", "Bash(horus get:*)",
+    "Bash(horus gates:*)", "Bash(horus events:*)", "Bash(horus approvals:*)", "Bash(horus checkpoint:*)", "Bash(horus export:*)",
+    "Bash(horus reindex:*)",
+    "Bash(horus-mail inbox:*)", "Bash(horus-mail fetch:*)", "Bash(horus-mail list:*)", "Bash(horus-mail parse-ics:*)", "Bash(horus-mail check:*)",
+    "Bash(horus-calendar:*)", "Bash(horus-render:*)", "Bash(horus-meet:*)", "Bash(horus-voice:*)", "Bash(horus-evidence:*)",
+]
+DEFAULT_TOOLS = BASE_TOOLS + AUTONOMY_TOOLS
+
+# 3. Refused whatever else is allowed (deny wins over allow). An unattended session has no supervisor in it, so it
+#    must not decide an approval, change the autonomy profile, send around the state, or drive the watcher itself.
+#    These are guard rails against a well-meaning shortcut, not a security boundary: `python3` is allowed, and a
+#    determined session could reach the same code through it. The boundary belongs in the tools themselves.
+DENIED_TOOLS = [
+    "Bash(horus approve:*)", "Bash(horus reject:*)", "Bash(horus settings:*)", "Bash(horus init:*)", "Bash(horus meet:*)",
+    "Bash(horus send --approve*)", "Bash(horus send * --approve*)", "Bash(horus send --reject*)", "Bash(horus send * --reject*)",
+    "Bash(horus-mail send:*)", "Bash(horus-intake:*)",
+    "Bash(git push:*)", "Bash(git remote:*)",  # nothing in an engagement is ever sent to a repository
+    "mcp__plugin_horus_horus-state__decide_approval", "mcp__horus-state__decide_approval",
+]
+
+
+def denied_tools() -> list[str]:
+    """The fixed refusals plus the places where keys live: the backend settings file and this Mac's Horus folder."""
+    secrets = [f"Read(/{ENV_FILE})", f"Read(/{config_dir()}/**)"]
+    return list(DENIED_TOOLS) + secrets
 
 
 def find_claude() -> Optional[str]:
@@ -52,10 +98,12 @@ class IntakeSettings:
     auto_ack: bool = True
     max_turns: int = 150
     allowed_tools: list = field(default_factory=lambda: list(DEFAULT_TOOLS))
+    denied_tools: list = field(default_factory=denied_tools)
     claude_bin: Optional[str] = None
     engagements_dir: Path = field(default_factory=lambda: Path.home() / "Horus" / "engagements")
     notify_email: str = ""
     mail_user: str = ""
+    operator_email: str = ""
 
     @classmethod
     def load(cls) -> "IntakeSettings":
@@ -73,10 +121,12 @@ class IntakeSettings:
             auto_ack=flag("HORUS_INTAKE_AUTO_ACK", True),
             max_turns=int(os.getenv("HORUS_INTAKE_MAX_TURNS") or 150),
             allowed_tools=tools or list(DEFAULT_TOOLS),
+            denied_tools=denied_tools(),
             claude_bin=find_claude(),
             engagements_dir=Path(os.getenv("HORUS_ENGAGEMENTS_DIR") or (Path.home() / "Horus" / "engagements")).expanduser(),
             notify_email=(os.getenv("HORUS_INTAKE_NOTIFY_EMAIL") or os.getenv("HORUS_MAIL_USER") or "").strip(),
             mail_user=(os.getenv("HORUS_MAIL_USER") or "").strip(),
+            operator_email=(os.getenv("HORUS_OPERATOR_EMAIL") or "").strip(),
         )
 
     def missing(self) -> list[str]:

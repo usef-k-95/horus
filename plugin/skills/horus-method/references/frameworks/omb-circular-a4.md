@@ -1,12 +1,12 @@
-# OMB Circular A-4 (2023 revision, as method)
+# OMB Circular A-4 (as method)
 
-The US Office of Management and Budget's guidance to federal agencies on regulatory analysis: baseline, need for action, range of alternatives, benefits and costs, distributional effects, treatment of uncertainty, discount rates and the accounting statement. Horus cites the November 2023 revision as analytical method, not as current US law, because its legal status changed in 2025.
+The US Office of Management and Budget's guidance to federal agencies on regulatory analysis: baseline, need for action, range of alternatives, benefits and costs, distributional effects, treatment of uncertainty, discount rates and the accounting statement. Horus cites it as analytical method, not as law: the 2003 text, in force again since OMB rescinded the November 2023 revision in 2025, and the 2023 revision as an archived method text where its guidance is more explicit (baselines that include other rules and trends, distributional reporting and weights, probabilistic analysis).
 
-When Horus uses this: P4 on the regulatory pathway as a second method reference beside the OECD and EU standards (`OMB-A4-2023` in `standards_applied`), particularly for baselines, uncertainty and distributional analysis.
+When Horus uses this: P4 on the regulatory pathway as a second method reference beside the OECD and EU standards (`OMB-A4-2003` in `standards_applied`), particularly for baselines, uncertainty and distributional analysis.
 
 ## What it is
 
-Circular A-4 (first issued 2003, revised 9 November 2023) tells agencies how to conduct the regulatory analysis required for significant rules. The 2023 text covers: analytical approaches (benefit-cost and cost-effectiveness); scope; developing an analytic baseline (what the world looks like without the rule, including other rules and trends); identifying the need for federal action (market failure or other justification); alternative regulatory approaches (performance standards, market-based instruments, information, different stringency levels and compliance dates); assessing benefits and costs (willingness to pay, revealed and stated preference, benefit transfer, non-quantified effects); other considerations; transfers; distributional effects (by income, race, geography, with optional weighting); treatment of uncertainty (probabilistic analysis for large rules); discount rates (default real rate of 2.0 per cent, derived from the 30-year Treasury real yield, to be updated every three years; the 2003 text used 3 and 7 per cent); quality and reproducibility; and presentation through an accounting statement that tabulates annualised and present-value benefits and costs with ranges. Secondary reports indicate OMB rescinded the 2023 revision in February 2025 under Executive Order 14192 and that the 2003 text is again served; this is not verified against an OMB primary source.
+Circular A-4 (issued 17 September 2003; revised 9 November 2023; the revision rescinded in 2025 and the 2003 text restored) tells agencies how to conduct the regulatory analysis required for significant rules. The 2023 text covers: analytical approaches (benefit-cost and cost-effectiveness); scope; developing an analytic baseline (what the world looks like without the rule, including other rules and trends); identifying the need for federal action (market failure or other justification); alternative regulatory approaches (performance standards, market-based instruments, information, different stringency levels and compliance dates); assessing benefits and costs (willingness to pay, revealed and stated preference, benefit transfer, non-quantified effects); other considerations; transfers; distributional effects (by income, race, geography, with optional weighting); treatment of uncertainty (probabilistic analysis for large rules); discount rates (default real rate of 2.0 per cent, derived from the 30-year Treasury real yield, to be updated every three years; the 2003 text used 3 and 7 per cent); quality and reproducibility; and presentation through an accounting statement that tabulates annualised and present-value benefits and costs with ranges. Secondary reports indicate OMB rescinded the 2023 revision in February 2025 under Executive Order 14192 and that the 2003 text is again served; this is not verified against an OMB primary source.
 
 ## When Horus uses it
 
@@ -29,14 +29,14 @@ Circular A-4 (first issued 2003, revised 9 November 2023) tells agencies how to 
 
 ## Outputs → state records
 
-- `appraisals` of kind `ria` with `standards_applied` including `OMB-A4-2023` (method), `baseline {description, analysis}`, `impacts[]` with `estimate {central, low, high, present_value}`, `summary {npv {central, low, high}}`, `sensitivity {method: monte_carlo|scenarios|switching_values, parameters, results_path, robustness}`, `distributional`.
+- `appraisals` of kind `ria` with `standards_applied` including `OMB-A4-2003` (method), `baseline {description, analysis}`, `impacts[]` with `estimate {central, low, high, present_value}`, `summary {npv {central, low, high}}`, `sensitivity {method: monte_carlo|scenarios|switching_values, parameters, results_path, robustness}`, `distributional`.
 - `assumptions` for discount rate (`basis: convention`, `source_note` naming the standard and alternatives), valuation parameters with `low`, `high`, `distribution`.
 - `analyses` of kind `baseline` for the counterfactual.
 - The accounting statement as an `artefacts[]` entry (kind `report`) produced by the toolkit's `report` module, and the exhibit in the appraisal deck.
 
 ## Pitfalls
 
-- Citing A-4 2023 as binding US law; cite it as method and note the status caveat.
+- Citing A-4 as binding outside US federal rulemaking, or the 2023 revision as in force; cite the 2003 text as method, and the 2023 revision only as an archived method text with the status caveat.
 - Applying a US discount rate to another country's appraisal without justification; the rate is an `assumptions` record with a stated basis.
 - Baselines that assume full compliance with existing rules when the diagnosis shows otherwise.
 - Hiding non-quantified effects below the accounting statement; they belong in it.
@@ -44,4 +44,4 @@ Circular A-4 (first issued 2003, revised 9 November 2023) tells agencies how to 
 
 ## Source
 
-US Office of Management and Budget, Circular A-4: Regulatory Analysis, 9 November 2023 (archived), with the status caveat in BENCHMARKS.md B7; the 2003 text for comparison.
+US Office of Management and Budget, Circular A-4: Regulatory Analysis, 17 September 2003 (in force; restored in 2025), and its revision of 9 November 2023 (rescinded in 2025; archived), with the status caveat in BENCHMARKS.md B7.

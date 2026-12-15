@@ -17,10 +17,6 @@ mkdir -p "$ENGAGEMENTS"
 ok "engagement folder ready: $ENGAGEMENTS"
 [ -f "$ENV_FILE" ] || { cp "$BACKEND/.env.example" "$ENV_FILE"; chmod 600 "$ENV_FILE"; ok "created the settings file backend/.env (empty keys)"; }
 say "Creating the ~/Horus commands…"
-for t in "$REPO"/tools/*.sh; do
-  n="$(basename "$t" .sh)"
-  case "$n" in _common|setup) continue;; esac
-  printf '#!/bin/sh\nexec sh "%s" "$@"\n' "$t" > "$HORUS_HOME/$n" && chmod +x "$HORUS_HOME/$n"
-done
-ok "commands ready in ~/Horus: configure, check, install-ngrok, tunnel, install-plugin, new-engagement, test-meeting, horus, send, configure-site, deploy-site, intake"
+made="$(make_launchers)"
+ok "commands ready in ~/Horus${made:+ (new or changed: $made)}"
 say "Done. Next: ~/Horus/configure to enter your keys, then ~/Horus/check."

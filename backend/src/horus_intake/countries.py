@@ -44,11 +44,40 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Names as typed in Arabic, after `arabic_key` (no diacritics, one form of alef, ta marbuta as ha, hamza seats as
+# their letters). Looked up longest first, so "جنوب السودان" is not read as "السودان".
+ISO3_AR = {
+    "مصر": "EGY", "السعوديه": "SAU", "الامارات": "ARE", "قطر": "QAT", "الكويت": "KWT", "البحرين": "BHR", "عمان": "OMN", "الاردن": "JOR",
+    "لبنان": "LBN", "العراق": "IRQ", "سوريا": "SYR", "سوريه": "SYR", "فلسطين": "PSE", "اليمن": "YEM", "ليبيا": "LBY", "تونس": "TUN",
+    "الجزاير": "DZA", "المغرب": "MAR", "موريتانيا": "MRT", "جنوب السودان": "SSD", "السودان": "SDN", "الصومال": "SOM", "جيبوتي": "DJI",
+    "جزر القمر": "COM", "تركيا": "TUR", "ايران": "IRN", "باكستان": "PAK", "الهند": "IND", "اثيوبيا": "ETH", "كينيا": "KEN", "نيجيريا": "NGA",
+    "جنوب افريقيا": "ZAF", "المملكه المتحده": "GBR", "بريطانيا": "GBR", "الولايات المتحده": "USA", "امريكا": "USA", "فرنسا": "FRA",
+    "المانيا": "DEU", "ايطاليا": "ITA", "اسبانيا": "ESP", "هولندا": "NLD", "سويسرا": "CHE", "السويد": "SWE", "روسيا": "RUS", "الصين": "CHN",
+    "اليابان": "JPN", "كوريا الجنوبيه": "KOR", "ماليزيا": "MYS", "اندونيسيا": "IDN", "سنغافوره": "SGP", "كندا": "CAN", "استراليا": "AUS",
+}
+_AR_LETTER = re.compile(r"[\u0621-\u064a]")
+
+
+def arabic_key(text: str) -> str:
+    """Arabic text reduced to what a lookup can rely on: no diacritics or tatweel, one alef, ta marbuta as ha,
+    alef maqsura as ya, hamza seats as their letters."""
+    text = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", text or "")
+    for src, dst in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ٱ", "ا"), ("ة", "ه"), ("ى", "ي"), ("ئ", "ي"), ("ؤ", "و")):
+        text = text.replace(src, dst)
+    return re.sub(r"\s+", " ", re.sub(r"[^\u0621-\u064a ]+", " ", text)).strip()
+
+
 def iso3(text: str) -> Optional[str]:
-    """Best effort: 'Egypt', 'Arab Republic of Egypt', 'EGY', 'eg' style inputs; None when unknown."""
+    """Best effort: 'Egypt', 'Arab Republic of Egypt', 'EGY', 'eg' style inputs, or the name in Arabic ('مصر',
+    'جمهورية مصر العربية'); None when unknown."""
     raw = (text or "").strip()
     if not raw:
         return None
+    if _AR_LETTER.search(raw):
+        key = arabic_key(raw)
+        for name in sorted(ISO3_AR, key=len, reverse=True):
+            if re.search(r"(?:^| )" + re.escape(name) + r"(?: |$)", key):
+                return ISO3_AR[name]
     if len(raw) == 3 and raw.isalpha() and raw.upper() in KNOWN_CODES:
         return raw.upper()
     norm = normalise(raw)

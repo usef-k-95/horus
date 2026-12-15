@@ -32,11 +32,12 @@ Options are records of kind `strategic_choice`. The option space is built along 
 
 ## Appraisal method
 
-Appraisal kind `strategic_options`, `pathway: strategy`.
+Appraisal kind `strategic_options`, `pathway: strategy`; method in `../appraisal/strategic-options.md`.
 
-- Standards applied: the DCLG multi-criteria analysis manual (2009) for the method; `HMT-Green-Book-2026` for order-of-magnitude costing and the options framework; `OECD-RIA-2020` or `Five-Case-Model` for pillars that are regulatory or investment components, recorded on those components' own appraisals.
+- Required on every option, at the depth `proportionality_level` sets: cost-benefit (or cost-effectiveness), distributional, sensitivity and impact simulation (`../appraisal-standard.md`, `../impact-simulation.md`); gaps are recorded as the standard says. The multi-criteria comparison supplements the four; costs are estimated in money and the headline indicators are simulated under each option and scenario.
+- Standards applied: `HMT-MCDA-2024` (HM Treasury's multi-criteria decision analysis guidance) for criteria, swing weights and robustness; `HMT-Green-Book-2026` for costing, the options framework filter and the rule that simple weighting and scoring does not decide where costs and benefits can be estimated; `OECD-RIA-2020` or `Five-Case-Model` for pillars that are regulatory or investment components, recorded on those components' own appraisals.
 - Methodology: `mca` with `mixed` where parts are costed; `proportionality_level` usually `standard`.
-- Toolkit modules: `mca` for criteria normalisation, weighted scoring and rank robustness; `scenarios` for performance under each scenario; `cba` for order-of-magnitude cost ranges and, where credible, benefit ranges; `montecarlo` on the costing where ranges are wide; `distribution` where pillars have uneven incidence; `report` for the comparison matrix and scenario charts.
+- Toolkit: one specification (`../appraisal/model-specification.md`) with the `mca` block (scores, weight sensitivity, rank acceptability), `scenarios` for each external future, cost lines with ranges, and a projection of the headline indicators (`stock_flow`, `adoption` or `outcomes`); the `mca` and `scenarios` functions serve quick reads.
 - Method-specific block, required: `strategic {criteria_weights: → DEC, scenario_results[] {scenario, performance}, order_of_magnitude_cost}`.
 - Criteria come from the guiding principles confirmed at AP3 and the SMART objectives; weights are a `criteria_weights` decision made by the client; scores carry evidence; robustness analysis reports which rankings survive weight variation.
 - Impact dimensions typically rated: `economic_output`, `employment`, `fiscal_cost`, `distributional_equity`, `gender_and_inclusion`, `environment`, `innovation`, `administrative_feasibility`, `political_feasibility`.
@@ -44,7 +45,7 @@ Appraisal kind `strategic_options`, `pathway: strategy`.
 
 ## Stakeholder emphasis
 
-The decision maker's priorities and legacy (decision-maker lens); the ministries and agencies that would own pillars (RAPID: who will Perform and who must Agree); the finance ministry for the fiscal envelope; political parties and the legislature for durability beyond the term (veto players); business, labour and civil society for legitimacy; the public for the Overton window on ambition. Stances are tracked against pillars and initiatives, because support for a vision rarely predicts support for its hard choices. International partners and donors matter where financing or accession anchors the strategy.
+The decision maker's priorities and legacy (decision-maker lens); the ministries and agencies that would own pillars (RAPID: who will Perform and who must Agree); the finance ministry for the fiscal envelope; political parties and the legislature for durability beyond the term (veto players); business, labour and civil society for legitimacy; the public for the Overton window on ambition. Stances are tracked against pillars and initiatives, because support for a vision rarely predicts support for its hard choices. International partners and donors matter where financing or accession anchors the strategy. Scan and consultation rules: `horus-method/references/stakeholder-scan-and-consultation.md`; the appraisal's distributional groups are the scan's affected groups.
 
 ## Core Tier-2 deliverables and structures
 
@@ -81,3 +82,5 @@ BENCHMARKS.md B12 (Bardach's Eightfold Path), B11 (Harvard Kennedy School policy
 - Costing avoided because "this is a strategy"; order-of-magnitude ranges are expected.
 - No owner, no instrument and no date for initiatives, which makes the roadmap a wish list.
 - Ignoring durability: a strategy that the opposition will reverse needs cross-party anchoring or a shorter horizon.
+- Weights read as importance rather than swing: a criterion on which the options barely differ cannot carry a large weight.
+- A multi-criteria score presented as value for money; the costed analysis and the score sit side by side.

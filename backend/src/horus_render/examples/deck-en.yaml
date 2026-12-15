@@ -1,0 +1,807 @@
+# Example deck spec (English, left to right). Fictional engagement: an e-invoicing mandate for
+# micro, small and medium firms, three options against a counterfactual. Every figure is invented
+# for illustration. The economics are those of the appraisal toolkit's worked example
+# (python -m horus_appraisal example): EGP, 2026 prices, 2027 to 2036, a 10% real discount rate.
+# Recovered VAT is a transfer from firms to the treasury: it is left out of the net present social
+# value and shown separately as the fiscal impact and in who gains and who pays.
+# It is the English twin of deck-ar.yaml: same slides, same numbers, written in English.
+# Render:  horus-render deck deck-en.yaml --out <folder>
+kind: deck
+lang: en
+theme: obsidian
+numerals: latn
+
+meta:
+  title: "E-invoicing for smaller firms: a phased mandate backed by a free tool"
+  subtitle: "Results of the options appraisal and the recommendation to the steering committee"
+  kicker: "Appraisal results"
+  short_title: "E-invoicing for smaller firms"
+  client: "E-invoicing programme steering committee"
+  place: "Cairo"
+  date: 2026-12-13
+  classification: confidential
+  status: draft_for_discussion
+  reference: "HRS-EX-001"
+  version: "0.4"
+  illustrative: true
+
+storyline:
+  question: "Which way of bringing smaller firms onto e-invoicing gives the most value to society, and who bears the cost?"
+  governing_thought: "A mandate phased by firm size from 2028 to 2030, backed by a free tool and help desks, gives society the most value, about EGP 4.2 billion over ten years, and brings nine in ten firms onto e-invoicing by 2031; separately, the VAT it recovers from firms adds EGP 6.3 billion net to the budget."
+  situation: "E-invoicing has been compulsory for large taxpayers since 2022; for micro, small and medium firms it is voluntary."
+  complication: "Only 3% of the 470,000 smaller firms issue e-invoices, and on current trends only 15% will by 2036."
+  audience: "Steering committee, deputy minister level"
+  decisions_sought:
+    - "Approve option B"
+    - "Instruct the drafting of the ministerial decree and its regulations"
+    - "Allocate the 2027 budget"
+
+slides:
+  - type: cover
+    notes: "Today we present the appraisal of three ways of bringing smaller firms onto e-invoicing, and we close with three decisions we need from the committee."
+
+  - type: executive_summary
+    title: "A phased mandate with a free tool gives society the most value and brings nine in ten firms onto e-invoicing by 2031"
+    rows:
+      - label: "The problem"
+        text: "Only **3%** of the 470,000 micro, small and medium firms issue e-invoices; on current trends, 15% will in 2036."
+      - label: "The evidence"
+        text: "Cost is the barrier: commercial software costs a micro firm **EGP 1,500** a year to save time worth EGP 1,080; the free tool, EGP 300."
+      - label: "The recommendation"
+        text: "Option B, a mandate by firm size from 2028 to 2030 with a free tool, gives society **about EGP 4.2 billion** (likely 1.9 to 6.3); recovered VAT, a transfer, adds EGP 6.3 billion net to the budget."
+      - label: "The decision"
+        text: "Approve option B, instruct the drafting of the decree, and allocate **EGP 850 million** in the 2027 budget to build and support it."
+    evidence: [EVD-0101, EVD-0102]
+    draws_on: [APL-004, APL-005, APL-006]
+    notes: "This page summarises the whole deck. The value to society comes from time and administration saved, net of every cost; the VAT the treasury recovers is a transfer from firms, so we report it as the budget effect, not as a gain to society."
+
+  - type: agenda
+    title: "We cover four topics today and close with three decisions for the committee"
+    items:
+      - title: "The problem"
+        text: "Where smaller firms stand on e-invoicing, and why"
+        detail: "10 minutes"
+      - title: "The consultations"
+        text: "Whom we heard and what they said"
+        detail: "10 minutes"
+      - title: "Options and appraisal"
+        text: "Three options against the reference case: value to society, budget and risk"
+        detail: "20 minutes"
+      - title: "Recommendation and delivery"
+        text: "The recommended option, and how and when it is delivered"
+        detail: "10 minutes"
+      - title: "Decisions"
+        text: "Three decisions and what follows in the next thirty days"
+        detail: "10 minutes"
+    notes: "Five parts in one hour. We suggest keeping detailed questions on the model for the third part."
+
+  - type: section
+    title: "The problem"
+    text: "Four years of roll-out reached the large taxpayers and stopped at the threshold of smaller firms."
+    notes: "We start with the size of the gap and its causes."
+
+  - type: exhibit
+    title: "Almost every large taxpayer issues e-invoices, but only 2% of micro firms and 8% of small firms do"
+    exhibit:
+      type: bar
+      title: "Registered firms issuing e-invoices in 2026, by size"
+      unit: "% of registered firms"
+      categories: ["Micro", "Small", "Medium", "Large"]
+      series:
+        - name: "2026"
+          values: [2, 8, 25, 96]
+      highlight: ["Micro", "Small"]
+      sort: none
+      source: "Tax authority e-invoicing register (2026 extract); firm register; Horus analysis. Illustrative figures."
+    panel:
+      figure:
+        value: "3%"
+        label: "of the 470,000 micro, small and medium firms issue e-invoices"
+      points:
+        - lead: "The gap is at the base:"
+          text: "400,000 micro firms, 98% of them outside the system."
+        - lead: "Voluntary joining is slow:"
+          text: "on current trends, 7% of these firms by 2031 and 15% by 2036."
+        - lead: "Medium firms lead,"
+          text: "at 25%, and are the readiest for a mandate."
+    evidence: [EVD-0101, EVD-0102]
+    draws_on: [ANA-002]
+    notes: "Large taxpayers are in. The whole problem is below them: 470,000 firms, of which only about 15,000 issue e-invoices today. These shares are the measured starting values of the indicator."
+
+  - type: stat_tiles
+    title: "Three figures sum up what the gap costs the treasury and the firms that already comply"
+    tiles:
+      - label: "Unpaid VAT"
+        value: "EGP 4.6 bn"
+        text: "a year of VAT not paid by the 470,000 smaller firms; e-invoicing is expected to close about half of it among those that join."
+        source: "Horus estimate from 2024 returns"
+      - label: "VAT refund time"
+        value: "47 days"
+        text: "is how long a paper-based firm waits for its refund, against 9 days for a firm in the system."
+        source: "Tax authority refund data, 2025"
+        highlight: true
+      - label: "Digital readiness"
+        value: "1 in 3"
+        text: "small firms uses accounting software; the rest rely on paper books or an outside accountant."
+        source: "Small-firm survey, n = 1,240"
+    takeaway: "**In short:** the gap is not only an enforcement problem; compliant firms pay for the others staying outside."
+    evidence: [EVD-0103, EVD-0104, EVD-0110]
+    draws_on: [ANA-002]
+    notes: "Three figures: the VAT the treasury does not collect, how long a paper-based firm waits, and why joining is hard. The unpaid VAT matters for the budget; it is not a cost to society as a whole, and the appraisal treats it that way."
+
+  - type: issue_tree
+    title: "Three causes explain why voluntary joining is slow, and the cost of compliance weighs the most"
+    root: "Why do smaller firms not join e-invoicing voluntarily?"
+    branches:
+      - title: "Cost exceeds the visible benefit"
+        text: "The main reason for 58% of firms surveyed"
+        leaves:
+          - "Commercial software costs a micro firm EGP 6,000 to set up and EGP 1,500 a year"
+          - "The time it saves a micro firm is worth about EGP 1,080 a year, less than the licence"
+          - "Extra accountant's fees for every tax period"
+      - title: "Digital capacity is limited"
+        text: "The main reason for 27%"
+        leaves:
+          - "Two thirds of firms use no accounting software"
+          - "Unstable internet outside the large cities"
+          - "Registration requires a paid electronic signature"
+      - title: "Fear of audit"
+        text: "The main reason for 15%"
+        leaves:
+          - "A common belief that joining triggers a retroactive audit"
+          - "No published safeguards for a transition period"
+    source: "Small-firm survey (n = 1,240) and 34 interviews, October and November 2026; Horus standard cost model. Illustrative figures."
+    evidence: [EVD-0110, EVD-0111, EVD-0112]
+    draws_on: [ANA-003]
+    notes: "We asked firms for their main reason for not joining. Cost leads by a clear margin, and the cost model shows why: for a micro firm, commercial software costs more each year than the time it saves."
+
+  - type: two_exhibits
+    title: "Compliance cost weighs most on micro firms, and a free tool cuts their first-year cost from 1.25% of turnover to 0.22%"
+    exhibits:
+      - type: bar
+        title: "First-year cost of e-invoicing by firm size"
+        unit: "% of turnover"
+        categories: ["Micro", "Small", "Medium"]
+        series:
+          - name: "Commercial software"
+            values: [1.25, 0.39, 0.16]
+          - name: "Free tool"
+            values: [0.22, 0.10, 0.13]
+        highlight: "Free tool"
+        sort: none
+        source: "Horus standard cost model: set-up and one year's running cost over turnover per firm; 2026 prices. Illustrative figures."
+      - type: line
+        title: "Small-firm take-up after a mandate in four comparator countries"
+        unit: "% of target firms, by months since the mandate"
+        categories: ["0", "6", "12", "18", "24"]
+        series:
+          - name: "With a free tool"
+            values: [8, 41, 68, 84, 92]
+          - name: "Without a free tool"
+            values: [7, 22, 39, 55, 67]
+        source: "Reports of tax administrations in four comparator countries; compiled by Horus. Illustrative figures."
+    takeaway: "**In short:** with commercial software a micro firm pays EGP 1,500 a year to save time worth EGP 1,080; the free tool costs it EGP 300, so joining pays."
+    evidence: [EVD-0115, EVD-0116, EVD-0117]
+    draws_on: [ASM-028, ASM-031, ASM-034, ASM-037]
+    notes: "On the left, the cost of the first year as a share of turnover; on the right, what happened in four countries that mandated e-invoicing for small firms: those that offered a free tool reached 92% within two years. Our model assumes 90% compliance with a phased mandate, tested from 75% to 97%."
+
+  - type: section
+    title: "The consultations"
+    text: "Eleven organisations, 34 interviews, three workshops and a survey of 1,240 firms."
+    notes: "We turn to what we heard."
+
+  - type: stakeholder_map
+    title: "We heard eleven organisations: support is broad if the mandate is phased, and opposition is about compliance cost"
+    basis: "34 interviews and three workshops · October and November 2026"
+    actors:
+      - name: "Tax authority"
+        stance: supportive
+        weight: 5
+        position: "Wants a binding date and clear enforcement powers"
+        heard: "5 interviews"
+      - name: "Small business development agency"
+        stance: supportive
+        weight: 4
+        position: "Offers its 33 centres as local support points"
+        heard: "3 interviews"
+      - name: "Ministry of communications"
+        stance: supportive
+        weight: 3
+        position: "Commits to a free electronic signature"
+        heard: "2 interviews"
+      - name: "Chambers of commerce"
+        stance: conditional
+        weight: 5
+        position: "Accept a mandate phased over at least 24 months"
+        heard: "6 interviews and a workshop"
+      - name: "Accountants' associations"
+        stance: conditional
+        weight: 4
+        position: "Support it if the tool links to common accounting software"
+        heard: "4 interviews"
+      - name: "Federation of small industries"
+        stance: conditional
+        weight: 3
+        position: "Asks for no penalties in the first year"
+        heard: "3 interviews"
+      - name: "Local software firms"
+        stance: conditional
+        weight: 2
+        position: "Welcome the mandate; ask that the state tool not crowd them out"
+        heard: "2 interviews"
+      - name: "Central bank"
+        stance: neutral
+        weight: 3
+        position: "Interested in links with electronic payments"
+        heard: "1 interview"
+      - name: "Commercial banks"
+        stance: neutral
+        weight: 2
+        position: "See invoice data as a basis for lending to small firms"
+        heard: "2 interviews"
+      - name: "Retail traders' associations"
+        stance: opposed
+        weight: 3
+        position: "Reject any mandate before a proven free tool is in place"
+        heard: "4 interviews and a workshop"
+      - name: "Craft associations"
+        stance: opposed
+        weight: 2
+        position: "Fear a cost that workshops under five staff cannot bear"
+        heard: "2 interviews and a workshop"
+    source: "Horus consultation log, October and November 2026. Illustrative content."
+    evidence: [EVD-0130, EVD-0131, EVD-0132]
+    draws_on: [ANA-005]
+    notes: "Seven of eleven support or support with conditions, and the shared condition is phasing. The two opponents object to the cost, not the principle."
+
+  - type: voices
+    title: "Two demands recur in everything we heard: enough time, and a tool that costs firms nothing"
+    basis: "Extracts from 34 interviews · attributed by role, not by name"
+    voices:
+      - theme: "Cost"
+        quote: "I have nothing against e-invoicing. I object to paying six thousand pounds for software, and fifteen hundred every year, just to issue them."
+        who: "Owner of a retail shop, six staff"
+        stance: opposed
+      - theme: "Time"
+        quote: "Give us two years and a published schedule, and we will bring our members in ahead of the deadline."
+        who: "Representative of a chamber of commerce"
+        stance: conditional
+      - theme: "Capacity"
+        quote: "Half my clients have no computer on the premises. The solution has to work from a phone."
+        who: "Chartered accountant serving forty firms"
+        stance: conditional
+      - theme: "Enforcement"
+        quote: "Voluntary joining has run its course. Without a binding date the figure will not move."
+        who: "Tax authority official"
+        stance: supportive
+    source: "Horus consultation log. Quotations are illustrative and written for this presentation."
+    evidence: [EVD-0133, EVD-0134, EVD-0135]
+    draws_on: [ANA-005]
+    notes: "Four voices for what recurred: cost, time, capacity and the need for a binding date."
+
+  - type: section
+    title: "Options and appraisal"
+    text: "Three options against the reference case, appraised on one model, one set of assumptions and the same criteria."
+    notes: "The third part is the heart of the deck: the options, then their value to society, who pays, the budget, and risk."
+
+  - type: cards
+    title: "Three workable options, each measured against voluntary joining continuing as it is today"
+    columns: 4
+    numbered: false
+    cards:
+      - label: "Reference case"
+        title: "Voluntary joining continues"
+        text: "No mandate. Firms join at today's slow pace and buy commercial software."
+        figure: {value: "7%", label: "of firms on e-invoicing in 2031"}
+      - label: "Option A"
+        title: "Voluntary, with incentives"
+        text: "A one-off payment to each firm that joins (EGP 1,500 micro, 4,000 small), an awareness campaign and a free invoicing tool."
+        figure: {value: "30%", label: "of firms on e-invoicing in 2031"}
+      - label: "Option B"
+        title: "Phased mandate with a free tool"
+        text: "Medium firms from 2028, small firms from 2029 and micro firms from 2030, each with two years to comply in full; a free tool and help desks."
+        figure: {value: "90%", label: "of firms on e-invoicing in 2031"}
+        highlight: true
+      - label: "Option C"
+        title: "Immediate mandate"
+        text: "Every firm from January 2027, with commercial software at its own expense; no free tool."
+        figure: {value: "80%", label: "of firms on e-invoicing in 2031"}
+    takeaway: "**Ruled out at the first screen:** a mandate through accredited service providers only, because of its cost to firms."
+    evidence: [EVD-0101]
+    draws_on: [OPT-001, OPT-002, OPT-003, APL-004, APL-005, APL-006]
+    notes: "Three options and a reference case. The coverage figures come from the model's take-up simulation: under option A, 63% of firms would be on e-invoicing by 2036; under the reference case, 15%."
+
+  - type: table
+    title: "The options differ in three things: who must join, when, and who pays for the tools"
+    highlight: 2
+    columns:
+      - key: "A"
+        title: "Voluntary, with incentives"
+      - key: "B"
+        title: "Phased mandate with a free tool"
+        tag: "Recommended"
+      - key: "C"
+        title: "Immediate mandate"
+    rows:
+      - label: "Scope"
+        cells: ["Firms that choose to join", "All micro, small and medium firms, by size class", "All micro, small and medium firms at once"]
+      - label: "Timing"
+        cells: ["From 2027, open-ended", "Medium 2028, small 2029, micro 2030", "January 2027"]
+      - label: "Tools"
+        cells: ["Free state tool and a payment to each firm that joins", "Free state tool and help desks, 2027 to 2029", "Commercial software at the firm's expense"]
+      - label: "Enforcement"
+        cells: ["None", "Two years for each size class to comply in full, then penalties", "Penalties from day one"]
+      - label: "Legal instrument"
+        cells: ["Budget programme; no new law", "Ministerial decree and executive regulations", "Ministerial decree, open to legal challenge"]
+      - label: "Cost to the treasury"
+        cells: ["EGP 0.7 billion, incentive payments included", "EGP 1.4 billion", "EGP 1.3 billion"]
+    source: "Horus option design, after two workshops with the tax authority. Treasury cost in present value, 2027 to 2036, 2026 prices. Illustrative figures."
+    evidence: [EVD-0140]
+    draws_on: [OPT-001, OPT-002, OPT-003]
+    notes: "Three differences matter: scope, timing and who pays for the tools. Option B costs the treasury most because the state builds the free tool, runs help desks and enforces the mandate."
+
+  - type: exhibit
+    title: "Option B gives society the most value, about EGP 4.2 billion, and is positive in more than 99% of simulations"
+    exhibit:
+      type: range
+      title: "Net present social value by option, with the range of eight simulations in ten"
+      unit: "EGP billion, 2027 to 2036, 2026 prices"
+      categories: ["A · Voluntary, with incentives", "B · Phased mandate, free tool", "C · Immediate mandate"]
+      series:
+        - name: "Low (P10)"
+          values: [1.10, 1.87, -5.18]
+        - name: "High (P90)"
+          values: [3.07, 6.31, 1.21]
+        - name: "Central"
+          values: [2.09, 4.15, -1.54]
+      highlight: {category: "B · Phased mandate, free tool"}
+      sort: none
+      axis: true
+      source: "Horus cost-benefit model, 20,000 simulations; real discount rate 10%; recovered VAT excluded as a transfer. Illustrative figures."
+    panel:
+      figure:
+        value: "98%"
+        label: "of simulations in which B is the best option"
+      points:
+        - lead: "Central estimates:"
+          text: "B 4.2, A 2.1 and C −1.5 billion."
+        - lead: "A returns more per pound"
+          text: "(3.9 against 2.4) but half B's value, reaching 30% of firms by 2031."
+        - lead: "C loses value:"
+          text: "firms bear EGP 9.7 billion of compliance cost."
+    evidence: [EVD-0101, EVD-0103]
+    draws_on: [APL-004, APL-005, APL-006, ASM-001]
+    notes: "This is the central result. The net present social value counts resources gained and used by everyone, firms and government alike; the VAT that moves from firms to the treasury is not in it. B is highest, and it stays positive in more than 99% of simulations."
+
+  - type: exhibit
+    title: "Option B's value comes from the time firms save; recovered VAT is a transfer and is not in the EGP 4.2 billion"
+    exhibit:
+      type: waterfall
+      title: "Build-up of the net present social value of option B"
+      unit: "EGP billion, 2027 to 2036, 2026 prices"
+      categories: ["Time saved by firms", "Lower tax administration costs", "Total benefits", "Firms: set-up", "Firms: running costs", "Platform: upgrade and running", "Free tool and help desks", "Enforcement", "Expected cost of risks", "Net present social value"]
+      series:
+        - name: "Present value"
+          # toolkit line values rounded to 0.01 so that the parts add up to the totals shown (largest remainder)
+          values: [6.77, 0.37, null, -0.72, -0.91, -0.74, -0.38, -0.20, -0.04, null]
+      decimals: 2
+      source: "Horus cost-benefit model, central case, 10% real discount rate. Illustrative figures."
+    panel:
+      points:
+        - lead: "Benefits of EGP 7.1 billion:"
+          text: "time saved by firms (6.8) and lower tax administration costs (0.4)."
+        - lead: "Costs of EGP 3.0 billion:"
+          text: "1.6 borne by firms and 1.4 by the treasury, optimism bias included."
+        - lead: "Recovered VAT is left out:"
+          text: "the EGP 7.3 billion firms pay, the treasury receives, so for society it nets to zero."
+    evidence: [EVD-0103, EVD-0104]
+    draws_on: [APL-005]
+    notes: "Where the figure comes from: EGP 7.1 billion of resources saved against EGP 3.0 billion of resources used. Recovered VAT does not appear: it is a transfer, shown on the next pages as who pays and as the budget effect."
+
+  - type: exhibit
+    title: "The value rests on the time firms save, and would turn negative only if they saved less than 40% of our estimate"
+    exhibit:
+      type: tornado
+      title: "Net present social value of option B when one assumption moves to its low or high value"
+      unit: "EGP billion, 2027 to 2036, 2026 prices"
+      categories: ["Time saved per invoice", "Invoices a firm issues a year", "Cost of an hour of staff time", "Running cost of the free tool", "Compliance with the mandate", "Set-up cost with the free tool", "Real discount rate"]
+      series:
+        - name: "Low value of the assumption"
+          values: [1.10, 2.12, 2.80, 4.81, 3.12, 4.47, 4.70]
+          labels: ["0.9 min", "420", "EGP 48", "EGP 150", "75%", "EGP 500", "8%"]
+        - name: "High value of the assumption"
+          values: [7.20, 6.18, 5.83, 2.87, 4.63, 3.34, 3.67]
+          labels: ["2.7 min", "780", "EGP 75", "EGP 600", "97%", "EGP 2,500", "12%"]
+      base: 4.15
+      source: "Horus cost-benefit model, one-way sensitivity; assumption values shown for a micro firm. Illustrative figures."
+    panel:
+      points:
+        - lead: "Time is the lever:"
+          text: "the three largest swings are the parts of one estimate, the value of time saved."
+        - lead: "Switching values:"
+          text: "B's value turns negative at 39% of the time saved we estimate, or at 28% compliance."
+        - lead: "The ranking holds:"
+          text: "B stays ahead of A unless time saved is half our estimate, the bottom of the range tested."
+    evidence: [EVD-0115]
+    draws_on: [APL-005, ASM-012, ASM-015, ASM-018, ASM-050]
+    notes: "We moved every uncertain assumption between its low and high value. The VAT assumptions do not appear: a transfer cannot change the value to society. B stays positive at the low end of every assumption, and in three scenarios: slower voluntary joining (4.1), set-up costs half as high again (3.8) and compliance of 70% (2.8)."
+
+  - type: exhibit
+    title: "Every size class gains from the time saved, but micro and small firms are net payers once the VAT they now pay is counted"
+    exhibit:
+      type: bar
+      title: "Net effect of option B by party"
+      unit: "EGP billion, present value, 2027 to 2036"
+      categories: ["Micro firms", "Small firms", "Medium firms", "Treasury"]
+      series:
+        - name: "Savings less costs"
+          values: [1.04, 1.83, 2.26, -0.98]
+        - name: "Recovered VAT (transfer)"
+          values: [-2.36, -3.02, -1.90, 7.28]
+      highlight: {series: "Recovered VAT (transfer)"}
+      sort: none
+      source: "Horus distributional analysis. The grey bars add up to the net present social value (4.15), the gold bars to zero. Illustrative figures."
+    panel:
+      figure:
+        value: "−3,290"
+        label: "EGP per micro firm over ten years, VAT included"
+      points:
+        - lead: "Net of compliance costs,"
+          text: "micro, small and medium firms gain 1.0, 1.8 and 2.3 billion."
+        - lead: "The VAT they now pay,"
+          text: "EGP 7.3 billion, goes to the treasury: a transfer, not a loss to society."
+        - lead: "Burden test:"
+          text: "the cost falls hardest on micro firms, 0.16% of turnover against 0.05% for medium firms."
+    evidence: [EVD-0102, EVD-0115]
+    draws_on: [APL-005]
+    notes: "Who gains and who pays. The gold bars are the transfer: VAT that firms owed and now pay. Without it, every size class is better off; with it, micro firms lose EGP 3,290 each and small firms EGP 19,900 each over ten years, while medium firms gain EGP 36,200 each."
+
+  - type: exhibit
+    title: "Separately from its value to society, option B adds EGP 6.3 billion net to the budget and pays back in 2030"
+    exhibit:
+      type: line
+      title: "Cumulative effect on the budget, present value"
+      unit: "EGP billion, 2026 prices, discounted to 2027"
+      categories: ["2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035", "2036"]
+      series:
+        - name: "B · Phased mandate"
+          values: [-0.760, -0.746, -0.236, 0.810, 1.997, 3.062, 4.015, 4.866, 5.625, 6.299]
+        - name: "A · Voluntary"
+          values: [-0.097, -0.067, 0.055, 0.269, 0.548, 0.882, 1.260, 1.666, 2.084, 2.500]
+        - name: "C · Immediate"
+          values: [0.902, 2.337, 3.611, 4.770, 5.810, 6.739, 7.570, 8.309, 8.966, 9.548]
+      highlight: "B · Phased mandate"
+      annotations: [{type: line, value: 0, label: "Break-even"}]
+      source: "Horus cost-benefit model, budget view. Illustrative figures."
+    panel:
+      figure:
+        value: "6.3 bn"
+        label: "EGP net to the budget over ten years, present value"
+      points:
+        - lead: "Recovered VAT, EGP 7.3 billion,"
+          text: "is a transfer from firms: it counts here, not in social value."
+        - lead: "Public cost, EGP 1.4 billion,"
+          text: "less 0.4 billion saved in administration; 760 million of it falls in 2027, before any VAT."
+        - lead: "C would raise more,"
+          text: "EGP 9.5 billion, but loses society 1.5 billion."
+    evidence: [EVD-0103]
+    draws_on: [APL-005]
+    notes: "The fiscal case, kept apart from the value to society. The budget spends EGP 760 million in 2027, breaks even in 2030 as the medium and small firms pay their VAT, and gains EGP 11.3 billion by 2036 in 2026 prices, or EGP 6.3 billion in present value."
+
+  - type: options_matrix
+    title: "Against the five agreed criteria, option B scores highest and stays first under more than 99% of the weightings tested"
+    options:
+      - name: "Reference case"
+        text: "Voluntary joining continues"
+        baseline: true
+      - key: "A"
+        name: "Voluntary, with incentives"
+      - key: "B"
+        name: "Phased mandate with a free tool"
+        recommended: true
+      - key: "C"
+        name: "Immediate mandate"
+    criteria:
+      - name: "Net value to society"
+        weight: "35%"
+        cells: [{text: "Reference"}, {rating: 3, text: "EGP 2.1 bn"}, {rating: 4, text: "EGP 4.2 bn"}, {rating: 0, text: "−EGP 1.5 bn"}]
+      - name: "Effect on the public budget"
+        weight: "20%"
+        cells: [{text: "Reference"}, {rating: 0, text: "+EGP 2.5 bn"}, {rating: 2, text: "+EGP 6.3 bn"}, {rating: 4, text: "+EGP 9.5 bn"}]
+      - name: "Cost per micro firm"
+        weight: "20%"
+        cells: [{text: "Reference"}, {rating: 4, text: "EGP 2,830"}, {rating: 3, text: "EGP 6,470"}, {rating: 0, text: "EGP 22,800"}]
+      - name: "Deliverability"
+        weight: "15%"
+        cells: [{text: "In place"}, {rating: 3, text: "4 of 5"}, {rating: 3, text: "4 of 5"}, {rating: 1, text: "2 of 5"}]
+      - name: "Legal readiness"
+        weight: "10%"
+        cells: [{text: "In force"}, {rating: 4, text: "5 of 5"}, {rating: 3, text: "4 of 5"}, {rating: 1, text: "2 of 5"}]
+    verdict: ["Reference", "Second, score 0.64", "Recommended, score 0.81", "Last, score 0.26"]
+    source: "Horus multi-criteria assessment on the criteria and weights the committee approved on 9 November 2026; cost per micro firm in present value, VAT included. Illustrative figures."
+    evidence: [EVD-0130]
+    draws_on: [APL-004, APL-005, APL-006, DEC-011]
+    notes: "The committee approved the five criteria and their weights last month. The criteria supplement the cost-benefit result; they do not replace it. A is the least burden on micro firms; C does most for the budget but loses value to society; B leads overall, and stays first however the weights are varied within reason."
+
+  - type: risk_matrix
+    title: "Six risks surround the recommended option, the largest being slower compliance by micro firms in 2030 and 2031"
+    risks:
+      - title: "Micro firms comply more slowly than planned"
+        likelihood: 3
+        impact: 4
+        owner: "Small business agency"
+        mitigation: "Help desks and mobile teams, and a review in 2029 before the micro-firm wave"
+      - title: "The free tool is delivered late"
+        likelihood: 3
+        impact: 3
+        owner: "Tax authority"
+        mitigation: "Contract by March 2027; medium firms, first in line, can use commercial software meanwhile"
+      - title: "Platform fails at the 2029 filing peak"
+        likelihood: 2
+        impact: 4
+        owner: "Tax authority"
+        mitigation: "Load test at three times the peak, and optional early registration"
+      - title: "Executive regulations are delayed"
+        likelihood: 3
+        impact: 3
+        owner: "Ministry"
+        mitigation: "A draft ready before the decree and an agreed review path"
+      - title: "Organised opposition from retail traders' associations"
+        likelihood: 2
+        impact: 4
+        owner: "Ministry"
+        mitigation: "A first year without penalties, and a seat for the associations on the monitoring committee"
+      - title: "Retroactive audits undermine firms' trust"
+        likelihood: 1
+        impact: 5
+        owner: "Tax authority"
+        mitigation: "A public commitment not to audit periods before joining"
+    source: "Horus risk register; risk workshop with the tax authority, November 2026. The late tool (30%, EGP 60 million) and the platform failure (12.5%, EGP 120 million) are priced in the model. Illustrative assessment."
+    evidence: [EVD-0141]
+    draws_on: [ANA-009]
+    notes: "Two of the six risks are priced in the model as expected costs; slower compliance is carried as uncertainty in the simulations. The largest risk is operational, not political: whether 400,000 micro firms can join in 2030 and 2031."
+
+  - type: section
+    title: "Recommendation and delivery"
+    text: "Option B as it would be delivered: how it answers the objections, how a firm joins, and when."
+    notes: "The fourth part: the detailed design of the recommended option."
+
+  - type: two_column
+    title: "The recommended design answers the four objections that recurred in the consultations"
+    left:
+      label: "What we heard"
+      items:
+        - lead: "“We cannot afford it”"
+          text: "Commercial software costs a micro firm EGP 7,500 in the first year, more each year than it saves."
+        - lead: "“There is not enough time”"
+          text: "An immediate mandate puts 455,000 firms in front of a single deadline."
+        - lead: "“We will be punished for early mistakes”"
+          text: "Fear of penalties ranks above fear of the tax itself."
+        - lead: "“There is no one to ask”"
+          text: "Two thirds of firms have no full-time accountant."
+    right:
+      label: "How option B answers it"
+      items:
+        - "A free state tool that works on a phone, cutting a micro firm's first-year cost from EGP 7,500 to 1,300."
+        - "Three waves by size class: medium firms in 2028, small in 2029 and micro in 2030, each with two years to comply in full."
+        - "A first year without penalties for each wave, and a public commitment to no retroactive audits."
+        - "Help desks in 33 centres from 2027 to 2029, a helpline and accredited training for accountants."
+    evidence: [EVD-0133, EVD-0134]
+    draws_on: [ANA-005]
+    notes: "Every objection we heard is met by a specific element of the design. That is what brought the chambers and the accountants' associations to accept option B."
+
+  - type: process
+    title: "A firm joins in four steps, and none of them requires buying software"
+    steps:
+      - label: "Register"
+        title: "Registers with its tax number"
+        items: ["From a phone or a help desk", "Free electronic signature"]
+      - label: "Set up"
+        title: "Chooses its tool"
+        items: ["The free state tool", "Or its current software through the open link"]
+      - label: "Trial"
+        title: "Issues trial invoices"
+        items: ["30 days with no tax effect", "Live telephone support"]
+      - label: "Go live"
+        title: "Issues its invoices electronically"
+        items: ["VAT refunds within 9 days", "A first year without penalties"]
+    band:
+      label: "Safeguards for the transition"
+      cards:
+        - title: "No retroactive audits"
+          text: "for periods before joining"
+        - title: "No penalties in the first year"
+          text: "for each wave from its start date"
+        - title: "Protected data"
+          text: "used for tax purposes only"
+        - title: "Mid-term review"
+          text: "put to the committee in 2029, before the micro-firm wave"
+    evidence: [EVD-0116]
+    draws_on: [OPT-002]
+    notes: "The firm's journey has four steps, with four safeguards announced with the decree."
+
+  - type: roadmap
+    title: "Delivery in three waves by firm size from 2028 to 2031, paced by three committee decisions"
+    groups:
+      - label: "2027"
+        span: 2
+      - label: "2028"
+        span: 2
+      - label: "2029"
+        span: 2
+      - label: "2030"
+        span: 2
+      - label: "2031"
+        span: 2
+    periods: ["H1", "H2", "H1", "H2", "H1", "H2", "H1", "H2", "H1", "H2"]
+    decisions:
+      - at: 1
+        label: "Approve the option"
+      - at: 4
+        label: "Confirm the small-firm date"
+      - at: 6
+        label: "Mid-term review"
+    lanes:
+      - name: "Legal framework and platform"
+        owner: "Ministry, tax authority"
+        bars:
+          - {start: 1, end: 2, label: "Decree and build"}
+          - {start: 3, end: 10, label: "Operation and continuous improvement"}
+      - name: "Wave 1 · medium firms"
+        owner: "Tax authority"
+        bars:
+          - {start: 3, end: 6, label: "10,000 firms, mandated from 2028"}
+      - name: "Wave 2 · small firms"
+        owner: "Tax authority"
+        bars:
+          - {start: 5, end: 8, label: "60,000 firms, mandated from 2029"}
+      - name: "Wave 3 · micro firms"
+        owner: "Tax authority"
+        bars:
+          - {start: 7, end: 10, label: "400,000 firms, mandated from 2030", emphasis: true}
+      - name: "Help desks and outreach"
+        owner: "Small business agency"
+        bars:
+          - {start: 1, end: 6, label: "33 centres, helpline, accountant training"}
+    evidence: [EVD-0102]
+    draws_on: [ANA-010]
+    notes: "Five years. The platform and the free tool are built in 2027; each wave has two years to reach full compliance; the micro-firm wave, by far the largest, starts in 2030 after the mid-term review."
+
+  - type: timeline
+    title: "The first hundred days after the decision: five milestones, three of them awaiting a committee decision"
+    steps:
+      - label: "Day 1"
+        title: "Option approved"
+        text: "Committee decision and delivery team appointed"
+        decision: "Approve option B and the 2027 budget"
+      - label: "Day 30"
+        title: "Draft regulations"
+        text: "Decree and regulations out for consultation"
+      - label: "Day 45"
+        title: "Tool contracted"
+        text: "Award for the free tool and the platform upgrade"
+        decision: "Approve the contracting model"
+      - label: "Day 75"
+        title: "Help desk plan"
+        text: "33 centres, mobile teams and accountant training"
+      - label: "Day 100"
+        title: "Schedule announced"
+        text: "Dates of the three waves and the transition safeguards"
+        decision: "Confirm the published schedule"
+    draws_on: [ANA-010, DEC-021, DEC-022, DEC-023]
+    notes: "The first hundred days decide the whole schedule. Three of the five milestones need a committee decision."
+
+  - type: decision
+    title: "We ask the committee for three decisions today so that the first wave can start in January 2028"
+    deadline: "Today's meeting"
+    decisions:
+      - "Approve option B: a mandate by firm size from 2028 to 2030, with a free tool and help desks."
+      - "Instruct the ministry to draft the decree and its executive regulations within 30 days."
+      - "Allocate EGP 850 million in the 2027 budget for the platform upgrade, the free tool and help desks."
+    options:
+      - key: "A"
+        name: "Voluntary, with incentives"
+        text: "EGP 2.1 bn to society; 30% of firms by 2031"
+      - key: "B"
+        name: "Phased mandate with a free tool"
+        text: "EGP 4.2 bn to society; 90% of firms by 2031"
+        recommended: true
+      - key: "C"
+        name: "Immediate mandate"
+        text: "−EGP 1.5 bn to society"
+    recommendation: "We recommend option B: the most value to society, nine in ten firms by 2031, and EGP 6.3 billion net to the budget."
+    next:
+      - when: "Within 30 days"
+        what: "Draft ministerial decree and regulations"
+      - when: "March 2027"
+        what: "Free tool contracted"
+      - when: "January 2028"
+        what: "First wave starts: medium firms"
+    draws_on: [DEC-021, DEC-022, DEC-023]
+    notes: "Three decisions. The first settles the option, the second starts the legal process, and the third funds the first year, when the state spends before any VAT comes in: EGP 760 million at 2026 prices, EGP 850 million in 2027 money at the 12% inflation the budget view assumes."
+
+  - type: next_steps
+    title: "Six actions in the next thirty days, each with an owner and a date"
+    steps:
+      - action: "Briefing for the chambers of commerce and retail traders' associations"
+        owner: "Committee secretariat"
+        due: "22 December 2026"
+      - action: "Update the appraisal model with the 2027 budget figures"
+        owner: "Horus"
+        due: "24 December 2026"
+      - action: "Agree a free electronic signature"
+        owner: "Ministry of communications"
+        due: "29 December 2026"
+      - action: "Terms of reference for the free tool and the platform upgrade"
+        owner: "Tax authority"
+        due: "5 January 2027"
+      - action: "Plan for the help desks and their locations"
+        owner: "Small business development agency"
+        due: "12 January 2027"
+      - action: "Draft ministerial decree and executive regulations"
+        owner: "Ministry legal department"
+        due: "12 January 2027"
+    draws_on: [ANA-010]
+    notes: "Six actions in date order. We suggest the committee secretariat tracks them weekly."
+
+  - type: closing
+    title: "Thank you"
+    subtitle: "Horus · An AI agent for government decision-making"
+    notes: "Thank you. The pages that follow are annexes, shown if needed."
+
+  - type: appendix
+    title: "Questions we expect from the committee, with short answers"
+    items:
+      - title: "Why not rely on incentives alone?"
+        text: "Option A reaches 30% of firms by 2031 and 63% by 2036, and gives society EGP 2.1 billion, half the value of option B."
+      - title: "Why is recovered VAT not counted as a benefit?"
+        text: "It is a transfer: each pound the treasury recovers is a pound firms pay, so society is no richer. We report it as the budget effect, EGP 7.3 billion, and in who gains and who pays."
+      - title: "What guarantees the tool is ready on time?"
+        text: "Contracting by March 2027 leaves nine months before the first wave. The model prices a 30% chance of delay; medium firms, first in line, can use commercial software meanwhile."
+      - title: "What if compliance falls short?"
+        text: "At 70% compliance option B still gives society EGP 2.8 billion; its value turns negative only below 28%, and it stays ahead of option A down to 60%."
+      - title: "Does the state tool crowd out software firms?"
+        text: "The tool covers basic invoicing only, and the open interface leaves the market for fuller accounting software."
+      - title: "How is firms' data protected?"
+        text: "It is held in government data centres, used for tax purposes only, and the regulations will say so."
+    notes: "Questions we expect, with a short answer to each."
+
+  - type: exhibit
+    backup: true
+    section: "Assumptions"
+    title: "The model's main assumptions, each documented with its source and the range tested"
+    exhibit:
+      type: table
+      columns: ["Assumption", "Base value (micro / small / medium)", "Range tested", "Source"]
+      rows:
+        - ["Firms in scope", "400,000 / 60,000 / 10,000", "Not varied", "Firm register"]
+        - ["Firms issuing e-invoices today", "2% / 8% / 25%", "Not varied", "E-invoicing register"]
+        - ["Invoices per firm a year", "600 / 3,000 / 15,000", "±30%", "Small-firm survey"]
+        - ["Time saved per invoice", "1.8 / 2.4 / 3.0 minutes", "±40 to 50%", "Standard cost model"]
+        - ["Cost of an hour of staff time", "EGP 60 / 90 / 140", "−20% to +25%", "Wage survey, overheads included"]
+        - ["Set-up cost with the free tool", "EGP 1,000 / 6,000 / 100,000", "−20 to −50%, +50 to +150%", "Standard cost model"]
+        - ["Compliance with the phased mandate", "90%", "75% to 97%", "Four comparator countries"]
+        - ["Unpaid VAT per firm a year (budget view only)", "EGP 4,000 / 30,000 / 120,000", "±50%; half recovered (30% to 70%)", "VAT returns 2024"]
+        - ["Platform upgrade", "EGP 400 million, plus 50% optimism bias", "EGP 350 to 550 million", "Indicative quotes from three suppliers"]
+        - ["Real discount rate", "10%", "8% to 12%", "Engagement assumption; no official rate is published"]
+        - ["Appraisal period", "10 years, 2027 to 2036", "Not varied", "Approved appraisal guidance"]
+      source: "Horus assumptions register, version 4. Illustrative figures."
+    evidence: [EVD-0103, EVD-0115]
+    draws_on: [ASM-001, ASM-003, ASM-006, ASM-012, ASM-015, ASM-018, ASM-024, ASM-031, ASM-050, ASM-053]
+    notes: "Eleven assumptions carry the model, each with its source and the range we tested. The VAT assumptions move only the budget view, never the value to society."
+
+  - type: sources
+    title: "Sources behind the analysis"
+    sources:
+      - "E-invoicing register, tax authority, 2026 extract (SRC-0022)"
+      - "Firm register (SRC-0031)"
+      - "VAT returns 2024, aggregated (SRC-0027)"
+      - "VAT refund data, tax authority, 2025 (SRC-0029)"
+      - "Small-firm survey, Horus, October 2026, n = 1,240 (SRC-0040)"
+      - "Consultation log: 34 interviews and three workshops, October and November 2026 (SRC-0041)"
+      - "Reports of tax administrations in four comparator countries, 2019 to 2025 (SRC-0045 to SRC-0048)"
+      - "Standard compliance cost model, Horus, version 2 (SRC-0052)"
+      - "Assumptions register and cost-benefit model, Horus, version 4 (SRC-0055)"
+      - "Approved regulatory impact assessment guidance (SRC-0003)"
+      - "Every figure in this deck is illustrative, made up to show the format of the output, and is not real data."
+    notes: "The list of sources. Every figure in the deck links to a source in the evidence register."

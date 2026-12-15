@@ -1,7 +1,7 @@
 [project]
 name = "horus-backend"
-version = "0.0.1"
-description = "Horus backend: engagement state (horus_state), live-meeting runtime (horus_meet), mail, appraisal toolkit and website intake (horus_intake)"
+version = "0.2.0"
+description = "Horus backend: engagement state (horus_state), deliverables engine (horus_render), meetings and the voice (horus_meet, horus_voice), mail (horus_mail), calendar (horus_calendar), appraisal toolkit (horus_appraisal), evidence tools (horus_evidence), website intake and the autopilot (horus_intake)"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "Proprietary" }
@@ -11,8 +11,27 @@ dependencies = [
     "pydantic>=2.7",
     "python-dotenv>=1.0",
     "typer>=0.12",
+    "click>=8.1",
     "pyyaml>=6.0",
     "mcp>=1.2",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+    # horus_render: decks, documents and notes (Chrome does the layout)
+    "jinja2>=3.1",
+    "markdown-it-py>=3.0",
+    "pillow>=11.1",
+    "fonttools[woff]>=4.50",
+    "pymupdf>=1.24",
+    "python-pptx>=1.0",
+    # horus_appraisal
+    "numpy>=1.26",
+    # horus_calendar (service-account and Zoom tokens)
+    "pyjwt[crypto]>=2.8",
+    # horus_voice: the realtime voice in meetings
+    "pipecat-ai[anthropic]==1.18.0",
+    "aiortc>=1.17,<2",
+    "anthropic>=0.49",
+    "loguru>=0.7",
 ]
 
 [project.optional-dependencies]
@@ -28,6 +47,10 @@ horus = "horus_state.cli:app"
 horus-state = "horus_state.server:main"
 horus-mail = "horus_mail.cli:app"
 horus-intake = "horus_intake.cli:app"
+horus-render = "horus_render.cli:app"
+horus-calendar = "horus_calendar.cli:app"
+horus-voice = "horus_voice.__main__:main"
+horus-evidence = "horus_evidence.__main__:main"
 
 [build-system]
 requires = ["uv_build>=0.8,<0.14"]
@@ -38,7 +61,7 @@ build-backend = "uv_build"
 link-mode = "copy"
 
 [tool.uv.build-backend]
-module-name = ["horus_meet", "horus_state", "horus_mail", "horus_appraisal", "horus_intake"]
+module-name = ["horus_meet", "horus_state", "horus_mail", "horus_appraisal", "horus_intake", "horus_render", "horus_calendar", "horus_voice", "horus_evidence"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

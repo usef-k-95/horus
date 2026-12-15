@@ -1,5 +1,6 @@
-"""horus_mail — mail access the Gmail connector cannot provide: downloading attachments and calendar
-invites by Gmail message id over IMAP, sending with attachments over SMTP, and parsing .ics invites."""
+"""horus_mail — the Horus mailbox over provider-neutral IMAP and SMTP: reading the inbox, a conversation or one
+message with its attachments and calendar invites; composing (Arabic as right-to-left HTML with a plain-text
+alternative) and sending with attachments; parsing .ics invites."""
 
 __all__ = ["MailClient", "MailSettings", "parse_ics", "save_attachments"]
 

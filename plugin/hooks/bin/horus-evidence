@@ -1,0 +1,3 @@
+#!/bin/sh
+# horus-evidence, by its plain name inside a Horus session (see _run).
+exec "$(dirname "$0")/_run" horus-evidence horus_evidence "$@"

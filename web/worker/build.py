@@ -1,64 +1,42 @@
 #!/usr/bin/env python3
-"""Bundle the built site (web/dist) and the worker runtime into web/dist/worker.js.
-Run web/build-standalone.sh first; tools/deploy-site.sh does both. Works with the system python3."""
+"""Write the Worker script, web/dist/worker.js, from worker-src.js. Works with the system python3 (3.9+).
+
+The site itself is no longer embedded in the script: deploy.py uploads web/dist as Workers Static Assets. This only
+stamps the build version (a hash of every file in web/dist and of the runtime) into the script, where
+/api/health reports it. web/build.py calls this at the end of every build."""
 import hashlib
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WEB = HERE.parent
-DIST = WEB / "dist"
-TYPES = {
-    ".html": "text/html; charset=utf-8",
-    ".css": "text/css; charset=utf-8",
-    ".js": "text/javascript; charset=utf-8",
-    ".svg": "image/svg+xml",
-    ".txt": "text/plain; charset=utf-8",
-    ".json": "application/json; charset=utf-8",
-    ".xml": "application/xml; charset=utf-8",
-    ".webmanifest": "application/manifest+json",
-}
+DIST = HERE.parent / "dist"
+SKIP = {"worker.js"}  # the script itself is not a static asset
 
 
-def collect() -> dict:
-    assets = {}
-    index = DIST / "index.html"
-    if not index.exists():
-        sys.exit("web/dist/index.html is missing: run web/build-standalone.sh first")
-    for path in sorted(DIST.rglob("*")):
-        if not path.is_file() or path.name == "worker.js" or path.name.startswith("."):
-            continue
-        ctype = TYPES.get(path.suffix.lower())
-        if not ctype:
-            print(f"  skipped {path.relative_to(DIST)} (binary assets are not embedded)", file=sys.stderr)
-            continue
-        key = "/" + path.relative_to(DIST).as_posix()
-        if key == "/index.html":
-            key = "/"
-        assets[key] = {"type": ctype, "body": path.read_text(encoding="utf-8")}
-    assets.setdefault("/robots.txt", {"type": TYPES[".txt"], "body": "User-agent: *\nAllow: /\n"})
-    return assets
-
-
-def build() -> Path:
-    assets = collect()
+def version():
     digest = hashlib.sha256()
-    for key in sorted(assets):
-        digest.update(key.encode())
-        digest.update(assets[key]["body"].encode("utf-8"))
+    for path in sorted(p for p in DIST.rglob("*") if p.is_file()):
+        rel = path.relative_to(DIST).as_posix()
+        if rel in SKIP:
+            continue
+        digest.update(rel.encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    digest.update((HERE / "worker-src.js").read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def build():
+    if not (DIST / "index.html").exists():
+        sys.exit("web/dist/index.html is missing: run python3 web/build.py first")
     runtime = (HERE / "worker-src.js").read_text(encoding="utf-8")
-    digest.update(runtime.encode("utf-8"))
-    version = digest.hexdigest()[:12]
-    # JSON with ASCII escapes is valid JavaScript, including the U+2028/2029 cases plain JSON would leave raw
-    for token in ("const ASSETS = __ASSETS__;", 'const VERSION = "__VERSION__";'):
-        if runtime.count(token) != 1:
-            sys.exit(f"worker-src.js must contain exactly one `{token}` statement")
-    code = runtime.replace("const ASSETS = __ASSETS__;", "const ASSETS = " + json.dumps(assets, ensure_ascii=True) + ";", 1)
-    code = code.replace('const VERSION = "__VERSION__";', 'const VERSION = "%s";' % version, 1)
+    token = 'const VERSION = "__VERSION__";'
+    if runtime.count(token) != 1:
+        sys.exit("worker-src.js must contain exactly one `%s` statement" % token)
+    v = version()
+    code = runtime.replace(token, 'const VERSION = "%s";' % v, 1)
     out = DIST / "worker.js"
     out.write_text(code, encoding="utf-8")
-    print(f"built {out.relative_to(WEB)} ({len(code.encode('utf-8'))} bytes, {len(assets)} files, version {version})")
+    print("built web/dist/worker.js (%d bytes, version %s)" % (len(code.encode("utf-8")), v))
     return out
 
 

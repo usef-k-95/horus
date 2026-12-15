@@ -1,115 +1,82 @@
-# Horus design system
+# Design system (brand v2)
 
-The neutral visual standard for every Horus deck, document and exhibit: type scale per tier, grid, palette with validated hex values, chart theme, status stamps, trackers, confidentiality markings and Arabic and French readiness. Brand assets, when provided, replace values here without changing the rules (DECISIONS.md item 7).
+How a Horus deliverable looks: two themes, one metal, four typefaces, the slide frame, the A4 page, Arabic typography and the floors no page may break.
+The engine (`horus-render`) applies all of it; this file is what the Principal and the producer check the pages against.
 
-When Horus uses this: whenever `producer` renders or audits a deliverable, and whenever the Principal specifies an exhibit in a storyboard.
+When Horus uses this: when writing a storyboard (to know what a page can hold), when the producer looks at the rendered pages, and in the visual audit.
 
-## Principles
+## Where the system lives
 
-The data is the only loud thing on the page. One highlight colour per exhibit; everything else recedes. Every number has a source line. Type is large enough for the back of a ministerial meeting room. Nothing decorative: no icons for their own sake, no stock imagery, no gradients, shadows or 3D.
+- The brand kit in `brand/` is the source: `brand/assets/tokens.css` (colours, type, themes), the fonts, the mark, the lockups and the dial. The brand manual (`brand/horus-brand-manual.html`) shows every rule with examples; section 09 defines the A4 page.
+- The engine keeps a copy of the kit. `horus-render brand check` says whether the copy matches `brand/`; `horus-render brand sync` refreshes it. A render with a stale copy is a defect.
+- Charts take their colours and type from the chart theme (`assets/chart-theme.json`, owned by the exhibits library); never restyle a chart by hand.
+- Nothing is drawn outside the engine. No hand-made slides in PowerPoint, no Word templates, no screenshots of a chart pasted onto a page.
+
+## Themes
+
+| Theme | Used for | Ground | Titles | Body | Accent |
+|---|---|---|---|---|---|
+| Obsidian (default) | Decks, document covers, the website | Obsidian #08090B, panels basalt #111317 | White #F1F2F4 | #D3D6DB | Gold #D4AE5A |
+| Paper | A4 documents and notes, anything printed in volume | White, panels #F5F4F0 | Ink #08090B | Ink 2 #2A2E35 | Deep gold #8A6A1F |
+
+- Gold is the one metal. It marks the single thing the reader must see: the highlighted bar, the recommended option, the key figure, the page number. Two golds on one exhibit means two messages; cut one.
+- On paper, gold text and thin gold lines use deep gold; bright gold appears only as a fill, because it fails contrast as text on white.
+- Green and red (`positive`, `negative`) are for sign and status inside exhibits only: gain and loss, on track and at risk. Never decoration, never a theme colour.
+- Corners are square. Hairlines are 1 px. No gradients, shadows, glows, photographs of people, clip art or icons used as decoration.
 
 ## Typefaces
 
-- **Latin**: Arial in the MVP. It is on every machine, needs no embedding and matches the government conventions in BENCHMARKS.md B5 (Arial 12) and C2 (Arial 11). Noto Sans is the embedded alternative once templates carry fonts. Regular and bold only; italics only for titles of cited documents in footnotes.
-- **Arabic**: Noto Naskh Arabic for body text and tables, Noto Kufi Arabic or Noto Sans Arabic for titles and trackers, each with Noto Sans as the Latin fallback.
-- **French**: the Latin faces unchanged; capitals keep their accents.
-- **Numerals**: tabular figures in tables and on axes; proportional figures in prose and in stat tiles.
-
-## Type scale per tier (points)
-
-| Element | T0 | T1 | T2 | Documents (A4) |
-|---|---|---|---|---|
-| Tracker and stamp | 10 caps | 10 caps | 10 caps | 9 caps in the header |
-| Action title or heading | 28 to 32 | 24 to 28 | 24 | H1 20, H2 16, H3 14, all bold |
-| Exhibit heading (what is plotted, units, period) | 18 | 14 | 12 | 12 bold, written as a full sentence |
-| Body text | 18 minimum | 14 minimum | 14 minimum | 12, line spacing 1.15, numbered paragraphs |
-| Chart labels and axis text | 18 | 12 minimum, 14 preferred | 12 | 10 |
-| Table cells | 18 | 14 | 14 (12 in back-up) | 10 to 12 |
-| Footnotes and source line | 12 | 10 | 10 | 9 to 10 |
-| Footer | 10 | 10 | 10 | 9 |
-
-Nothing on any slide is set below 10 pt; nothing in a document below 9 pt. The memo (T0 document) is 12 pt throughout with the submission-form headings in bold.
-
-## Grid
-
-Slides: 16:9, 338.7 by 190.5 mm; margins 12.7 mm; 12 columns of 22.4 mm with 4 mm gutters; zones as in slide-archetypes.md (tracker and stamp 6 to 10 mm, title 12 to 40 mm, body 46 to 160 mm, footnotes and source 164 to 176 mm, footer 180 to 186 mm). Objects snap to columns; vertical alignment to a 2 mm baseline grid.
-
-Documents: A4 portrait, 25 mm margins, one text column 160 mm wide, exhibits at full text width, tables with a light grey header row (`#f0efec`) and hairline rules only, paragraphs numbered continuously (1, 2, 3) as in the UK impact-assessment template (B5), headings numbered (1, 1.1), page header with stamp left and confidentiality right, footer with "Page x of y" right.
-
-## Palette
-
-Validated against a white surface with the `dataviz` skill's palette validator (OKLab colour difference under simulated protanopia and deuteranopia, WCAG contrast). Re-run it before changing any value: `python3 -I <dataviz skill>/scripts/validate_palette.py "<hex,...>" --mode light --surface "#ffffff"`.
-
-| Role | Hex | Contrast on white | Use |
-|---|---|---|---|
-| Ink | `#141414` | 18.4:1 | Titles, body, table text, Harvey balls, target lines |
-| Secondary ink | `#4a4946` | 9.0:1 | Exhibit headings, panel text, footnotes |
-| Muted ink | `#6b6a66` | 5.4:1 | Trackers, stamps, axis labels, source lines, page numbers |
-| Highlight | `#184f95` | 8.1:1 (white on it 8.1:1) | The one highlighted series or cell; section rule; FINAL stamp |
-| Context grey | `#8c8a84` | 3.5:1 | De-emphasised series, comparators, baseline bars |
-| Light grey | `#c3c2b7` | 1.8:1 | Axis and baseline rules, grey fills that carry a direct label |
-| Gridline | `#e1e0d9` | hairline only | Horizontal gridlines when needed |
-| Table header fill | `#f0efec` | n/a | Header rows, diverging midpoint |
-| Surface | `#ffffff` | n/a | Slides and pages |
-
-**Categorical set** for exhibits where several series carry equal weight, assigned in this fixed order and never cycled: 1 `#184f95` blue, 2 `#d95926` orange, 3 `#199e70` teal, 4 `#6250d6` violet, 5 `#c98500` amber. Validation on white: worst adjacent pair under colour-vision deficiency ΔE 9.4 (deuteranopia), worst normal-vision pair ΔE 26.5, every series at least 3:1 against white. Caps: adjacency forms (stacked or grouped bars, lines) at most five series; all-pairs forms (scatter, two-axis maps, bubbles) at most three series, because slot 4 against slot 1 fails the all-pairs floor. Beyond the cap, fold into "Other" or use small multiples; never add a hue.
-
-**Sequential** (heat maps, choropleths, intensity): one blue ramp `#cde2fb`, `#9ec5f4`, `#6da7ec`, `#3987e5`, `#256abf`, `#184f95`, `#0d366b`, used only for continuous fills where the lightest step means "near zero" and may recede into the page (its contrast on white is 1.3:1, so it never carries a discrete mark). Discrete ordered tiers (funnel stages, maturity levels, Harvey-ball fills) use the validated four-step ramp `#86b6ef`, `#5598e7`, `#256abf`, `#104281`, whose lightest step clears 2:1 on white.
-
-**Diverging** (incidence, agree to disagree, delta to baseline): `#184f95` to `#d03b3b` through the neutral midpoint `#f0efec`, equal steps per arm.
-
-**Status** (risk and delivery RAG only, always with a glyph and a word): good `#0ca30c`, warning `#fab219` (ink text on it 10.0:1; never used as text), serious `#ec835a`, critical `#d03b3b`. Status colours never stand in for a series, and a series never wears a status colour.
-
-## Chart theme rules
-
-1. Direct labelling: label the endpoint, the extreme or the series the title is about; a legend is present for two or more series; a single series needs no legend.
-2. One highlight colour per exhibit; context in grey. Where the series are the subject, use the categorical set in order.
-3. No 3D, no gradients, no shadows, no dashed gridlines, no dual axes; two measures of different scale become two charts or an index.
-4. Marks: bars at most 24 px on screen with a 2 mm surface gap between touching bars; lines 2 pt; markers at least 8 px with a surface ring; gridlines and axes hairline, one step off the surface.
-5. Column and bar axes start at zero; line charts may truncate only with a visible axis break noted in the footnote.
-6. Every exhibit carries an exhibit heading (what is plotted, units, period), a source line ("Source: <citation>; Horus analysis") and, where computed, the assumption IDs, price base year and discount rate in a footnote.
-7. Ranges show as low to high with the central estimate in bold; indicative figures (single-source) are labelled "indicative" in the exhibit, not only in the notes.
-8. Harvey balls have five states, drawn in ink, with a legend row; ratings never rely on colour.
-9. Text never wears a series colour; identity comes from a swatch or line key beside the text.
-10. Illustrative or training exhibits say "Illustrative figures" in the source line.
-11. Numbers: thousands separated by commas in English (1,250), one decimal at most in titles, three significant figures at most anywhere; "per cent" in prose and "%" on axes and in tables; currency code with the price base year on first use (EGP, 2026 prices); negative values with a minus sign, not brackets; dates as 9 December 2026 in prose and ISO 8601 in tables.
-
-## Status stamps
-
-Capitals, 10 pt, muted ink, letter-spaced, top-right of every page including the cover and back-up; in documents, the page header. The stamp text follows the version status in `deliverables.versions[].status`:
-
-| Version status | Stamp |
+| Face | Role |
 |---|---|
-| `draft`, `qa_failed`, `qa_passed`, `in_review` | WORKING DRAFT |
-| `supervisor_approved`, `sent` | DRAFT FOR DISCUSSION |
-| `client_approved` | FINAL (in highlight blue) |
-| `superseded` | File unchanged; superseded in state only |
+| Archivo | Latin titles, text and numbers; at 125% width for big figures and the wordmark |
+| Alexandria | Arabic titles and display figures |
+| IBM Plex Sans Arabic | Arabic text, labels and tables |
+| IBM Plex Mono | Latin labels: eyebrows, stamps, units, sources, footers (capitals, tracked 0.2 to 0.3 em) |
 
-A deck released for a meeting therefore never says WORKING DRAFT, and nothing says FINAL before a `client_approved` record exists.
+Arabic is never letter-spaced and never set in capitals; Arabic labels use Plex Sans Arabic in place of the mono. Latin words inside Arabic text keep Archivo. Digits are Latin by default (`numerals: latn`); `numerals: arab` sets Arabic-Indic digits throughout, including charts.
 
-## Trackers and page numbers
+## The slide frame
 
-The tracker names the section and position ("Where we are, 2 of 5") and matches the storyboard `Section:` key and the road-marker agenda. Page numbers sit bottom-right on every page except the cover: "7" on Tier 0 and Tier 1 decks, "7 / 48" on Tier 2 decks, continuous through the back-up. Documents number pages "Page x of y" and paragraphs continuously so a reader can cite "paragraph 23".
+The canvas is 1920 by 1080 px (16:9), printed as 1440 by 810 pt.
 
-## Confidentiality markings
+| Zone | Position | Content |
+|---|---|---|
+| Eyebrow | Top 56 px, start side | Section number and name in gold mono (Arabic: Plex Sans Arabic) |
+| Top end | Top 50 px, end side | Section tracker squares, the illustrative badge when it applies, the status stamp |
+| Action title | From 104 px (Arabic 106 px), at most two lines | 56 px Archivo bold (Arabic 50 px Alexandria bold) |
+| Content zone | 296 px to 96 px from the bottom, 86 px side margins | The exhibit and its panel, or the structured visual of the slide type |
+| Footer | Bottom 34 px | Lockup, the source line, the classification, the page number in gold |
 
-Footer left on every page, header right in documents, cover of every deliverable, driven by the records used and the tier:
+- Body text on slides is 24 to 29 px, labels 18 to 22 px; nothing below 16 px, chart text not below 15 px.
+- The highlighted words of a title (`**bold**`) turn gold: use it for the one number the title rests on, at most once.
+- The cover and the section dividers carry the dial (the instrument ring with the mark at its centre); the closing page repeats the cover. Body slides carry only the small lockup in the footer.
+- The illustrative badge and the footer note appear on every page of sample and training content (`meta.illustrative: true`).
 
-| Case | Marking |
-|---|---|
-| Any record at `client-confidential` used; T0, T1, T2 | CONFIDENTIAL. Prepared for <client entity>. Not for onward distribution without permission. |
-| Client applies its own protective-marking scheme | The client's marking as recorded in the engagement settings, in the client's wording |
-| T3 external material (scrubbed) | No client marking; "Prepared by Horus for discussion with <stakeholder>" |
-| Any record at `sensitive-personal` | Never rendered; the sensitivity audit fails the version |
+## The A4 page
 
-The distribution list on the cover matches `deliverables.audience`.
+Documents and notes are paginated by the engine into A4 sheets (brand manual section 09).
 
-## Arabic and French readiness
+- Margins 25 mm each side; text column 160 mm. Running header 11 mm from the top: the status line in the accent at the start, the classification at the end, a hairline below. Footer 10 mm from the bottom: the lockup, the illustrative mark when it applies, "Page x of y".
+- Type scale in points: document title 20 (Arabic 18), section heading 14, subheading 11 semibold, body 10.5 on 1.5 (Arabic 11 on 1.85), lead paragraph 10.6 in the title colour, tables 9 (Arabic 9.6), exhibit title 10 bold, sources 8 mono (Arabic 9). Nothing below 8 pt.
+- Paragraphs are numbered continuously through the document in a 7 mm column (`numbered_paragraphs: true`), so a minister can cite "paragraph 14".
+- Every section opens a new page by default (`section_breaks`); a heading never ends a page; exhibits are full width, numbered "Exhibit n" or "Table n" (Arabic «شكل»، «جدول») with a title, unit and source line.
+- The callout is the only tinted panel: paper panel, a 2.2 pt accent rule on the start side, a mono label. Use it for the decision sought, the recommendation, a key finding or a risk.
+- The cover is obsidian: bilingual lockup, the dial on the end side, the horizontal crosshair, the document type in gold, the title (about three lines), the subtitle (about two), the meta block (prepared for, version, date, place, reference) and the classification line.
+- The note has no cover: the first line is the document type and the title, which states the decision needed and its date.
 
-Arabic (right-to-left): mirror the layout, so the title, tracker and bullets are right-aligned and the page number moves bottom-left; set paragraph direction RTL with Latin acronyms, codes and numbers isolated as left-to-right runs so they do not reorder; keep category axes and tables reading right to left and keep time axes in the direction the client's own publications use, recorded in the engagement settings; choose Eastern or Western Arabic numerals per jurisdiction, once, in the engagement settings; Arabic at the same nominal size reads smaller than Latin, so raise every floor in the type scale by 2 pt for Arabic text and check thumbnails; replace Harvey balls and glyphs with mirrored equivalents only where direction carries meaning (arrows, funnels, roadmaps).
+## Arabic and right to left
 
-French: budget about a fifth more space for text and allow three-line titles only in back-up; use the decimal comma and a thin non-breaking space as the thousands separator (1 250,5); place a thin non-breaking space before colons, semicolons, question and exclamation marks; use « » quotation marks; sentence case throughout; dates as 9 décembre 2026; keep option codes and evidence IDs unchanged.
+- Arabic pages mirror: the start side is the right, charts mirror their category order, the tracker and the page number move to the left.
+- Formal Modern Standard Arabic in writing, as a senior Egyptian policy adviser writes it. Vocabulary is fixed: the recommended option is «البديل الموصى به», the counterfactual or reference case is «الوضع المرجعي»; «خط الأساس» is only the measured starting value of an indicator.
+- Mixed runs (a Latin acronym, a number with a unit, a source code) are isolated by the engine so they do not reorder. Do not add direction marks by hand.
+- English is used only when the client chose it; the English twin of an Arabic deck is written natively, not translated line by line.
 
-Both languages are rendered from the same storyboard: the translation is a version of the same deliverable with the same evidence IDs, and the traceability audit runs on each language version.
+## Status and marks
 
-Source: type floors and zones from ARCHITECTURE.md §7.4; document conventions from BENCHMARKS.md B5 and C2; chart rules and validation method from the `dataviz` skill.
+- Status stamp on every page: `working_draft` until QA passes, `draft_for_discussion` when released for a meeting, `final` when the client approves.
+- Classification on every page: public, internal, confidential or restricted, or the client's own marking.
+- The source line names the evidence behind the page; "Horus analysis" is added when Horus computed the figure.
+
+## What the old system taught that is now wrong
+
+The neutral October system is retired: no blue sequential ramp, no warm grey #F0EFEC pages, no "nothing below 10 pt" rule (the A4 floor is 8 pt, the slide floor 16 px), no Word or PowerPoint masters. A page that still shows any of these was not rendered by the engine.

@@ -1,61 +1,166 @@
-"""Command line: `python -m horus_appraisal demo <out dir>` runs an illustrative appraisal end to end and
-writes CSV, Markdown and SVG outputs, so an analyst can copy the pattern. Figures are illustrative only."""
+"""Command line for the appraisal toolkit.
+
+    python -m horus_appraisal run SPEC [SPEC ...] --out FOLDER [--runs N] [--workspace FOLDER] [--allow-register-mismatch] [--lang ar,en]
+    python -m horus_appraisal check SPEC [SPEC ...] [--workspace FOLDER]
+    python -m horus_appraisal example FOLDER        the illustrative worked example, end to end (alias: demo)
+    python -m horus_appraisal exhibits RESULTS --lang ar --out FILE
+    python -m horus_appraisal schedules             the named discount schedules with source and status
+
+Several SPEC files are merged (lists are joined, so each option can sit in its own file). The run
+writes results.json, spec.yaml, exhibits.ar.json, exhibits.en.json, summary.md and tables/*.csv.
+Relative paths are read against HORUS_WORKSPACE when it is set (the backend's uvw wrapper changes
+directory), and outputs are never written inside the backend folder.
+Exit status: 0 when every check passes or only warns, 1 when a check fails, 2 when the specification
+cannot be run or the output folder is refused.
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
-from . import cba, distribution, fivecase, mca, montecarlo, report, scenarios, scm
+from . import discounting, exhibits, model, report
+
+EXAMPLE = Path(__file__).parent / "examples" / "e_invoicing.yaml"
+BACKEND = Path(__file__).resolve().parents[2]
 
 
-def demo(out: Path) -> dict:
-    out.mkdir(parents=True, exist_ok=True)
-    years = 10
-    # Illustrative: a phased e-invoicing mandate. All numbers are placeholders for the pattern.
-    benefits = [0, 2.0, 6.0, 12.0, 18.0, 22.0, 24.0, 25.0, 25.0, 25.0]
-    costs = [8.0, 9.0, 7.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0]
-    result = cba.cba(benefits, costs, "green_book")
-    burden = scm.standard_cost_model([
-        scm.Obligation("issue e-invoices", population=250_000, frequency_per_year=120, hours_per_action=0.05, tariff_per_hour=4.0),
-        scm.Obligation("register with platform", population=250_000, frequency_per_year=1, hours_per_action=2.0, tariff_per_hour=4.0, out_of_pocket_per_action=10.0, one_off=True),
-    ])
-    criteria = [mca.Criterion("fiscal_gain", 0.3), mca.Criterion("sme_burden", 0.3, higher_is_better=False), mca.Criterion("feasibility", 0.2), mca.Criterion("political_fit", 0.2)]
-    raw = {"A phased mandate": {"fiscal_gain": 8, "sme_burden": 5, "feasibility": 7, "political_fit": 7}, "B voluntary incentives": {"fiscal_gain": 4, "sme_burden": 2, "feasibility": 8, "political_fit": 8}, "C immediate mandate": {"fiscal_gain": 9, "sme_burden": 9, "feasibility": 4, "political_fit": 3}}
-    ranking = mca.mca(raw, criteria)
-    params = [montecarlo.Param("adoption", 0.6, 0.4, 0.8, "triangular"), montecarlo.Param("benefit_per_firm", 100.0, 60.0, 140.0, "normal"), montecarlo.Param("cost_per_firm", 40.0, 30.0, 60.0, "triangular")]
-
-    def model(p):
-        return 250_000 * p["adoption"] * (p["benefit_per_firm"] - p["cost_per_firm"]) / 1e6
-
-    sim = montecarlo.simulate(model, params, runs=4000)
-    swings = montecarlo.tornado(model, params)
-    switching = montecarlo.switching_value(model, params, "benefit_per_firm", 0.0, 200.0)
-    inc = distribution.incidence([distribution.Group("micro", 200_000, 0.15, cost_per_unit=50, benefit_per_unit=60), distribution.Group("small", 40_000, 0.35, cost_per_unit=80, benefit_per_unit=140), distribution.Group("medium", 10_000, 0.50, cost_per_unit=120, benefit_per_unit=300)])
-    baseline = scenarios.project(18.0, 0.04, years)
-    path = scenarios.trajectory(baseline, 85.0, 6, "s_curve")
-    table = fivecase.appraisal_summary_table([fivecase.OptionAppraisal("A phased mandate", result, ["trust in the tax system"], ["transition friction"], ["merchant resistance"], "within envelope")])
-
-    report.write_csv(out / "cba_flows.csv", [{"year": i, "benefit": b, "cost": c} for i, (b, c) in enumerate(zip(benefits, costs))])
-    report.write_csv(out / "tornado.csv", swings)
-    report.write_csv(out / "incidence.csv", inc["rows"])
-    report.bar_chart_svg(out / "tornado.svg", [r["param"] for r in swings], [r["swing"] for r in swings], title="What moves the net benefit most (illustrative)", unit="m", source="Horus illustrative model", highlight=0)
-    report.line_chart_svg(out / "trajectory.svg", {"baseline": baseline, "with mandate": path}, title="Adoption trajectory (illustrative)", x_labels=[str(2026 + i) for i in range(years)], unit="%", source="Horus illustrative model", highlight="with mandate")
-    summary = {"cba": result.as_dict(), "scm": burden.as_dict(), "mca": ranking.as_dict(), "montecarlo": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in sim.items()}, "tornado": swings, "switching_value_benefit_per_firm": switching, "incidence_verdict": inc["verdict"], "appraisal_summary_table": table}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
-    (out / "summary.md").write_text("# Illustrative appraisal\n\n" + report.markdown_table(table) + "\n\n## Tornado\n\n" + report.markdown_table(swings) + "\n", encoding="utf-8")
-    return summary
+def _where(path):
+    """A relative path is read against the engagement folder (HORUS_WORKSPACE) when it is set: the
+    backend's uvw wrapper changes directory before it runs Python."""
+    if path is None:
+        return None
+    p = Path(path).expanduser()
+    if not p.is_absolute():
+        p = Path(os.environ.get("HORUS_WORKSPACE") or os.getcwd()) / p
+    return str(p)
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) >= 2 and argv[0] == "demo":
-        summary = demo(Path(argv[1]))
-        print(json.dumps({k: summary[k] for k in ("cba", "mca")}, indent=2))
-        return 0
-    print("usage: python -m horus_appraisal demo <out dir>")
-    return 2
+def _refused(out: str) -> str | None:
+    """Engagement outputs never land inside the backend (a public repository); its examples folder excepted."""
+    p, examples = Path(out).resolve(), (Path(__file__).resolve().parent / "examples")
+    if (p == BACKEND or BACKEND in p.parents) and not (p == examples or examples in p.parents):
+        return f"Refusing to write inside the Horus backend folder ({p}): set HORUS_WORKSPACE to the engagement folder or give an absolute path."
+    return None
+
+
+def _print_headline(results: dict) -> None:
+    unit = results["conventions"]["unit"]
+    print(f"{results['title']}  [{results['status']}]")
+    for code, o in results["options"].items():
+        u = o.get("uncertainty") or {}
+        fig = o.get("display_figures", 3)
+        rng = f", P10 to P90 {report._fmt(u.get('p10'), fig)} to {report._fmt(u.get('p90'), fig)}, P(>0) {report.prob(u.get('probability_positive'))}" if u else ""
+        print(f"  {code}  NPSV {report._fmt(o['social']['npsv'], fig)} {unit}{rng}  rank {o['social']['rank']}")
+    for w in results["warnings"]:
+        print(f"  warning: {w}")
+    for c in results["checks"]:
+        if c["status"] != "pass":
+            print(f"  {c['status']}: {c['check']}: {c['detail']}")
+
+
+def cmd_run(args) -> int:
+    try:
+        results = model.run_spec(args.spec, args.out, runs=args.runs, workspace=args.workspace, allow_register_mismatch=args.allow_register_mismatch,
+                                 langs=tuple(x.strip() for x in args.lang.split(",") if x.strip()))
+    except model.SpecError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    _print_headline(results)
+    print(f"  written to {args.out}")
+    return 1 if results["status"] == "fail" else 0
+
+
+def cmd_check(args) -> int:
+    try:
+        spec = model.load(args.spec)
+        register = model.load_register(args.workspace) if args.workspace else None
+        m = model.Model(spec, register=register, allow_register_mismatch=args.allow_register_mismatch)
+        vals = m.central_values(1)
+        m.evaluate(vals, 1, record_checks="central")
+    except model.SpecError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    except model.FormulaError as exc:
+        print(f"The model specification cannot be run:\n- {exc}", file=sys.stderr)
+        return 2
+    print("The specification can be run.")
+    for w in m.warnings:
+        print(f"  warning: {w}")
+    for c in m.checks:
+        if c["status"] != "pass":
+            print(f"  {c['status']}: {c['check']}: {c['detail']}")
+    return 0
+
+
+def cmd_example(args) -> int:
+    args.spec, args.runs, args.workspace, args.allow_register_mismatch = [str(EXAMPLE)], None, None, False
+    return cmd_run(args)
+
+
+def cmd_exhibits(args) -> int:
+    results = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    items = exhibits.build(results, lang=args.lang)
+    problems = exhibits.validate_all(items)
+    Path(args.out).write_text(json.dumps(items, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(items)} exhibits written to {args.out}" + (f"; problems: {json.dumps(problems, ensure_ascii=False)}" if problems else ""))
+    return 1 if problems else 0
+
+
+def cmd_schedules(args) -> int:
+    for name, s in discounting.SCHEDULES.items():
+        steps = ", ".join(f"{r * 100:g}% from year {y}" for y, r in s.steps)
+        print(f"{name}  [{s.status}]  {steps}" + (f"; not meaningful beyond year {s.max_year}" if s.max_year else ""))
+        print(f"    {s.source}" + (f". {s.note}" if s.note else ""))
+    print("aliases: " + ", ".join(f"{a} -> {b}" for a, b in discounting.ALIASES.items()))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m horus_appraisal", description="Run a policy appraisal model specification.")
+    sub = parser.add_subparsers(dest="command")
+    p = sub.add_parser("run", help="run a specification and write its outputs")
+    p.add_argument("spec", nargs="+")
+    p.add_argument("--out", required=True)
+    p.add_argument("--runs", type=int)
+    p.add_argument("--workspace")
+    p.add_argument("--allow-register-mismatch", action="store_true")
+    p.add_argument("--lang", default="ar,en")
+    p.set_defaults(func=cmd_run)
+    p = sub.add_parser("check", help="validate a specification without the Monte Carlo")
+    p.add_argument("spec", nargs="+")
+    p.add_argument("--workspace")
+    p.add_argument("--allow-register-mismatch", action="store_true")
+    p.set_defaults(func=cmd_check)
+    for name in ("example", "demo"):
+        p = sub.add_parser(name, help="run the illustrative e-invoicing worked example")
+        p.add_argument("out")
+        p.add_argument("--lang", default="ar,en")
+        p.set_defaults(func=cmd_example)
+    p = sub.add_parser("exhibits", help="rebuild the exhibit specs from a results file")
+    p.add_argument("results")
+    p.add_argument("--lang", default="ar", choices=("ar", "en"))
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_exhibits)
+    p = sub.add_parser("schedules", help="list the named discount schedules")
+    p.set_defaults(func=cmd_schedules)
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    for name in ("out", "workspace", "results"):
+        if getattr(args, name, None):
+            setattr(args, name, _where(getattr(args, name)))
+    if getattr(args, "spec", None):
+        args.spec = [_where(s) for s in args.spec]
+    if getattr(args, "out", None) and _refused(args.out):
+        print(_refused(args.out), file=sys.stderr)
+        return 2
+    return args.func(args)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

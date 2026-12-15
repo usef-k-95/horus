@@ -101,7 +101,7 @@ Evidence takes the most restrictive confidentiality of its sources; the Principa
 
 ## Snapshots
 
-Integrity rule 16: every web or document source at Tier A to C needs `snapshot_path` and `hash`; take them for D and E too, because posts disappear. Procedure: `scripts/snapshot.py fetch <url>` stores a page as a single-file archive plus extracted text, or a PDF or raw API response as is, under `library/incoming/sha256-<prefix>.<ext>` and prints the SHA-256; `create` the source with that path; once the ID returns, `snapshot.py finalise <hash> SRC-0022` renames the file to `library/SRC-0022.<ext>` and the researcher `update`s `access.snapshot_path` with the reason "snapshot finalised". Paywalled: store the copy accessed if the licence allows, set `paywalled: true`, cite normally. Never snapshot anything behind a login.
+Integrity rule 16: every web or document source at Tier A to C needs `snapshot_path` and `hash`; take them for D and E too, because posts disappear. Procedure: `horus-evidence snapshot fetch <url>` stores a page as a single-file archive plus extracted text, or a PDF or raw API response as is, under `library/incoming/sha256-<prefix>.<ext>` and prints the SHA-256; `create` the source with that path; once the ID returns, `horus-evidence snapshot finalise <hash> SRC-0022` renames the file to `library/SRC-0022.<ext>` and the researcher `update`s `access.snapshot_path` with the reason "snapshot finalised". Paywalled: store the copy accessed if the licence allows, set `paywalled: true`, cite normally. Never snapshot anything behind a login.
 
 ## Citation format
 

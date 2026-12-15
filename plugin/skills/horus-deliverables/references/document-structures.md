@@ -1,20 +1,21 @@
 # Document structures
 
-Section-by-section structures for every Horus deliverable type: what each section must contain, its typical length and the state records it draws on. Structures are fixed across engagements; content and pathway emphasis vary.
+Section-by-section structures for every Horus deliverable type: what each section must contain, its typical length, the state records it draws on and how it renders.
+Structures are fixed across engagements; content and pathway emphasis vary.
 
-When Horus uses this: when the Principal outlines a deliverable in the storyboard, when `producer` checks completeness and length ceilings in the logic audit, and when a pathway pack names its core Tier 2 documents.
+When Horus uses this: when the Principal outlines a deliverable in its render spec, when `producer` checks completeness and length ceilings in the logic audit, and when a pathway pack names its core Tier 2 documents.
 
 ## Rules common to every document
 
 - One storyline across tiers: memo, executive summary, deck and report share the governing thought and the evidence IDs.
-- Numbered paragraphs, exhibits titled as full sentences with a source line, hard length ceilings, stamps and markings from design-system.md.
+- Documents render with `horus-render doc` on A4 (brand manual section 09, `references/design-system.md`): numbered paragraphs, each section on a new page, exhibits numbered with title, unit and source. `doc_type` is the record's `deliverables.type` (STATE_SCHEMA.md F1) and labels the cover. The decision memo and short notes render with `horus-render note` (`references/render-spec.md`).
+- Every section shows its evidence in an exhibit, a table or a figures strip; the engine warns on a section of prose alone. Lengths are at the A4 type scale; set `max_pages` to the ceiling.
 - Recommendations are worded as decisions and kept apart from the analysis; the analysis carries no opinion (BENCHMARKS.md C3).
 - Standing sections that are never dropped: implementation, consultation and stakeholder positions, communications, legal and financial implications, monitoring (BENCHMARKS.md synthesis 8 and 9).
-- The `type` named for each structure is the `deliverables.type` value in STATE_SCHEMA.md F1.
 
 ## Decision memo (`decision_memo`, T0)
 
-Benchmarks: the UK ministerial submission (C1: DWP template and "Working with Ministers"), the Australian Cabinet Handbook paragraph 97 (C2), Canada's two-part memorandum (C3) and the two-page US presidential memo (C4). Two A4 pages, readable in five minutes, 12 pt, headings are the form fields.
+Benchmarks: the UK ministerial submission (C1), the Australian Cabinet Handbook (C2), Canada's two-part memorandum (C3), the two-page US presidential memo (C4). Two A4 pages, read in five minutes. Rendered as a note (`max_pages: 2`): the title states the decision and its date, the form fields are the block headings, the decision required is the ask table.
 
 | Section | Must contain (typical length) | Draws on |
 |---|---|---|
@@ -27,11 +28,11 @@ Benchmarks: the UK ministerial submission (C1: DWP template and "Working with Mi
 | Decision required | Approve, approve with amendments, reject or discuss, with a signature and date line (4 lines) | `meetings.decisions_sought` |
 | Annex pointer | The Tier 1 executive summary and the Tier 2 documents by title and DEL id (1 line) | `deliverables` |
 
-The five-to-eight-slide Tier 0 brief follows the order in slide-archetypes.md and repeats the memo's numbers exactly.
+The Tier 0 brief (`decision_brief`, five to eight slides) follows the tier limits in slide-archetypes.md and repeats the memo's numbers exactly.
 
 ## Executive summary and executive deck (`executive_summary`, `executive_deck`, T1)
 
-Executive summary: stands alone, under 1,000 words; opens with a one-sentence problem statement of at most 25 words (B11); then the answer in one paragraph; three to five numbered findings with footnoted numbers; the recommendation with a table split into short-term (within 12 months) and medium-term (one to three years) actions (B8); decisions and next steps. Executive deck, 10 to 15 slides: cover, executive-summary, road-marker, two to three diagnosis slides, one to two option slides, two to three appraisal slides, recommendation and roadmap, risks, decisions-sought, next-steps. Both draw on the storyboard key line, `decisions`, `analyses[kind=implementation_plan]` and the records behind each archetype.
+Executive summary: stands alone, under 1,000 words; opens with a one-sentence problem statement of at most 25 words (B11); then the answer in one paragraph; three to five numbered findings with footnoted numbers; the recommendation with a table split into short-term (within 12 months) and medium-term (one to three years) actions (B8); decisions and next steps. Executive deck, 10 to 15 slides: `cover`, `executive_summary`, `agenda`, two or three diagnosis slides (`exhibit`, `stat_tiles`), one or two option slides (`cards`, `options_matrix`), two or three appraisal slides (`exhibit` with a waterfall, range or tornado), `roadmap`, `risk_matrix`, `decision`, `next_steps`, `closing`. Both draw on the key line of the spec, `decisions`, `analyses[kind=implementation_plan]` and the records behind each slide. The short policy paper (`policy_paper`, six to ten pages) is the executive summary at full length: summary, problem, causes and consultation, options and appraisal, recommendation and who bears it, implementation and decisions, assumptions annex; the shipped `doc-ar.yaml` is one.
 
 ## Policy note (`policy_note`, T2; at most about 40 pages or 10,000 words)
 
@@ -39,7 +40,7 @@ Benchmarks: the HKS policy analysis exercise (B11) and World Bank policy notes (
 
 | Section | Must contain (typical length) | Draws on |
 |---|---|---|
-| Executive summary | As above, under 1,000 words, printable separately (2 to 3 pages) | storyboard, `decisions` |
+| Executive summary | As above, under 1,000 words, printable separately (2 to 3 pages) | the spec's key line, `decisions` |
 | Context and mandate | Mandate as given and reframed; objectives OBJ-n; scope; how the work was done (2 pages) | `brief`, `approach.methodology_narrative` |
 | Problem and baseline | Problem definition; baseline and counterfactual with the gap quantified; why intervene; past attempts (4 to 5 pages) | `analyses[kind=baseline, diagnostic, benchmark]`, `hypotheses`, `evidence` |
 | Stakeholder landscape and public sentiment | Positions by group with interests and red lines; sentiment themes with caveats (2 to 3 pages) | `stakeholders` by category, `analyses[kind=public_sentiment]`, `meetings.interview_record` under attribution rules |
@@ -74,7 +75,7 @@ Benchmarks: OECD basic steps (B1), European Commission Tool 11 (B3), UK framewor
 
 | Section | Must contain (typical length) | Draws on |
 |---|---|---|
-| Executive summary | Under 1,000 words | storyboard |
+| Executive summary | Under 1,000 words | the spec's key line |
 | Where we are | Diagnosis, benchmarks, trends and scenarios, capabilities and assets (6 to 8 pages) | `analyses[kind=strategic_position, benchmark, scenario_analysis, diagnostic]` |
 | Where we want to be | Vision; objectives; dated, measurable targets (2 to 3 pages) | `brief.objectives`, `decisions[kind=guiding_principle]` |
 | How we get there | Pillars and initiatives, each with owner, scope and expected contribution (8 to 10 pages) | `options[kind=strategic_choice]`, `appraisals[kind=strategic_options]` |
@@ -104,7 +105,7 @@ Benchmark: HM Treasury Green Book and the Five Case Model (B6).
 
 | Section | Must contain (typical length) | Draws on |
 |---|---|---|
-| Executive summary | Under 1,000 words; the stage named (2 to 3 pages) | storyboard |
+| Executive summary | Under 1,000 words; the stage named (2 to 3 pages) | the spec's key line |
 | Strategic case | Case for change, business as usual, up to six SMART objectives, fit with policy (4 to 6 pages) | `analyses[kind=strategic_case]`, `brief.objectives` |
 | Economic case | Long list to shortlist; social CBA or CEA against business as usual; optimism bias; sensitivity and switching values; distributional analysis; the appraisal summary table (8 to 12 pages) | `appraisals[kind=business_case]`, `appraisals.five_case.economic`, `assumptions`, `deliverables[type=appraisal_summary_table]` |
 | Commercial case | Procurement route, risk allocation, contract form (2 to 4 pages) | `appraisals.five_case.commercial`, `deliverables[type=financing_options_paper]` |
@@ -141,19 +142,16 @@ Benchmark: HM Treasury Green Book and the Five Case Model (B6).
 
 ## Phase decks (T1)
 
-- **Kickoff deck** (`kickoff_deck`, 12 to 18 slides, AP1): cover; executive-summary (our understanding and proposed approach); context-mandate; problem-issue-tree with hypotheses; pathway and methodology (6+6 text); roadmap-delivery-chain for the workplan with gates and cadence; governance-raci; stakeholder-landscape by group with interviews requested; data requests as a next-steps table; decisions-sought (approve approach and workplan, authorise interviews and data requests); next-steps. Draws on `brief`, `approach`, `workplan`, `hypotheses`, `stakeholders.engagement`, `actions[kind=client_request_data, client_request_meeting]`.
-- **Diagnostic deck** (`diagnostic_deck`, 12 to 20 slides, AP2): cover; executive-summary (the diagnosis); road-marker; baseline-trend; three to five finding slides (baseline-trend, benchmark-table, sentiment-snapshot, stakeholder-landscape by group); hypothesis status on the issue tree; solution-space preview (option-landscape, long list only); decisions-sought (accept findings; confirm or revise the pathway); next-steps. Draws on `analyses[kind=baseline, diagnostic, benchmark, public_sentiment]`, `hypotheses`, `evidence`, `meetings.interview_record` under attribution rules, `options[status=long_list]`. The decision-maker lens and internal politics shape the framing and never appear as slides.
-- **Principles deck** (`principles_deck`, 10 to 15 slides, AP3): cover; executive-summary; option-landscape; screening-funnel; one slide per shortlisted option (mechanism, target groups, precedents); principles-directives as proposed; political-directive questions as decisions-sought; reaction summary by stakeholder group; proposed criteria and weights; next-steps. Draws on `options`, `analyses[kind=options_screening, stakeholder_reaction_matrix]`, `decisions[kind=guiding_principle, political_directive, criteria_weights; status=proposed]`.
-- **Appraisal deck** (`appraisal_deck`, 12 to 18 slides plus a T2 method annex, AP4): cover; executive-summary; road-marker; baseline restated; appraisal-comparison; cba-waterfall for the leading option or each quantified option; distributional-incidence; sensitivity-tornado; risk-matrix with feasibility; preferred option and why; decisions-sought (preferred option); next-steps. Method annex as back-up: standards applied, proportionality, baseline, assumptions register, impact tables by dimension, model artefacts, caveats. Draws on `appraisals`, `assumptions`, `risks`, `analyses[kind=option_comparison]`, `decisions[kind=criteria_weights]`.
+Slide types are those of `references/slide-archetypes.md`; every body slide carries its exhibit.
+
+- **Kickoff deck** (`kickoff_deck`, 12 to 18 slides, AP1): `cover`; `executive_summary` (our understanding and approach); `two_column` (the mandate as given and as read); `issue_tree` with hypotheses; `process` for the method; `roadmap` for the workplan, gates and cadence; a governance table; `stakeholder_map` with the interviews requested; `next_steps` for data requests; `decision` (approve the approach and workplan, authorise interviews and data requests); `closing`. Draws on `brief`, `approach`, `workplan`, `hypotheses`, `stakeholders.engagement`, `actions[kind=client_request_data, client_request_meeting]`.
+- **Diagnostic deck** (`diagnostic_deck`, 12 to 20 slides, AP2): `cover`; `executive_summary` (the diagnosis); `agenda`; the baseline as a line chart; three to five findings (`exhibit`, `table` for benchmarks, `stat_tiles` or `voices` for sentiment, `stakeholder_map`); hypothesis status on an `issue_tree`; the long list as `cards`; `decision` (accept the findings; confirm the pathway); `next_steps`. Draws on `analyses[kind=baseline, diagnostic, benchmark, public_sentiment]`, `hypotheses`, `evidence`, `meetings.interview_record` under attribution rules, `options[status=long_list]`. The decision-maker lens and internal politics shape the framing and never appear as slides.
+- **Principles deck** (`principles_deck`, 10 to 15 slides, AP3): `cover`; `executive_summary`; the option landscape (matrix or scatter); the screening (bar chart); one slide per shortlisted option; the principles as numbered `cards`; political-directive questions as a `decision`; reactions by group (`stakeholder_map`); criteria and weights (`table`); `next_steps`. Draws on `options`, `analyses[kind=options_screening, stakeholder_reaction_matrix]`, `decisions[kind=guiding_principle, political_directive, criteria_weights; status=proposed]`.
+- **Appraisal deck** (`appraisal_deck`, 12 to 18 slides plus a method annex, AP4): `cover`; `executive_summary`; `agenda`; the reference case restated; `options_matrix`; waterfall, range and tornado for each quantified option; the distribution by group; `risk_matrix`; the recommended option and why; `decision`; `next_steps`; back-up slides for the method, assumptions, impact tables and caveats. Draws on `appraisals`, `assumptions`, `risks`, `analyses[kind=option_comparison]`, `decisions[kind=criteria_weights]`. The shipped `deck-ar.yaml` is an appraisal deck.
 
 ## Internal and recurring documents
 
-- **Meeting plan** (`meeting_plan`, 2 to 4 pages) mirrors `meetings.plan` and §4.3 step 1: header (MTG id, participants and roles, date, platform, conduct mode, time budget, language); objectives (at most three); decisions sought for gate meetings, or hypotheses to test and open questions to close for interviews; question guide (id, question, priority 1 to 3, purpose, tests HYP or OQ, follow-up heuristics); follow-up rules; sensitivities and do-not-say list; disclosure script id and text; consent terms and proposed attribution rule; escalation rules (objection, distress, confidential disclosure, Supervisor whisper or pause); time plan by block; close script; approval record. Template in formats-and-templates.md. Draws on `meetings`, `stakeholders`, `profiles` (internal use only, never quoted), `hypotheses`, `open_questions`, `approvals`.
-- **Interview debrief** (`interview_debrief`, 1 to 2 pages): positions by topic with EVD ids; reactions to options; surprises; contradictions with hypotheses and proposed hypothesis patches; proposed stakeholder patch (stance, reactions); documents promised and referrals; suggested follow-ups; question-guide coverage; Supervisor interventions received; what worked and what to change. Draws on `meetings.interview_record`, `meetings.notes.structured`, `meetings.live`, `meetings.debrief`, `evidence` with its `attribution`, `actions`.
-- **Weekly status note** (`status_note`, T2 to the client PM, one page): headline sentence on where the engagement stands against the workplan; progress this week (three to five bullets with activity ids); next week; decisions and inputs needed from the client, each with a date; risks and issues with RAG glyphs; interview tracker (held, scheduled, outstanding by priority); data requests outstanding with ages; upcoming milestones. Draws on `workplan.activities` and `.milestones`, `actions` (overdue computed), `open_questions[status=awaiting_client]`, `risks[scope=engagement]`, `meetings`, `deliverables.versions`.
-
-## Proposed schema additions
-
-- `deliverables.type`: add `decision_brief` for the Tier 0 five-to-eight-slide brief, which today can only be recorded as `executive_deck` at `tier: T0` or as `other`.
+- **Meeting plan** (`meeting_plan`) and **weekly status note** (`status_note`): structures in `references/formats-and-templates.md`; both render as notes.
+- **Interview debrief** (`interview_debrief`, 1 to 2 pages): positions by topic with EVD ids; reactions to options; surprises and contradictions with the hypotheses, with proposed patches; documents promised and referrals; follow-ups; question-guide coverage; Supervisor interventions. Draws on `meetings.interview_record`, `meetings.debrief`, `evidence` with its `attribution`, `actions`.
 
 Source: structures from ARCHITECTURE.md §7.5 and §4.1; ministerial-submission form from BENCHMARKS.md C1 (DWP template and "Working with Ministers"), C2 and C3; executive-summary and policy-note conventions from B11 (HKS) and B8 (World Bank); RIA structure from B1, B3, B4 and B5; business case from B6.

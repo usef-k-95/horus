@@ -8,4 +8,4 @@ the plugin, the meeting runtime and any future portal speak.
 
 __all__ = ["__version__", "SCHEMA_VERSION"]
 __version__ = "0.1.0"
-SCHEMA_VERSION = "0.2.0"
+SCHEMA_VERSION = "0.4.0"

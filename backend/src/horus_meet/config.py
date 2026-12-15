@@ -22,7 +22,7 @@ def _find_env_file(start: Path) -> Optional[Path]:
 
 @dataclass
 class Settings:
-    provider: str = "meetstream"
+    provider: str = "voice"
     meetstream_api_key: Optional[str] = None
     meetstream_api_base: str = "https://api.meetstream.ai/api/v1"
     public_base_url: Optional[str] = None
@@ -45,7 +45,7 @@ class Settings:
         if env_file:
             load_dotenv(env_file, override=False)
         return cls(
-            provider=os.getenv("HORUS_MEET_PROVIDER", "meetstream"),
+            provider=os.getenv("HORUS_MEET_PROVIDER") or "voice",
             meetstream_api_key=os.getenv("MEETSTREAM_API_KEY") or None,
             meetstream_api_base=os.getenv("MEETSTREAM_API_URL", "https://api.meetstream.ai/api/v1"),
             public_base_url=os.getenv("HORUS_MEET_PUBLIC_URL") or None,
@@ -63,14 +63,25 @@ class Settings:
             env_file=env_file,
         )
 
-    def missing_for_real_run(self) -> list[str]:
+    def missing_for_real_run(self, provider: Optional[str] = None) -> list[str]:
+        """What a real meeting on the given provider (default: the configured one) still needs."""
+        provider = provider or self.provider
         missing = []
-        if self.provider == "meetstream":
+        if provider == "voice":
+            from horus_voice.config import VoiceSettings
+
+            voice = VoiceSettings.load(self.env_file)
+            found = voice.missing_for_meeting() if voice.service_is_local else []
+            language_voice = voice.missing_voice("ar") if voice.service_is_local else None
+            if language_voice:
+                found.append(language_voice)
+            return [f"{name} ({fix})" for name, fix in found]
+        if provider == "meetstream":
             if not self.meetstream_api_key:
                 missing.append("MEETSTREAM_API_KEY")
             if not self.public_base_url:
                 missing.append("HORUS_MEET_PUBLIC_URL (public https URL of the tunnel to HORUS_MEET_LOCAL_PORT)")
-        elif self.provider == "recall":
+        elif provider == "recall":
             if not self.recall_api_key:
                 missing.append("RECALL_API_KEY")
             if self.recall_region not in RECALL_REGIONS:
@@ -78,7 +89,7 @@ class Settings:
             if not self.public_ws_url:
                 missing.append("HORUS_MEET_PUBLIC_WS_URL (tunnel URL for real-time events)")
         else:
-            missing.append(f"HORUS_MEET_PROVIDER must be meetstream or recall (got {self.provider!r})")
+            missing.append(f"HORUS_MEET_PROVIDER must be voice, meetstream or mock (got {provider!r})")
         if not self.elevenlabs_api_key:
             missing.append("ELEVENLABS_API_KEY")
         if not self.elevenlabs_voice_id:
@@ -87,9 +98,7 @@ class Settings:
 
     def redacted(self) -> dict:
         def mask(value: Optional[str]) -> str:
-            if not value:
-                return "(not set)"
-            return value[:3] + "…" + value[-2:] if len(value) > 6 else "set"
+            return "set" if value else "(not set)"  # no part of a key is ever shown
 
         return {
             "env_file": str(self.env_file) if self.env_file else "(none found)",

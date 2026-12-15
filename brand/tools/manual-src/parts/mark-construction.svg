@@ -1,0 +1,17 @@
+<!-- Construction of the mark. Units are those of horus-mark.svg; t = 8 units, the thickness of the brow bar.
+     Grid of t centred on the pupil (60, 62). Drawn once by hand from the kit file; the build checks the kit
+     still has this geometry. -->
+<svg class="dg" viewBox="-34 -10 190 146" role="img" aria-label="The mark on a grid of t, the thickness of the brow bar, with its measurements">
+<path class="dg-grid" d="M-12 6V126M-4 6V126M4 6V126M12 6V126M20 6V126M28 6V126M36 6V126M44 6V126M52 6V126M60 6V126M68 6V126M76 6V126M84 6V126M92 6V126M100 6V126M108 6V126M116 6V126M124 6V126M132 6V126M-12 6H132M-12 14H132M-12 22H132M-12 30H132M-12 38H132M-12 46H132M-12 54H132M-12 62H132M-12 70H132M-12 78H132M-12 86H132M-12 94H132M-12 102H132M-12 110H132M-12 118H132M-12 126H132"/>
+<path class="dg-axis" d="M60 2V130M-16 62H136"/>
+<use class="dg-mark" href="#kit-horus-mark" x="3" y="19" width="114" height="96"/>
+<path class="dg-dim" d="M10 32V-1M110 20V-1M10 1.5H110M8.4 3.1L11.6 -0.10000000000000009M108.4 3.1L111.6 -0.10000000000000009M112 22H127M112 30H127M124.5 18V34M122.9 23.6L126.1 20.4M122.9 31.6L126.1 28.4M16 22H-23M31 112H-23M-20.5 22V112M-22.1 23.6L-18.9 20.4M-22.1 113.6L-18.9 110.4M66 114V124M74 114V124M62 121.5H78M64.4 123.1L67.6 119.9M72.4 123.1L75.6 119.9"/>
+<path class="dg-lead" d="M103.6 55.3L118 46H129"/>
+<g class="dg-txt">
+<text x="60" y="-2.2" text-anchor="middle">12.5 t</text>
+<text x="129.5" y="27.6" text-anchor="start">t</text>
+<text x="70" y="129.6" text-anchor="middle">t</text>
+<text x="131" y="47.4" text-anchor="start">R 9 t</text>
+<text x="-23.5" y="67" text-anchor="middle" transform="rotate(-90 -23.5 67)">11.25 t</text>
+</g>
+</svg>

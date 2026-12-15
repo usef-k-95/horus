@@ -1,0 +1,14 @@
+<!-- Clear space: three times t on every side of the mark's ink box. -->
+<svg class="dg" viewBox="-34 -10 190 158" role="img" aria-label="Clear space around the mark: three times the thickness of the brow bar on every side">
+<path class="dg-band" fill-rule="evenodd" d="M-19.1 -2H139.1V136H-19.1ZM4.9 22V112H115.1V22Z"/>
+<rect class="dg-zone" x="-19.1" y="-2" width="158.2" height="138"/>
+<rect class="dg-ink" x="4.9" y="22" width="110.19999999999999" height="90"/>
+<use class="dg-mark" href="#kit-horus-mark" x="3" y="19" width="114" height="96"/>
+<path class="dg-dim" d="M4.9 67.0H-19.1M3.3000000000000003 68.6L6.5 65.4M-20.700000000000003 68.6L-17.5 65.4M115.1 67.0H139.1M113.5 68.6L116.69999999999999 65.4M137.5 68.6L140.7 65.4M60 22V-2M58.4 23.6L61.6 20.4M58.4 -0.3999999999999999L61.6 -3.6M60 112V136M58.4 113.6L61.6 110.4M58.4 137.6L61.6 134.4"/>
+<g class="dg-txt">
+<text x="-7.1000000000000005" y="64.0" text-anchor="middle">3 t</text>
+<text x="127.1" y="64.0" text-anchor="middle">3 t</text>
+<text x="63" y="11.4" text-anchor="start">3 t</text>
+<text x="63" y="125.4" text-anchor="start">3 t</text>
+</g>
+</svg>

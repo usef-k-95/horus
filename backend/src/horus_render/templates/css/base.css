@@ -1,0 +1,63 @@
+/* Horus render: base. Loaded after the brand kit's fonts.css and tokens.css.
+   Canvas units are CSS px on a 1920 by 1080 slide (prints at 1440 by 810 pt). */
+
+*,*::before,*::after{box-sizing:border-box}
+html,body,h1,h2,h3,h4,p,ol,ul,li,figure,figcaption,blockquote,table,th,td,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+table{border-collapse:collapse;border-spacing:0}
+th{font-weight:inherit;text-align:start}
+img,svg{display:block}
+i,em{font-style:normal}
+
+:root{
+  /* Every stack names only brand families, then a generic. A glyph missing from the kit falls to a
+     system face that the checks can see by name in the PDF. */
+  --f-sans:"Archivo","IBM Plex Sans Arabic","IBM Plex Mono",sans-serif;
+  --f-mono:"IBM Plex Mono","IBM Plex Sans Arabic","Archivo",monospace;
+  --f-text:var(--f-sans);
+  --f-display:var(--f-sans);
+  --f-label:var(--f-mono);
+}
+/* Arabic: titles in Alexandria, text in IBM Plex Sans Arabic, Latin runs and digits in Archivo. */
+:lang(ar){
+  --f-text:"Archivo","IBM Plex Sans Arabic","IBM Plex Mono",sans-serif;
+  --f-display:"Archivo","Alexandria","IBM Plex Sans Arabic",sans-serif;
+  --f-label:"Archivo","IBM Plex Sans Arabic","IBM Plex Mono",sans-serif;
+}
+body{
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  font-synthesis:none;font-kerning:normal;font-variant-ligatures:common-ligatures;
+}
+bdi.lat,bdi.num,bdi.code{unicode-bidi:isolate}
+.nobr{white-space:nowrap}   /* a record id or a range inside Arabic text: never split over two lines (richtext._unbroken) */
+bdi.code{font-family:var(--f-mono);font-size:.92em}
+strong{font-weight:600}
+
+/* markers: square for a step or milestone, diamond for the client's decision, square bullet */
+.mk{display:inline-block;width:16px;height:16px;background:var(--title);flex:none}
+.mk.gold{background:var(--accent)}
+.dm{display:inline-block;width:15px;height:15px;background:var(--accent);transform:rotate(45deg);flex:none}
+.sq{display:inline-block;width:13px;height:13px;background:var(--accent);flex:none}
+
+/* stance dots: fill and outline carry the position, size carries the weight */
+.dot{display:inline-block;border-radius:50%;flex:none;width:44px;height:44px;border:2px solid transparent}
+.dot.w1{width:22px;height:22px}.dot.w2{width:32px;height:32px}.dot.w3{width:44px;height:44px}.dot.w4{width:56px;height:56px}.dot.w5{width:68px;height:68px}
+.dot.st-supportive{background:var(--accent)}
+.dot.st-conditional{border-color:var(--accent);background:var(--accent-wash)}
+.dot.st-neutral{background:var(--rule-strong)}
+.dot.st-opposed{border-color:var(--negative);background:transparent}
+
+.tag{display:inline-block;font:500 16px/1 var(--f-mono);letter-spacing:.25em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-line);padding:7px 8px 6px 11px;white-space:nowrap}
+:lang(ar) .tag{font:500 17px/1.2 var(--f-label);padding:5px 12px 6px}
+
+.harvey{width:34px;height:34px;flex:none;color:var(--title)}
+
+/* a list of points with square gold bullets */
+.points{display:flex;flex-direction:column;gap:18px}
+.points li{position:relative;padding-inline-start:34px}
+.points li::before{content:"";position:absolute;inset-inline-start:0;top:.5em;width:12px;height:12px;background:var(--accent)}
+.points li strong{color:var(--title)}
+.points.small{gap:10px}
+.points.small li{padding-inline-start:28px}
+.points.small li::before{width:10px;height:10px;top:.52em}

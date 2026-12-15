@@ -1,0 +1,18 @@
+{% from "slides/_frame.html.j2" import frame, exhibit_box, item with context %}
+{% set s = v.s %}
+{% call frame(v, meta, 'lay-' ~ ('side' if s.panel and s.layout == 'side' else 'full')) %}
+    <div class="one">
+      {{ exhibit_box(s.exhibit, 's' ~ v.n ~ '-1') }}
+      {% if s.panel %}
+      <aside class="panel" data-fit="the takeaway panel">
+        <p class="panel-label">{{ (s.panel.label or L('takeaway'))|t }}</p>
+        {% if s.panel.figure %}
+        <p class="panel-figure"><b>{{ s.panel.figure.value|t }}</b><span>{{ s.panel.figure.label|t }}</span></p>
+        {% endif %}
+        <ul class="points">
+          {% for p in s.panel.points %}<li>{{ item(p) }}</li>{% endfor %}
+        </ul>
+      </aside>
+      {% endif %}
+    </div>
+{% endcall %}

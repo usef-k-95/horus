@@ -1,0 +1,33 @@
+{
+  "about": "Data for the example exhibits in the manual (section 08 and the slide in section 07). Illustrative figures for a fictional engagement, the same case the chart renderer's own examples use. The build draws each one in Arabic and in English: build_manual.py, chart().",
+  "npv": {
+    "type": "bar", "max": 4.6,
+    "bars": [
+      {"v": 1.9, "en": ["Option A", "Voluntary, with incentives"], "ar": ["البديل أ", "تطبيق اختياري بحوافز"]},
+      {"v": 4.2, "hi": true, "en": ["Option B", "Phased mandate"], "ar": ["البديل ب", "إلزام تدريجي"]},
+      {"v": 3.1, "en": ["Option C", "Full mandate from day one"], "ar": ["البديل ج", "إلزام كامل من اليوم الأول"]}
+    ],
+    "bracket": {"from": 2, "to": 1, "label": "+35%"}
+  },
+  "adoption": {
+    "type": "line", "years": [2026, 2027, 2028, 2029, 2030], "max": 100, "suffix": "%",
+    "series": [
+      {"v": [14, 16, 18, 20, 23], "ref": true, "en": "No mandate", "ar": "دون إلزام"},
+      {"v": [14, 19, 26, 32, 38], "tone": "n4", "en": "Option A", "ar": "البديل أ"},
+      {"v": [14, 55, 74, 85, 91], "tone": "n2", "en": "Option C", "ar": "البديل ج"},
+      {"v": [14, 27, 52, 71, 84], "hi": true, "en": "Option B", "ar": "البديل ب"}
+    ],
+    "start": {"en": "14% today", "ar": "14% اليوم"}
+  },
+  "bridge": {
+    "type": "waterfall", "max": 8.4,
+    "steps": [
+      {"v": 7.8, "total": true, "en": ["Benefits"], "ar": ["العوائد"]},
+      {"v": -1.3, "en": ["Platform and", "enforcement"], "ar": ["المنصة الحكومية", "والإنفاذ"]},
+      {"v": -1.2, "en": ["Firms:", "set-up"], "ar": ["المنشآت:", "التأسيس"]},
+      {"v": -0.7, "en": ["Firms:", "running"], "ar": ["المنشآت:", "التشغيل"]},
+      {"v": -0.4, "en": ["Support", "programme"], "ar": ["برنامج", "الدعم"]},
+      {"v": 4.2, "total": true, "hi": true, "en": ["Net present", "value"], "ar": ["صافي القيمة", "الحالية"]}
+    ]
+  }
+}

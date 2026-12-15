@@ -1,0 +1,53 @@
+{% import "docs/_blocks.html.j2" as B with context %}
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}" data-kind="note">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="horus-render {{ version }}">
+<title>{{ meta.title }}</title>
+<style>{{ fonts_css }}</style>
+<style>{{ tokens_css }}</style>
+<style>{{ css }}</style>
+</head>
+<body data-kind="note" data-numerals="{{ numerals }}" data-brand="{{ brand_families|join('|') }}">
+<main class="book" id="book"></main>
+<div id="flow">
+{{ builder.at("the note") }}
+<header class="note-head">
+  <p class="tk">{{ (meta.kicker or doc_type)|t }}</p>
+  <h1 class="dh1">{{ meta.title|t }}</h1>
+  {% if meta.to or meta.sender %}<p class="note-to">{% if meta.to %}<span>{{ L('to') }}: {{ meta.to|t }}</span>{% endif %}{% if meta.sender %}<span>{{ L('from') }}: {{ meta.sender|t }}</span>{% endif %}</p>{% endif %}
+</header>
+<p class="lead">{{ spec.lede|t }}</p>
+{% if spec.figures %}{{ B.figures(spec.figures) }}{% endif %}
+{# answer first, then the evidence that proves it, then the reasons: the exhibit sits under the lede,
+   so the first page carries the proof and the points flow on to the second #}
+{{ builder.at("the exhibit") }}
+{{ B.exhibit(spec.exhibit, mode='note') }}
+{% for blk in spec.blocks %}
+{{ builder.at("block " ~ loop.index ~ " (" ~ blk.heading ~ ")") }}
+<h3 class="nh">{{ blk.heading|t }}</h3>
+{% if blk.text %}{{ builder.prose(blk.text, true) }}{% endif %}
+{% for it in blk.items %}<p class="np" data-no="{{ builder.para() }}">{{ B.item(it) }}</p>{% endfor %}
+{% endfor %}
+{{ builder.at("the ask") }}
+<h2 class="dh2">{{ (spec.ask.title or L('what_we_ask'))|t }}</h2>
+{% if spec.ask.text %}<p class="ask-text">{{ spec.ask.text|t }}</p>{% endif %}
+<figure class="exh exh-table ask-table">
+<table class="xt">
+  <thead><tr><th>{{ L('item') }}</th><th>{{ L('who') }}</th><th class="n">{{ L('by') }}</th></tr></thead>
+  <tbody>{% for a in spec.ask.items %}<tr><td>{{ a.what|t }}</td><td>{{ (a.who or '')|t }}</td><td class="n">{{ (a.by or '')|t }}</td></tr>{% endfor %}</tbody>
+</table>
+</figure>
+{% if spec.ask.if_late %}<aside class="co co-risk"><span class="tk">{{ L('if_late') }}</span><p>{{ spec.ask.if_late|t }}</p></aside>{% endif %}
+{% if spec.sources %}
+<div class="note-src"><p class="tk">{{ L('sources') }}</p><ol class="refs">{% for r in spec.sources %}<li>{{ r|t }}</li>{% endfor %}</ol></div>
+{% endif %}
+{% if meta.illustrative %}<p class="col-ill">{{ L('illustrative_note') }}</p>{% endif %}
+</div>
+{{ B.sheet_template(meta, doc_type, (meta.kicker or doc_type) ~ ((' · ' ~ meta.date) if meta.date else '')) }}
+<script>{{ paginate_js }}</script>
+<script>{{ measure_js }}</script>
+</body>
+</html>

@@ -16,7 +16,15 @@ from mcp.server.mcpserver import MCPServer
 from .service import Service
 from .views import render
 
-mcp = MCPServer("horus-state", instructions="Horus engagement state. Read with status, get, list, search and view; write with create, update, link, import_document, register_version; approvals, gates and phases through their own tools. Pass your actor id on every write.")
+mcp = MCPServer(
+    "horus-state",
+    instructions=(
+        "Horus engagement state. Read with status, get, list, search and view; write with create, update, link, import_document, register_version; "
+        "approvals, gates and phases through their own tools; send an outbound email with send_email (or `horus send COM-…` in a shell). "
+        "The status view states the engagement's language and its autonomy levels: at auto or notify an action goes ahead and the state writes the audit record itself; "
+        "at approve or human it waits for the Supervisor. Pass your actor id on every write."
+    ),
+)
 _service: Optional[Service] = None
 
 
@@ -38,7 +46,7 @@ def _err(exc: Exception) -> str:
 
 @mcp.tool()
 def status(format: str = "brief") -> str:
-    """Resume summary: phase, pathway, gates, pending approvals, P1 questions, due actions, inbox, meetings ahead."""
+    """Resume summary: language and registers, autonomy, phase, pathway, gates, pending approvals, P1 questions, due actions, inbox, meetings ahead, the last checkpoint (with what it waits on and when it wakes)."""
     try:
         return render(service(), "status", {"format": format})
     except Exception as exc:
@@ -128,7 +136,7 @@ def register_version(deliverable_id: str, paths: dict, change_summary: str, qa: 
 
 @mcp.tool()
 def release_version(deliverable_id: str, v: int, sent_in: Optional[str] = None, actor: str = "principal") -> str:
-    """Mark a version supervisor_approved (or sent when sent_in names the communication). Enforces QA, review and approval rules."""
+    """Release a version: mark it supervisor_approved, or sent when sent_in names the communication (`horus send` does that itself for a deliverable it attaches). Quality rule 5 always applies: five audits passed and the review resolved. Where the release class is at auto or notify no approval is needed and an audit record is written; at approve or human an approved approval is required."""
     try:
         return _ok(service().release_version(deliverable_id, v, sent_in, actor=actor))
     except Exception as exc:
@@ -137,7 +145,7 @@ def release_version(deliverable_id: str, v: int, sent_in: Optional[str] = None, 
 
 @mcp.tool()
 def request_approval(target: dict, action_class: str, summary: str, risk_class: Optional[str] = None, actor: str = "principal") -> str:
-    """Create an approval request for a target {collection, id, version?}; returns not_required immediately when the autonomy level allows."""
+    """Ask for the Supervisor's decision on a target {collection, id, version?}. Needed only where the action class is at approve or human. At auto or notify it returns a not_required record at once (the audit trail), and the action may proceed; sending, releasing, passing a gate and joining a meeting write that record themselves, so there is no need to call this first."""
     try:
         return _ok(service().request_approval(target, action_class, summary, risk_class, actor=actor))
     except Exception as exc:
@@ -146,7 +154,7 @@ def request_approval(target: dict, action_class: str, summary: str, risk_class: 
 
 @mcp.tool()
 def decide_approval(approval_id: str, decision: str, note: Optional[str] = None, conditions: Optional[list[str]] = None, actor: str = "supervisor") -> str:
-    """Approve or reject a pending approval. Supervisor actors only."""
+    """Approve or reject a pending approval, or endorse or object to a not_required audit record. The Supervisor's decision: Supervisor actors only."""
     try:
         return _ok(service().decide_approval(approval_id, decision, note, conditions or [], actor=actor))
     except Exception as exc:
@@ -155,7 +163,7 @@ def decide_approval(approval_id: str, decision: str, note: Optional[str] = None,
 
 @mcp.tool()
 def set_gate(gate: str, status: str, decision_id: Optional[str] = None, override_reason: Optional[str] = None, actor: str = "principal") -> str:
-    """Gate transition (not_ready, ready, passed). Passing needs a confirmed gate decision and satisfied criteria, or an override reason."""
+    """Gate transition (not_ready, ready, passed). Passing needs a confirmed gate decision and satisfied criteria, or an override reason. Where gate_transition is at approve or human it also needs an approved approval; at auto or notify an audit record is written."""
     try:
         return _ok(service().set_gate(gate, status, decision_id, override_reason, actor=actor))
     except Exception as exc:
@@ -172,10 +180,34 @@ def set_phase(phase: str, override_reason: Optional[str] = None, actor: str = "p
 
 
 @mcp.tool()
-def checkpoint(done: list[str], decided: Optional[list[str]] = None, learned: Optional[list[str]] = None, next: Optional[list[str]] = None, blockers: Optional[list[str]] = None, actor: str = "principal") -> str:
-    """Write the session narrative that the next session resumes from."""
+def checkpoint(
+    done: list[str],
+    decided: Optional[list[str]] = None,
+    learned: Optional[list[str]] = None,
+    next: Optional[list[str]] = None,
+    blockers: Optional[list[str]] = None,
+    actor: str = "principal",
+    wake_at: Optional[str] = None,
+    waiting_on: Optional[list[str]] = None,
+) -> str:
+    """Write the session narrative that the next session resumes from. Optional: wake_at, the moment to resume this engagement (ISO 8601 with a UTC offset, for example 2026-12-14T09:00:00+02:00), and waiting_on, what the engagement is waiting for (for example "reply to COM-012", "meeting MTG-003", "the client's data file")."""
     try:
-        return _ok(service().checkpoint(done, decided or [], learned or [], next or [], blockers or [], actor=actor))
+        return _ok(service().checkpoint(done, decided or [], learned or [], next or [], blockers or [], actor=actor, wake_at=wake_at, waiting_on=waiting_on or []))
+    except Exception as exc:
+        return _err(exc)
+
+
+@mcp.tool()
+def send_email(communication_id: str, dry_run: bool = False, actor: str = "principal") -> str:
+    """Send an outbound email recorded in `communications` (the same as `horus send COM-…`). Where the email's action class is at auto or notify it is sent at once: no approval step, an audit record, a blind copy to the operator, then status sent with the Message-ID. Where the level is approve or human nothing is sent: request the approval and the Supervisor sends it. Recipients must be people recorded in the engagement; attachments are DOC ids, DEL ids (the PDF of a version that passed its audits) or files in the engagement folder. dry_run=true returns what would go out and anything that blocks it."""
+    from . import send as sending
+
+    try:
+        svc = service()
+        prepared = sending.prepare(svc, communication_id)
+        if dry_run:
+            return _ok({"sent": False, "dry_run": True, "id": prepared.id, "level": prepared.level, "action_class": prepared.action_class, "needs_approval": not prepared.direct, "problems": prepared.problems, "warnings": prepared.warnings, "preview": sending.render_preview(prepared, sending.from_line())})
+        return _ok(sending.send_direct(svc, prepared, actor=actor))
     except Exception as exc:
         return _err(exc)
 

@@ -1,0 +1,77 @@
+{
+ "groups": [
+  {
+   "title": "Start here",
+   "match": "README\\.md"
+  },
+  {
+   "title": "Marks",
+   "match": "assets/(horus-mark[\\w-]*|favicon)\\.svg"
+  },
+  {
+   "title": "Lockups and wordmarks",
+   "match": "assets/horus-(lockup|wordmark)[\\w-]*\\.svg"
+  },
+  {
+   "title": "The seal",
+   "match": "assets/horus-seal[\\w-]*\\.svg"
+  },
+  {
+   "title": "Tokens",
+   "match": "assets/tokens\\.css"
+  },
+  {
+   "title": "Fonts",
+   "match": "fonts/[\\w.-]+"
+  },
+  {
+   "title": "Specimens",
+   "match": "specimen/[\\w.-]+"
+  },
+  {
+   "title": "Tools and this manual",
+   "match": "(tools/[\\w.-]+|horus-brand-manual\\.html)"
+  }
+ ],
+ "files": {
+  "README.md": "The rulebook: positioning, colour, type, slide, mark and seal. Read first; this manual shows what it says.",
+  "assets/favicon.svg": "The mark in gold on an obsidian tile, for browser tabs and app icons. The tile has a corner radius of 24 in 128 units: the one rounded shape in the kit.",
+  "assets/horus-mark.svg": "The mark in <code>currentColor</code>: it takes the colour of the text around it.",
+  "assets/horus-mark-gold.svg": "The mark in gold. Primary form, on obsidian.",
+  "assets/horus-mark-ink.svg": "The mark in ink, for paper and light grounds.",
+  "assets/horus-mark-platinum.svg": "The mark in platinum, for one-colour work on dark grounds where gold is not available.",
+  "assets/horus-wordmark-en.svg": "HORUS in Archivo at 125 percent width, tracked, drawn as outlines, <code>currentColor</code>.",
+  "assets/horus-wordmark-ar.svg": "The Arabic wordmark, drawn as outlines, <code>currentColor</code>.",
+  "assets/horus-seal.svg": "The dial seal in <code>currentColor</code>.",
+  "assets/horus-seal-gold.svg": "The dial seal in gold, for obsidian.",
+  "assets/horus-seal-ink.svg": "The dial seal in ink, for paper.",
+  "assets/tokens.css": "Every colour, type and spacing token and the two themes, <code>.h-theme-obsidian</code> and <code>.h-theme-paper</code>. The single source: copy nothing from it by hand.",
+  "fonts/fonts.css": "The <code>@font-face</code> rules for all faces below, with their unicode ranges.",
+  "specimen/specimen.css": "The slide specimen's stylesheet: the reference for slide type and spacing in canvas pixels.",
+  "specimen/slide-ar.html": "One slide in Arabic, the reference for the frame.",
+  "specimen/slide-en.html": "The same slide in English.",
+  "specimen/slide-ar.png": "The Arabic specimen, rendered.",
+  "specimen/slide-en.png": "The English specimen, rendered.",
+  "tools/build_marks.py": "Draws the mark, the seal and the lockups from one geometry and writes the SVGs in <code>assets/</code>.",
+  "tools/build_manual.py": "Builds this manual from <code>tools/manual-src/</code>, inlining the fonts and the kit SVGs.",
+  "horus-brand-manual.html": "This file: one page, no external requests."
+ },
+ "patterns": {
+  "assets/horus-lockup-bilingual-on-dark\\.svg": "The signature lockup: mark, HORUS, hairline, Arabic wordmark. Left to right, for obsidian.",
+  "assets/horus-lockup-bilingual-on-light\\.svg": "The signature lockup in ink and deep gold, for paper.",
+  "assets/horus-lockup-bilingual-on-dark-rtl\\.svg": "The signature lockup mirrored for Arabic pages: the mark on the right, Arabic first. For obsidian.",
+  "assets/horus-lockup-bilingual-on-light-rtl\\.svg": "The mirrored signature lockup for paper.",
+  "assets/horus-lockup-en-on-dark\\.svg": "Mark and HORUS only, for English-only contexts on obsidian and small footers.",
+  "assets/horus-lockup-en-on-light\\.svg": "Mark and HORUS only, for paper.",
+  "assets/horus-lockup-ar-on-dark\\.svg": "Mark and Arabic wordmark, left to right, for obsidian.",
+  "assets/horus-lockup-ar-on-dark-rtl\\.svg": "Mark and Arabic wordmark, mark on the right, for Arabic obsidian pages and footers.",
+  "assets/horus-lockup-ar-on-light\\.svg": "Mark and Arabic wordmark, left to right, for paper.",
+  "assets/horus-lockup-ar-on-light-rtl\\.svg": "Mark and Arabic wordmark, mark on the right, for Arabic documents.",
+  "fonts/archivo-latin-var\\.woff2": "Archivo, variable weight 100 to 900 and width 62 to 125 percent: titles, text and numerals.",
+  "fonts/archivo-latin-ext-var\\.woff2": "The same variable face for the Latin Extended range.",
+  "fonts/ibm-plex-mono-latin-\\d+\\.woff2": "IBM Plex Mono: labels, sources and data.",
+  "fonts/ibm-plex-sans-arabic-arabic-\\d+\\.woff2": "IBM Plex Sans Arabic: Arabic text and labels.",
+  "fonts/alexandria-arabic-var\\.woff2": "Alexandria, variable weight: Arabic titles.",
+  "fonts/OFL-[\\w-]+\\.txt": "The licence of the face (SIL Open Font License). Keep it with the font."
+ }
+}

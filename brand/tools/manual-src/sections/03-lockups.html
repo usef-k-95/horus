@@ -1,0 +1,94 @@
+<section class="sec" id="lockups" aria-labelledby="lockups-t">
+  <p class="kicker">03 · Lockups</p>
+  <h2 class="sec-title" id="lockups-t">The bilingual lockup is the signature; the others serve one language or one direction</h2>
+  <p class="lede">Mark, <span class="mono">HORUS</span>, rule, <span lang="ar">حورس</span>. The two names are equals, each in its own script, and neither is a translation set small beneath the other. The lettering is outlined in the files, so a lockup renders the same wherever it lands.</p>
+
+  <figure class="fig block">
+    <div class="plate ground lk-hero">
+      <svg class="dg" viewBox="-6 16 655.6 152" role="img" aria-label="The bilingual lockup with its four parts named">
+        <use href="#kit-horus-lockup-bilingual-on-dark" x="-6" y="16" width="655.6" height="102"/>
+        <path class="dg-dim" d="M0 136H110.2M0 131V141M110.2 131V141M147.8 136H408.8M147.8 131V141M408.8 131V141M483.6 136H643.6M483.6 131V141M643.6 131V141M451.8 124V141"/>
+        <g class="lk-txt"><text x="55.1" y="158" text-anchor="middle">MARK</text><text x="278.3" y="158" text-anchor="middle">WORDMARK, WHITE</text><text x="451.8" y="158" text-anchor="middle">RULE</text><text x="563.6" y="158" text-anchor="middle">ARABIC WORDMARK, GOLD</text></g>
+      </svg>
+    </div>
+    <figcaption><b>FIG 3.1</b>The signature form. <code>horus-lockup-bilingual-on-dark.svg</code>. The Latin wordmark is Archivo at 125 percent width, in capitals, tracked; the Arabic wordmark is Alexandria 700. On obsidian the Latin name is white and the Arabic name gold; on paper both are ink and the mark stays gold.</figcaption>
+  </figure>
+
+  <div class="block">
+    <h3>The five arrangements</h3>
+    <p>Each exists for obsidian and for paper. The files whose names end in <code>-rtl</code> put the mark on the right, where an Arabic line begins.</p>
+    <div class="lk-list">
+      <div class="lk-row">
+        <div class="lk-name"><span class="label gold">Bilingual</span><p>The signature. Covers, the website header, letterheads and email signatures, in layouts that run left to right.</p></div>
+        <div class="plate ground">{{kit horus-lockup-bilingual-on-dark}}</div>
+        <div class="plate paper">{{kit horus-lockup-bilingual-on-light}}</div>
+      </div>
+      <div class="lk-row">
+        <div class="lk-name"><span class="label gold">Bilingual, right to left</span><p>The same places in Arabic layouts. From the right it reads mark, <span lang="ar">حورس</span>, rule, <span class="mono">HORUS</span>.</p></div>
+        <div class="plate ground">{{kit horus-lockup-bilingual-on-dark-rtl}}</div>
+        <div class="plate paper">{{kit horus-lockup-bilingual-on-light-rtl}}</div>
+      </div>
+      <div class="lk-row">
+        <div class="lk-name"><span class="label">English</span><p>Small sizes in English layouts, where the bilingual form would be too long to stay legible: slide and page footers, product headers.</p></div>
+        <div class="plate ground">{{kit horus-lockup-en-on-dark}}</div>
+        <div class="plate paper">{{kit horus-lockup-en-on-light}}</div>
+      </div>
+      <div class="lk-row">
+        <div class="lk-name"><span class="label">Arabic, right to left</span><p>Small sizes in Arabic layouts: slide and page footers, product headers. The default footer lockup, since Arabic is the default language.</p></div>
+        <div class="plate ground">{{kit horus-lockup-ar-on-dark-rtl}}</div>
+        <div class="plate paper">{{kit horus-lockup-ar-on-light-rtl}}</div>
+      </div>
+      <div class="lk-row">
+        <div class="lk-name"><span class="label">Arabic, left to right</span><p>The Arabic name inside a layout that runs left to right, for example an English page addressed to Arabic readers. Rare.</p></div>
+        <div class="plate ground">{{kit horus-lockup-ar-on-dark}}</div>
+        <div class="plate paper">{{kit horus-lockup-ar-on-light}}</div>
+      </div>
+    </div>
+    <p class="cap"><b>FIG 3.2</b>All ten lockup files at one height, on their own grounds. Clear space is the mark's: 3 t on every side. The smallest lockup is 22 pixels high on the slide canvas, which keeps the mark above its 18 pixel minimum.</p>
+  </div>
+
+  <div class="block">
+    <h3>Which one, where</h3>
+    <div class="scroll-x">
+    <table class="spec">
+      <thead><tr><th>Surface</th><th>Arabic layout, the default</th><th>English layout</th></tr></thead>
+      <tbody>
+        <tr><th>Cover, closing page</th><td>Bilingual, right to left, at the top right</td><td>Bilingual, at the top left</td></tr>
+        <tr><th>Slide and page footer</th><td>Arabic, right to left, at the start of the footer</td><td>English, at the start of the footer</td></tr>
+        <tr><th>Website header</th><td>Bilingual, right to left</td><td>Bilingual</td></tr>
+        <tr><th>Letter, email signature</th><td>Bilingual, right to left</td><td>Bilingual</td></tr>
+        <tr><th>On paper</th><td colspan="2">The <code>-on-light</code> file of the same arrangement. Never the dark file on white, never the light file on obsidian.</td></tr>
+        <tr><th>Browser tab, app icon, avatar</th><td colspan="2">The favicon tile. Never a lockup: at these sizes only the mark survives.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="block cols c2">
+    <div>
+      <h3>Wordmarks</h3>
+      <p>The two names alone, outlined, in <code>currentColor</code>. For the rare place where the mark is set apart from the name: a cover whose dial already carries the mark, a wide header. They take the lockup's colours: white and gold on obsidian, ink on paper. No descriptor line goes under either.</p>
+      <figure class="fig">
+        <div class="plate ground wm">{{kit horus-wordmark-en class="wm-en"}}{{kit horus-wordmark-ar class="wm-ar"}}</div>
+        <div class="plate paper wm">{{kit horus-wordmark-en class="wm-en"}}{{kit horus-wordmark-ar class="wm-ar"}}</div>
+        <figcaption><b>FIG 3.3</b><code>horus-wordmark-en.svg</code>, <code>horus-wordmark-ar.svg</code>. The wordmark is a drawing. It is never typed in a font, not even in Archivo.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <h3>Favicon</h3>
+      <p>The gold mark on an obsidian tile, for browser tabs, app icons and avatars. The tile is square like everything else in the system; platforms that round their icons do it themselves.</p>
+      <figure class="fig">
+        <div class="plate fav">
+          <div class="fav-tab" aria-hidden="true">{{kit favicon aria-hidden="true"}}<span>Horus</span><i></i></div>
+          <div class="fav-row">
+            <div>{{kit favicon style="width:96px"}}<span>96 px</span></div>
+            <div>{{kit favicon style="width:48px"}}<span>48</span></div>
+            <div>{{kit favicon style="width:32px"}}<span>32</span></div>
+            <div>{{kit favicon style="width:16px"}}<span>16</span></div>
+          </div>
+        </div>
+        <figcaption><b>FIG 3.4</b><code>favicon.svg</code>, at real sizes and in a browser tab.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

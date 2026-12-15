@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 19 114 96" role="img" aria-label="Horus">
+  <polygon points="10,30 18,22 110,22 110,30" fill="currentColor"/>
+  <path d="M10 62 A72 72 0 0 1 110 62 A72 72 0 0 1 10 62 Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="12"/>
+  <circle cx="60" cy="62" r="15.5" fill="none" stroke="currentColor" stroke-width="5"/>
+  <circle cx="60" cy="62" r="6.5" fill="currentColor"/>
+  <polygon points="66,79 74,79 74,112 66,104" fill="currentColor"/>
+  <polygon points="19.5,70.2 28.5,73.6 42.5,112 33.5,112" fill="currentColor"/>
+</svg>

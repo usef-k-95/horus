@@ -30,18 +30,19 @@ Options are records of kind `delivery_intervention`, each attached to the bottle
 
 ## Appraisal method
 
-Appraisal kind `delivery_intervention`, `pathway: transformation_delivery`.
+Appraisal kind `delivery_intervention`, `pathway: transformation_delivery`; method in `../appraisal/delivery-intervention.md`.
 
-- Standards applied: Barber's delivery method (Deliverology, 2011; How to Run a Government, 2015) as the method reference; `OECD-DAC-2019` criteria for the evaluation design; `HMT-Green-Book-2026` for cost conventions where interventions need spending; the five disciplines (McKinsey Center for Government, 2018) for the readiness assessment.
+- Required on every option, at the depth `proportionality_level` sets: cost-benefit (or cost-effectiveness), distributional, sensitivity and impact simulation (`../appraisal-standard.md`, `../impact-simulation.md`); gaps are recorded as the standard says.
+- Standards applied: Barber's delivery method (Deliverology, 2011; How to Run a Government, 2015) as the method reference; `OECD-DAC-2019` criteria and `HMT-Magenta-Book-2026` for the evaluation design; `HMT-Green-Book-2026` for cost conventions where interventions need spending; the five disciplines (McKinsey Center for Government, 2018) for the readiness assessment.
 - Methodology: `cea` (cost per unit of trajectory gain) with `mixed` where effort and feasibility are rated; `proportionality_level` usually `standard`.
-- Toolkit modules: `trajectories` for baseline, target and intervention series; `cea` for cost per unit of gain; `scenarios` for downside and delayed-effect cases; `montecarlo` where contribution ranges are wide; `report` for trajectory charts and the intervention comparison.
+- Toolkit: the trajectories are the impact simulation, in one specification (`../appraisal/model-specification.md`): the indicator as an `outcomes` entry driven by a `stock_flow` or `adoption` component under each intervention and the counterfactual (the `scenarios` functions for a single series); cost lines for effort; cost per unit of gain from the cost-effectiveness table; Monte Carlo for the probability of reaching the target by the target year.
 - Method-specific block, required: `delivery {trajectory {baseline_series, target_series, intervention_series}, bottlenecks_addressed[], effort, dependencies[]}`.
 - Impact dimensions typically assessed: the programme's outcome dimension (for example `health_and_safety`, `economic_output`, `employment`), `fiscal_cost`, `administrative_feasibility`, `political_feasibility`, `distributional_equity` (which regions or groups gain first), `digital_and_data`.
 - Common blocks: `baseline` (the time series), `impacts[]`, `distributional`, `feasibility`, `sensitivity` on contribution and lag assumptions, `risks` with `early_warning` tied to trajectory variance, `monitoring` with the stocktake indicators and cadence.
 
 ## Stakeholder emphasis
 
-The principal who must chair stocktakes (decision_role `decide`; the feasibility of routines depends on their time); the responsible ministers and programme owners (`agree`, `perform`); front-line units and intermediaries whose behaviour must change (`perform`; interviewed, not only surveyed); data owners; the finance ministry for funding release and incentives; professional bodies and unions where front-line practice changes; citizens as the outcome's beneficiaries. Reaction matrices are built for the delivery actors as much as for the political level, because interventions fail at the link that resists.
+The principal who must chair stocktakes (decision_role `decide`; the feasibility of routines depends on their time); the responsible ministers and programme owners (`agree`, `perform`); front-line units and intermediaries whose behaviour must change (`perform`; interviewed, not only surveyed); data owners; the finance ministry for funding release and incentives; professional bodies and unions where front-line practice changes; citizens as the outcome's beneficiaries. Reaction matrices are built for the delivery actors as much as for the political level, because interventions fail at the link that resists. Scan and consultation rules: `horus-method/references/stakeholder-scan-and-consultation.md`; the appraisal's distributional groups are the scan's affected groups.
 
 ## Core Tier-2 deliverables and structures
 
@@ -78,6 +79,7 @@ BENCHMARKS.md A1 (McKinsey five disciplines of government transformation), A3 (e
 - Dashboards full of indicators nobody owns, with no variance rule that triggers action.
 - Treating a design failure as a delivery failure; if the chain is sound and the outcome still fails, revisit the classification at AP2.
 - Capability treated as headcount rather than incentives, data and skills at the weak link.
+- Gains claimed against the indicator's rise rather than against the counterfactual; the effect is the gap between the intervention and baseline series.
 
 ## Proposed schema additions
 

@@ -1,0 +1,30 @@
+{% from "slides/_frame.html.j2" import frame with context %}
+{% set s = v.s %}
+{% call frame(v, meta) %}
+    <div class="rk rk-{{ s.risks|length }}">
+      <div class="rk-plot">
+        <p class="rk-y"><span>{{ L('likelihood') }}</span></p>
+        <div class="rk-grid">
+          {% for row in range(5, 0, -1) %}{% for col in range(1, 6) %}
+          {% set score = row * col %}
+          <div class="rk-cell {{ 'hi' if score >= 15 else 'mid' if score >= 8 else 'lo' }}">
+            {% for r in s.risks %}{% if r.likelihood == row and r.impact == col %}<b class="rk-mark">{{ loop.index|num }}</b>{% endif %}{% endfor %}
+          </div>
+          {% endfor %}{% endfor %}
+        </div>
+        <p class="rk-x"><span>{{ L('low') }}</span><span class="rk-axis">{{ L('impact') }}</span><span>{{ L('high') }}</span></p>
+      </div>
+      <ol class="rk-list">
+        {% for r in s.risks %}
+        <li class="{{ 'hi' if r.likelihood * r.impact >= 15 else '' }}">
+          <b class="rk-mark">{{ loop.index|num }}</b>
+          <div>
+            <p class="rk-title">{{ r.title|t }}</p>
+            {% if r.mitigation %}<p class="rk-mit"><span>{{ L('mitigation') }}:</span> {{ r.mitigation|t }}</p>{% endif %}
+          </div>
+          <span class="rk-owner">{% if r.owner %}{{ r.owner|t }}{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+{% endcall %}

@@ -1,0 +1,29 @@
+{
+  "box": "std",
+  "slide": {
+    "en": {"eyebrow": "04 · Options appraisal", "title": "The phased mandate creates the most value for society: EGP 4.2 billion over ten years, twice the voluntary route"},
+    "ar": {"eyebrow": "04 · تقييم البدائل", "title": "الإلزام التدريجي يحقق أعلى قيمة للمجتمع: 4.2 مليار جنيه في عشر سنوات، ضعف المسار الاختياري"}
+  },
+  "en": {
+    "type": "bar",
+    "title": "Net present social value by option against the counterfactual",
+    "unit": "EGP billion, 2027 to 2036, 2026 prices",
+    "categories": ["Option A: voluntary with incentives", "Option B: phased mandate", "Option C: full mandate from day one"],
+    "series": [{"name": "Net present social value", "values": [2.1, 4.2, -1.5]}],
+    "highlight": "Option B: phased mandate",
+    "annotations": [{"type": "bracket", "from": "Option A: voluntary with incentives", "to": "Option B: phased mandate", "label": "auto:pct"}],
+    "source": "Horus cost-benefit model, central case; recovered VAT is a transfer and is reported as the fiscal impact. Illustrative figures.",
+    "notes": ["Discounted at 10 per cent a year, the central rate; sensitivity on the next page."]
+  },
+  "ar": {
+    "type": "bar",
+    "title": "صافي القيمة الاجتماعية الحالية لكل بديل مقارنةً بالوضع المرجعي",
+    "unit": "مليار جنيه، 2027 إلى 2036، بأسعار 2026",
+    "categories": ["البديل أ: تطبيق اختياري بحوافز", "البديل ب: إلزام تدريجي", "البديل ج: إلزام كامل من اليوم الأول"],
+    "series": [{"name": "صافي القيمة الاجتماعية الحالية", "values": [2.1, 4.2, -1.5]}],
+    "highlight": "البديل ب: إلزام تدريجي",
+    "annotations": [{"type": "bracket", "from": "البديل أ: تطبيق اختياري بحوافز", "to": "البديل ب: إلزام تدريجي", "label": "auto:pct"}],
+    "source": "نموذج حورس لتحليل التكلفة والعائد، الحالة الأساسية؛ ضريبة القيمة المضافة المستردة تحويل يُعرض ضمن الأثر المالي. أرقام توضيحية.",
+    "notes": ["بمعدل خصم 10% سنويًا، وهو المعدل الأساسي؛ تحليل الحساسية في الصفحة التالية."]
+  }
+}

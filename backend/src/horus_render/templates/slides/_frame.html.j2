@@ -1,0 +1,60 @@
+{# The frame every body slide shares: eyebrow, storyline tracker, action title, content zone, footer. #}
+{% macro src(text) -%}
+{%- set known = ['source:', 'sources:', 'note:', 'المصدر:', 'المصادر:', 'ملاحظة:'] -%}
+{%- set low = (text|string)|lower -%}
+{%- set ns = namespace(has=false) -%}
+{%- for k in known %}{% if low.startswith(k) %}{% set ns.has = true %}{% endif %}{% endfor -%}
+{%- if not ns.has %}{{ L('source') }}: {% endif %}{{ text|t }}
+{%- endmacro %}
+
+{% macro footer(v, meta) %}
+  <footer class="foot">
+    <img class="lockup" src="{{ lockup(v.theme) }}" alt="{{ L('horus') }}">
+    <span class="src" data-fit="the source line">{% if v.source %}{{ src(v.source) }}{% endif %}</span>
+    {% if meta.classification %}<span class="conf">{{ meta.classification }}</span>{% endif %}
+    <span class="pg">{{ v.n|num }}</span>
+  </footer>
+{% endmacro %}
+
+{% macro frame(v, meta, cls='') %}
+<section class="slide s-{{ v.type|replace('_', '-') }} h-theme-{{ v.theme }}{% if cls %} {{ cls }}{% endif %}" data-n="{{ v.n }}" data-page="{{ v.n }}" data-type="{{ v.type }}" lang="{{ lang }}" dir="{{ dir }}">
+  <div class="eyebrow">
+    {%- if v.backup -%}
+      <span>{{ L('backup') if v.s.backup else L('appendix') }}</span>{% if v.section and v.section != L('appendix') %}<i>·</i><span>{{ v.section|t }}</span>{% endif %}
+    {%- else -%}
+      {% if v.section_no %}<b>{{ v.section_no|two }}</b><i>·</i>{% endif %}<span>{{ (v.section or meta.short_title)|t }}</span>
+    {%- endif -%}
+  </div>
+  <div class="top-end">
+    {% if v.tracker %}<ol class="tracker" aria-hidden="true">{% for state in v.tracker %}<li{% if state %} class="{{ state }}"{% endif %}></li>{% endfor %}</ol>{% endif %}
+    {% if v.tag %}<span class="tag">{{ v.tag|t }}</span>{% endif %}
+    <span class="stamp">{{ meta.status }}</span>
+  </div>
+  <h1 class="title" data-fit="the title">{{ v.title|t }}</h1>
+  <div class="content" data-fit="the content zone">
+{{ caller() }}
+    {% if v.takeaway %}<p class="takeaway"><span>{{ v.takeaway|t }}</span></p>{% endif %}
+  </div>
+  {{ footer(v, meta) }}
+</section>
+{% endmacro %}
+
+{# One exhibit with its heading; the source goes under it only when the slide carries several. #}
+{% macro exhibit_box(ex, slot, show_source=false) %}
+<figure class="exh exh-{{ ex.get('type', 'none') }}">
+  {% if ex.get('title') or ex.get('unit') %}
+  <figcaption class="exh-head">
+    {% if ex.get('title') %}<span class="exh-title">{{ ex.get('title')|t }}</span>{% endif %}
+    {% if ex.get('unit') %}<span class="exh-unit">{{ ex.get('unit')|t }}</span>{% endif %}
+  </figcaption>
+  {% endif %}
+  <div class="exh-body">{{ exhibit(ex, slot) }}</div>
+  {% set notes = ex.get('notes') %}
+  {% if notes %}<p class="exh-notes">{% if notes is string %}{{ notes|t }}{% else %}{% for line in notes %}{{ line|t }}{% if not loop.last %} {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+  {% if show_source and ex.get('source') %}<p class="exh-source">{{ src(ex.get('source')) }}</p>{% endif %}
+</figure>
+{% endmacro %}
+
+{% macro item(it) -%}
+{% if it.lead %}<strong>{{ it.lead|t }}</strong>{% endif %}{% if it.lead and it.text %} {% endif %}{% if it.text %}{{ it.text|t }}{% endif %}
+{%- endmacro %}

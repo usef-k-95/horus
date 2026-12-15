@@ -1,0 +1,35 @@
+/* Exhibits shared by slides, documents and notes: chart slots, tables, framed images. */
+
+.chart-slot{flex:1 1 0;min-width:0;min-height:0;position:relative;align-self:stretch}
+.chart-slot.filled>svg{position:absolute;inset:0;width:100%;height:100%}
+.chart-slot.missing,.chart-flow.missing{display:flex;align-items:center;justify-content:center;border:1px dashed var(--negative);color:var(--negative);font:500 22px/1.3 var(--f-label);min-height:200px}
+.chart-flow>svg{width:100%;height:auto}
+
+/* exhibit table: mono column heads, hairlines, the row label in the first column */
+.xt{width:100%;align-self:flex-start;font-variant-numeric:tabular-nums lining-nums}
+.xt thead th{font:500 17px/1.3 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--label);padding:0 18px 14px 0;border-bottom:1px solid var(--rule-strong);vertical-align:bottom}
+:lang(ar) .xt thead th{font:500 20px/1.45 var(--f-label)}
+.xt tbody th,.xt tbody td{padding:15px 18px 15px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-size:22px;line-height:1.36}
+[dir=rtl] .xt thead th,[dir=rtl] .xt tbody th,[dir=rtl] .xt tbody td{padding-right:0;padding-left:18px}
+.xt tbody th{color:var(--title);font-weight:500}
+.xt td.n,.xt th.n{text-align:end}
+.xt td .harvey,.xt th .harvey{display:inline-block;vertical-align:-9px;margin-inline-end:10px}
+.xt tr.hl th,.xt tr.hl td{background:var(--accent-wash);color:var(--title)}
+.xt tr.hl th{box-shadow:inset 3px 0 0 var(--accent)}
+[dir=rtl] .xt tr.hl th{box-shadow:inset -3px 0 0 var(--accent)}
+.xt td.hl{background:var(--accent-wash);color:var(--title)}
+.xt th.hl{color:var(--accent)}
+.xt tr.hl th:first-child,.xt tr.hl td:first-child{padding-inline-start:14px}
+.xt tr.total th,.xt tr.total td{border-top:1px solid var(--rule-strong);border-bottom:0;font-weight:600;color:var(--title)}
+.xt-compact tbody th,.xt-compact tbody td{font-size:19px;padding-top:9px;padding-bottom:9px}
+.tone-positive{color:var(--positive)}
+.tone-negative{color:var(--negative)}
+
+/* a screenshot or figure, optionally in a window frame, with numbered gold callouts */
+.shot{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;border:1px solid var(--rule)}
+.shot-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--panel-raised);font:400 16px/1 var(--f-mono);color:var(--label)}
+.shot-bar i{width:9px;height:9px;border-radius:50%;background:var(--rule-strong)}
+.shot-bar>span{margin-inline-start:10px}
+.shot-img{position:relative;flex:1;min-height:0;display:flex}
+.shot-img img{width:100%;height:100%;object-fit:contain;object-position:center}
+.callout{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--accent);color:var(--h-obsidian);font:600 19px/38px var(--f-mono);text-align:center;border:2px solid var(--h-obsidian)}

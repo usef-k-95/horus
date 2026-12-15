@@ -20,4 +20,6 @@ fi
 copy="$(installed_copy)"
 if [ -n "$copy" ] && diff -rq -x .DS_Store -x __pycache__ "$copy" "$REPO/plugin" >/dev/null 2>&1; then ok "installed copy matches the repository"; else warn "the installed copy still differs from the repository"; fi
 "$CL" plugin list 2>/dev/null | grep -A3 "horus@horus-local" | sed 's/^/  /'
+made="$(make_launchers)"
+[ -n "$made" ] && ok "new ~/Horus commands: $made"
 say "Done. New Claude Code sessions will have Horus. Restart any session that is already open."

@@ -4,6 +4,8 @@ How Horus appraises programme and service concepts: the outcomes they are meant 
 
 When Horus uses this: programme and service design pathway, phase P4, appraisal kind `service_concept`; also for the citizen-facing component of another pathway's option (a licensing portal, a compliance support service, a benefit redesign).
 
+The four analyses and proportionality of `../appraisal-standard.md` apply: take-up and cost per outcome are simulated in one model (an `adoption` component feeding cost lines, `model-specification.md`), cost-effectiveness stands in for cost-benefit where outcomes cannot be valued, and equity is the distributional analysis.
+
 ## What is being appraised
 
 Options of kind `service_concept`: an eligibility rule, a benefit or service offer, delivery channels (digital, assisted digital, face to face, intermediaries), the behavioural design (defaults, reminders, simplification) and the operating model behind them, plus packages and channel variants. Each concept carries a `mechanism` (theory of change) whose outcomes are the thing appraised. The baseline is the current service or its absence, with its take-up, cost to serve and outcomes from the `user_and_service_research` analysis.
@@ -22,7 +24,7 @@ Build the cost to serve bottom-up: fixed costs (platform, management, premises),
 
 ## Equity
 
-Who the concept reaches and who it misses. Use `distribution.incidence` with one `distribution.Group(name, population, income_share, cost_per_unit, benefit_per_unit)` per segment (income, gender, region, disability, language, digital access) to show the share of benefits each segment receives against its share of need, and read the `verdict` (progressive, broadly proportional, regressive) as a prompt, not a conclusion. Then answer the design questions: does the eligibility rule exclude a group the objective targets; does the channel mix exclude the digitally excluded or those without identity documents; does the behavioural design rely on a resource (time, literacy, a smartphone) the target group lacks; what assisted route exists. Record in `service.equity_assessment` and in `distributional` with the `equity_note`.
+Who the concept reaches and who it misses. In a model specification, make the segments the `groups` and read the run's incidence; for a quick read, use `distribution.incidence` with one `distribution.Group(name, population, income_share, cost_per_unit, benefit_per_unit)` per segment (income, gender, region, disability, language, digital access) to show the share of benefits each segment receives against its share of need, and read the `verdict` (progressive, broadly proportional, regressive) as a prompt, not a conclusion. Then answer the design questions: does the eligibility rule exclude a group the objective targets; does the channel mix exclude the digitally excluded or those without identity documents; does the behavioural design rely on a resource (time, literacy, a smartphone) the target group lacks; what assisted route exists. Record in `service.equity_assessment` and in `distributional` with the `equity_note`.
 
 ## Pilot and evaluation design
 
@@ -43,4 +45,4 @@ As for every appraisal: `baseline`; `impacts`; `summary` (cost per outcome and, 
 
 Take-up assumed at 100 per cent or at the headline figure of a programme with a different channel mix; cost per case reported as cost per outcome; digital-only channels appraised without the cost and reach of the assisted route; equity read from the toolkit verdict without the design questions; a pilot with no comparison group, no decision criteria and a sample too small to detect the effect; evaluation designed after launch so no baseline exists; outcomes measured only for those who completed.
 
-Source: HM Treasury, The Magenta Book: Central Government guidance on evaluation (2020); OECD, Tools and Ethics for Applied Behavioural Insights: The BASIC Toolkit (2019); Behavioural Insights Team, EAST: Four simple ways to apply behavioural insights (2014); UK Government Digital Service, Service Standard; Government Outcomes Lab (Blavatnik School of Government) resources on outcomes-based commissioning.
+Source: HM Treasury and Evaluation Task Force, Magenta Book: Central Government guidance on evaluation (May 2026), including its test and learn guidance; OECD, Tools and Ethics for Applied Behavioural Insights: The BASIC Toolkit (2019); Behavioural Insights Team, EAST: Four simple ways to apply behavioural insights (2014); UK Government Digital Service, Service Standard; Government Outcomes Lab (Blavatnik School of Government) resources on outcomes-based commissioning.

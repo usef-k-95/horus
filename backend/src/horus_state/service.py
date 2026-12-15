@@ -13,12 +13,15 @@ from typing import Any, Iterable, Optional
 
 from . import SCHEMA_VERSION
 from .gates import all_checklists, compute_checklist
+from .language import language_block, primary_of, switch_language
 from .models import COLLECTIONS, PREFIXES, SINGLETONS, model_for
 from .models.common import SERVER_FIELDS
 from .models.enums import ActionClass, ApprovalStatus, AutonomyLevel, EventOp, Gate, Phase
 from .models.records import (
+    AUTONOMY_PROFILES,
     DEFAULT_AUTONOMY,
     SHADOW_AUTONOMY,
+    SUPERVISED_AUTONOMY,
     Approval,
     ApprovalTarget,
     CheckpointBody,
@@ -31,6 +34,7 @@ from .models.records import (
     QAResult,
     ReviewResult,
     Team,
+    profile_for_levels,
 )
 from .rules import (
     ALLOWED_RELS,
@@ -99,14 +103,28 @@ class Service:
         *,
         pathway_primary: Optional[str] = None,
         supervisors: Iterable[str] = (),
-        languages: Iterable[str] = ("en",),
+        languages: Optional[Iterable[str]] = None,
         currency: str = "USD",
         price_base_year: Optional[int] = None,
         received: Optional[str] = None,
         policy_domain: Iterable[str] = (),
+        language: Optional[str] = None,
+        spoken_variety: Optional[str] = None,
+        numerals: Optional[str] = None,
     ) -> dict:
+        """Create the engagement. The language switch: `language` ("ar" or "en") when given; otherwise the first of
+        `languages` when that is given; otherwise Arabic, the default for new engagements."""
         if self.store.initialised:
             raise StoreError(f"an engagement already exists at {self.store.root}")
+        if language is not None and language not in ("ar", "en"):
+            raise ValueError(f"language must be ar or en, not {language!r}")
+        listed = [str(x) for x in (languages or []) if x]
+        primary = language or (primary_of(listed[0]) if listed else "ar")
+        block: dict = {"primary": primary}
+        if spoken_variety:
+            block["spoken_variety"] = spoken_variety
+        if numerals:
+            block["numerals"] = numerals
         self.store.scaffold()
         now = utcnow()
         eng = Engagement(
@@ -122,7 +140,8 @@ class Service:
             client=Client(**client),
             policy_domain=list(policy_domain),
             pathway=PathwayInfo(primary=pathway_primary) if pathway_primary else PathwayInfo(),
-            languages=list(languages),
+            languages=listed,
+            settings={"language": block},
             currency=currency,
             price_base_year=price_base_year or now.year,
             team=Team(supervisors=list(supervisors)),
@@ -228,7 +247,7 @@ class Service:
         prepared = self._prepare(collection, data, previous=None, actor=actor)
         self.store.write(prepared)
         self._event(EventOp.create, collection, prepared["id"], self._summary(prepared), actor=actor)
-        return prepared
+        return self._after_write(collection, {}, prepared, actor)
 
     def update(self, collection: str, record_id: Optional[str], patch: dict, reason: Optional[str] = None, actor: Optional[str] = None) -> dict:
         actor = actor or self.actor
@@ -248,11 +267,26 @@ class Service:
         merged["updated_at"] = utcnow()
         merged["updated_by"] = actor
         prepared = self._prepare(collection, merged, previous=current, actor=actor)
+        if collection == "engagement":
+            self._check_supervisor_settings(current, prepared, actor)
         if collection in SINGLETONS and prepared.get("version", 0) > current.get("version", 0):
             self.store.snapshot(collection)
         self.store.write(prepared)
         self._event(EventOp.update, collection, prepared["id"], self._summary(prepared), diff=_diff(current, prepared), reason=reason, actor=actor)
-        return prepared
+        return self._after_write(collection, current, prepared, actor)
+
+    def _check_supervisor_settings(self, before: dict, after: dict, actor: str) -> None:
+        """Rule 26: the switches that decide what Horus may do without consent belong to the Supervisor."""
+        if actor_family(actor) in ("supervisor", "system"):
+            return
+        b, a = before.get("settings") or {}, after.get("settings") or {}
+        if (a.get("autonomy") or {}) != (b.get("autonomy") or {}):
+            raise RuleViolation(26, "only a Supervisor may change autonomy settings (horus settings autonomy)")
+        for key in ("daily_send_cap", "per_recipient_daily_cap"):
+            if (a.get("email") or {}).get(key) != (b.get("email") or {}).get(key):
+                raise RuleViolation(26, f"only a Supervisor may change settings.email.{key} (horus settings email)")
+        if before.get("status") == "paused" and after.get("status") != "paused":
+            raise RuleViolation(26, "only a Supervisor may resume a paused engagement (horus resume)")
 
     def append(self, collection: str, record_id: str, field_name: str, items: list, actor: Optional[str] = None) -> dict:
         current = self.store.read(collection, record_id)
@@ -271,7 +305,7 @@ class Service:
             if record.get("meeting") and not record.get("attribution"):
                 raise RuleViolation(23, "interview-sourced evidence needs an attribution rule")
         self._check_refs(record)
-        self._check_transitions(collection, previous or {}, record)
+        self._check_transitions(collection, previous or {}, record, actor)
         return record
 
     def _check_refs(self, record: dict) -> None:
@@ -282,9 +316,12 @@ class Service:
             if not self.store.exists(coll, None if coll in SINGLETONS else ref):
                 raise RuleViolation(2, f"{path} refers to {ref}, which does not exist")
 
-    def _check_transitions(self, collection: str, before: dict, after: dict) -> None:
+    def _check_transitions(self, collection: str, before: dict, after: dict, actor: Optional[str] = None) -> None:
+        operator = actor_family(actor or self.actor) in ("supervisor", "system")
         if collection == "communications" and after.get("direction") == "outbound" and after.get("status") == "sent" and before.get("status") != "sent":
-            klass = after.get("action_class") or email_action_class(after.get("classification", "client_pm")).value
+            if self.paused() and not operator:
+                raise RuleViolation(12, "the engagement is paused: nothing is sent until the Supervisor resumes it (horus resume)")
+            klass = self.email_class(after)
             if not level_allows_without_approval(self.autonomy_level(klass)):
                 approval = after.get("approval") and self.store.exists("approvals", after["approval"]) and self.store.read("approvals", after["approval"])
                 if not approval or approval.get("status") != "approved":
@@ -292,6 +329,8 @@ class Service:
         if collection == "meetings":
             status = after.get("status")
             if status in ("joining", "in_progress") and before.get("status") not in ("joining", "in_progress", "held"):
+                if self.paused() and not operator:
+                    raise RuleViolation(21, "the engagement is paused: Horus joins no meeting until the Supervisor resumes it (horus resume)")
                 plan = after.get("plan") or {}
                 if not after.get("conduct_mode") or not (plan.get("disclosure_script") or plan.get("disclosure_script_id")):
                     raise RuleViolation(21, "a meeting cannot be joined without a conduct mode and a plan with a disclosure script")
@@ -305,6 +344,38 @@ class Service:
                     raise RuleViolation(22, "a meeting cannot move to in_progress before consent is recorded")
                 if consent.get("recording") is False and after.get("recording"):
                     raise RuleViolation(22, "recording consent was refused but a recording block exists")
+
+    def _after_write(self, collection: str, before: dict, after: dict, actor: str) -> dict:
+        """An action that went ahead without the Supervisor's approval (level `auto` or `notify`) still leaves an approval
+        record, status `not_required`, linked from the record it concerns. Returns the record as it now stands."""
+        try:
+            if collection == "communications" and after.get("direction") == "outbound" and after.get("status") == "sent" and before.get("status") != "sent":
+                klass = self.email_class(after)
+                if level_allows_without_approval(self.autonomy_level(klass)) and not self._cleared(after.get("approval")):
+                    apv = self.audit_approval({"collection": "communications", "id": after["id"]}, klass, f"sent without approval: {_short(after.get('subject') or after.get('summary') or after['id'], 120)}", actor=actor)
+                    return self.store.read("communications", after["id"]) if apv else after
+            if collection == "meetings" and after.get("status") in ("joining", "in_progress") and before.get("status") not in ("joining", "in_progress", "held"):
+                plan = after.get("plan") or {}
+                klass = ActionClass.interview_plan.value
+                if after.get("conduct_mode") != "human" and level_allows_without_approval(self.autonomy_level(klass)) and not self._cleared(plan.get("approval")):
+                    apv = self.audit_approval({"collection": "meetings", "id": after["id"]}, klass, f"meeting plan used without approval: {_short(after.get('title') or after['id'], 120)}", actor=actor)
+                    return self.store.read("meetings", after["id"]) if apv else after
+        except (RuleViolation, StoreError, ValueError):
+            pass  # the action is already recorded; a missing audit record is reported by validate (rule 12)
+        return after
+
+    def _cleared(self, approval_id: Optional[str]) -> bool:
+        if not approval_id or not self.store.exists("approvals", approval_id):
+            return False
+        return self.store.read("approvals", approval_id).get("status") in ("approved", "not_required")
+
+    @staticmethod
+    def email_class(communication: dict) -> str:
+        """The action class an email is sent under: the record's own, else the one its classification implies."""
+        return str(communication.get("action_class") or email_action_class(communication.get("classification", "client_pm")).value)
+
+    def paused(self) -> bool:
+        return self.store.read("engagement").get("status") == "paused"
 
     # =====================================================================================
     # links and deletion
@@ -421,11 +492,13 @@ class Service:
         if not (target.get("review") or {}).get("resolved"):
             raise RuleViolation(5, "partner review is not resolved")
         klass = release_action_class(current.get("tier", "T2")).value
-        if not level_allows_without_approval(self.autonomy_level(klass)):
+        if level_allows_without_approval(self.autonomy_level(klass)):
+            approval = self.audit_approval({"collection": "deliverables", "id": deliverable_id, "version": v}, klass, f"released without approval: {_short(current.get('title') or deliverable_id, 100)} v{v}", actor=actor)
+        else:
             approval = self.approval_for("deliverables", deliverable_id, version=v)
             if approval is None:
                 raise RuleViolation(5, f"release needs an approved approval (action class {klass})")
-            target["approval"] = approval["id"]
+        target["approval"] = approval["id"]
         target["status"] = "sent" if sent_in else "supervisor_approved"
         if sent_in:
             target["sent_in"] = sent_in
@@ -437,52 +510,132 @@ class Service:
 
     # ---- autonomy and approvals ------------------------------------------------------------
     def autonomy_level(self, action_class: str) -> str:
-        levels = ((self.store.read("engagement").get("settings") or {}).get("autonomy") or {}).get("levels") or {}
-        return str(levels.get(action_class, DEFAULT_AUTONOMY.get(action_class, AutonomyLevel.approve.value)))
+        """The level saved in the engagement for this action class. A class missing from the file takes the level of
+        the file's own profile; with nothing to go on the answer is `approve`."""
+        autonomy = (self.store.read("engagement").get("settings") or {}).get("autonomy") or {}
+        levels = autonomy.get("levels") or {}
+        if action_class in levels:
+            return str(levels[action_class])
+        return str(AUTONOMY_PROFILES.get(str(autonomy.get("profile")), {}).get(action_class, AutonomyLevel.approve.value))
 
     def set_autonomy(self, profile: Optional[str] = None, levels: Optional[dict] = None, actor: Optional[str] = None) -> dict:
         actor = actor or self.actor
         if actor_family(actor) not in ("supervisor", "system"):
             raise RuleViolation(26, "only a Supervisor may change autonomy settings")
+        if profile is not None and profile not in AUTONOMY_PROFILES:
+            raise ValueError(f"unknown autonomy profile {profile!r}: use one of {', '.join(AUTONOMY_PROFILES)}")
         current = self.store.read("engagement")
-        new_levels = dict(((current.get("settings") or {}).get("autonomy") or {}).get("levels") or DEFAULT_AUTONOMY)
-        if profile == "default":
-            new_levels = dict(DEFAULT_AUTONOMY)
-        elif profile == "shadow":
-            new_levels = dict(SHADOW_AUTONOMY)
+        saved = (current.get("settings") or {}).get("autonomy") or {}
+        new_levels = dict(AUTONOMY_PROFILES[profile]) if profile else dict(saved.get("levels") or AUTONOMY_PROFILES.get(str(saved.get("profile")), DEFAULT_AUTONOMY))
         if levels:
             new_levels.update({str(k): str(v) for k, v in levels.items()})
-            profile = profile or "custom"
-        patch = {"settings": {"autonomy": {"profile": profile or (current.get("settings") or {}).get("autonomy", {}).get("profile", "custom"), "levels": new_levels}}}
+        patch = {"settings": {"autonomy": {"profile": profile_for_levels(new_levels), "levels": new_levels}}}
         return self.update("engagement", None, patch, reason="autonomy change", actor=actor)
 
+    def set_language(self, primary: str, spoken_variety: Optional[str] = None, numerals: Optional[str] = None, actor: Optional[str] = None) -> dict:
+        """Switch the engagement's language. Keeps `settings.language`, `languages` and the meeting default coherent."""
+        current = self.store.read("engagement")
+        return self.update("engagement", None, switch_language(current, primary, spoken_variety, numerals), reason=f"language set to {primary}", actor=actor)
+
+    def language(self) -> dict:
+        return language_block(self.store.read("engagement"))
+
+    def pause(self, reason: Optional[str] = None, actor: Optional[str] = None) -> dict:
+        """Stop everything that leaves: no email is sent and no meeting is joined until a Supervisor resumes."""
+        return self.update("engagement", None, {"status": "paused"}, reason=reason or "paused", actor=actor)
+
+    def resume(self, reason: Optional[str] = None, actor: Optional[str] = None) -> dict:
+        return self.update("engagement", None, {"status": "active"}, reason=reason or "resumed", actor=actor)
+
     def request_approval(self, target: dict, action_class: str, summary: str, risk_class: Optional[str] = None, expires_at: Optional[datetime] = None, actor: Optional[str] = None) -> dict:
+        """Ask for the Supervisor's decision on an action. Where the level is `auto` or `notify` the record is created
+        `not_required` and linked to its target at once: the action may proceed and the audit trail is already written."""
         actor = actor or self.actor
+        approval = self._new_approval(target, action_class, summary, risk_class, expires_at, requested_by=actor, writer=actor)
+        if approval.get("status") == ApprovalStatus.not_required.value:
+            self._apply_approval(approval)
+            approval = self.store.read("approvals", approval["id"])
+        return approval
+
+    def _new_approval(self, target: dict, action_class: str, summary: str, risk_class: Optional[str], expires_at: Optional[datetime], requested_by: str, writer: str) -> dict:
         level = self.autonomy_level(action_class)
-        status = ApprovalStatus.not_required.value if level_allows_without_approval(level) else ApprovalStatus.pending.value
+        free = level_allows_without_approval(level)
+        status = ApprovalStatus.not_required.value if free else ApprovalStatus.pending.value
         risk = risk_class or ("high" if action_class in (ActionClass.tier0_tier1_release.value, ActionClass.decision_maker_email.value, ActionClass.gate_transition.value) else "medium")
+        note = None
+        if level == AutonomyLevel.human.value:
+            note = "human performs this action; Horus prepared it"
+        elif level == AutonomyLevel.notify.value:
+            note = "level notify: Horus acts without approval and the operator is told (a blind copy of every email, and this log)"
+        elif level == AutonomyLevel.auto.value:
+            note = "level auto: Horus acts without approval"
         record = {
             "target": target,
             "action_class": action_class,
             "risk_class": risk,
             "summary": summary,
-            "requested_by": actor,
+            "requested_by": requested_by,
             "requested_at": utcnow(),
             "autonomy_level_at_request": level,
             "status": status,
             "expires_at": expires_at,
-            "note": "human performs this action; Horus prepared it" if level == AutonomyLevel.human.value else None,
+            "note": note,
         }
-        approval = self.create("approvals", record, actor=actor)
-        self._event(EventOp.approval, "approvals", approval["id"], f"{status}: {summary}", actor=actor)
+        approval = self.create("approvals", record, actor=writer)
+        self._event(EventOp.approval, "approvals", approval["id"], f"{status}: {summary}", actor=requested_by)
         return approval
 
+    def audit_approval(self, target: dict, action_class: str, summary: str, actor: Optional[str] = None, reuse: bool = True) -> Optional[dict]:
+        """The approval record an action rides on when its level is `auto` or `notify`, linked to its target:
+        the latest record for the same target and class if it is `approved` or `not_required`; a `pending` one, which
+        becomes `not_required` because the level no longer asks; otherwise a new `not_required` record.
+        Returns None when the level is `approve` or `human`: those actions need `approval_for`."""
+        actor = actor or self.actor
+        level = self.autonomy_level(action_class)
+        if not level_allows_without_approval(level):
+            return None
+        chosen: Optional[dict] = None
+        if reuse:
+            matching = [a for a in self.store.iter_records("approvals") if self._targets(a, target) and a.get("action_class") == action_class]
+            matching.sort(key=lambda a: (str(a.get("requested_at") or ""), a["id"]))
+            latest = matching[-1] if matching else None
+            if latest and latest.get("status") in ("approved", "not_required") and not self._expired(latest):
+                chosen = latest
+            elif latest and latest.get("status") == "pending":
+                merged = deep_merge(latest, {"status": "not_required", "note": f"the level for {action_class} is now {level}: no approval is needed", "updated_at": utcnow(), "updated_by": "system"})
+                chosen = self._prepare("approvals", merged, previous=latest, actor="system")
+                self.store.write(chosen)
+                self._event(EventOp.approval, "approvals", chosen["id"], f"not_required (was pending): {latest.get('summary')}", actor=actor)
+        if chosen is None:
+            chosen = self._new_approval(target, action_class, summary, None, None, requested_by=actor, writer="system")
+        self._apply_approval(chosen)
+        return chosen
+
+    @staticmethod
+    def _targets(approval: dict, target: dict) -> bool:
+        t = approval.get("target") or {}
+        if t.get("collection") != target.get("collection") or t.get("id") != target.get("id"):
+            return False
+        return target.get("version") is None or t.get("version") in (None, target.get("version"))
+
+    @staticmethod
+    def _expired(approval: dict) -> bool:
+        exp = approval.get("expires_at")
+        if not exp:
+            return False
+        exp_dt = exp if isinstance(exp, datetime) else datetime.fromisoformat(str(exp))
+        if exp_dt.tzinfo is None:
+            exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+        return exp_dt < utcnow()
+
     def decide_approval(self, approval_id: str, decision: str, note: Optional[str] = None, conditions: Iterable[str] = (), actor: Optional[str] = None) -> dict:
+        """The Supervisor's decision. A `pending` request is decided; a `not_required` record may also be endorsed or
+        objected to (the objection stops an email that has not left yet). A decided approval is immutable (rule 25)."""
         actor = actor or self.actor
         if actor_family(actor) not in ("supervisor", "system"):
             raise RuleViolation(26, "only a Supervisor may decide approvals")
         current = self.store.read("approvals", approval_id)
-        if current.get("status") != "pending":
+        if current.get("status") not in ("pending", "not_required"):
             raise RuleViolation(25, f"approval {approval_id} is already {current.get('status')}")
         if decision not in ("approved", "rejected"):
             raise ValueError("decision must be approved or rejected")
@@ -495,18 +648,26 @@ class Service:
         return prepared
 
     def _apply_approval(self, approval: dict) -> None:
+        """Link an approval that lets the action proceed (`approved` or `not_required`) to the record it concerns.
+        An approved email also moves to status `approved`; a `not_required` one keeps its status and simply carries the link."""
         target = approval.get("target") or {}
         coll, tid = target.get("collection"), target.get("id")
+        decided = approval.get("status") == "approved"
         if coll == "communications" and self.store.exists(coll, tid):
             current = self.store.read(coll, tid)
-            if current.get("status") in ("draft", "pending_approval"):
+            if decided and current.get("status") in ("draft", "pending_approval"):
                 self.update(coll, tid, {"status": "approved", "approval": approval["id"]}, actor="system")
+            elif current.get("approval") != approval["id"] and (current.get("status") in ("draft", "pending_approval") or not self._cleared(current.get("approval"))):
+                self.update(coll, tid, {"approval": approval["id"]}, actor="system")
         elif coll == "meetings" and self.store.exists(coll, tid):
             current = self.store.read(coll, tid)
-            if current.get("plan") is not None:
-                self.update(coll, tid, {"plan": {"approval": approval["id"]}}, actor="system")
             if approval.get("action_class") == ActionClass.meeting_scheduling.value:
-                self.update(coll, tid, {"scheduling": {"approval": approval["id"]}}, actor="system")
+                if (current.get("scheduling") or {}).get("approval") != approval["id"]:
+                    self.update(coll, tid, {"scheduling": {"approval": approval["id"]}}, actor="system")
+                if not decided:
+                    return
+            if current.get("plan") is not None and (current.get("plan") or {}).get("approval") != approval["id"]:
+                self.update(coll, tid, {"plan": {"approval": approval["id"]}}, actor="system")
 
     def approval_for(self, collection: str, record_id: str, version: Optional[int] = None, action_class: Optional[str] = None) -> Optional[dict]:
         now = utcnow()
@@ -552,14 +713,16 @@ class Service:
                 raise RuleViolation(8, f"{decision_id} is not a confirmed gate decision for {gate}")
             if gate == "AP1" and not (eng.get("pathway") or {}).get("primary"):
                 raise RuleViolation(19, "AP1 cannot pass without a primary pathway")
-            if not level_allows_without_approval(self.autonomy_level(ActionClass.gate_transition.value)):
-                if self.approval_for("engagement", "ENG-001", action_class=ActionClass.gate_transition.value) is None:
-                    raise RuleViolation(8, "gate transition needs an approved approval")
+            free = level_allows_without_approval(self.autonomy_level(ActionClass.gate_transition.value))
+            if not free and self.approval_for("engagement", "ENG-001", action_class=ActionClass.gate_transition.value) is None:
+                raise RuleViolation(8, "gate transition needs an approved approval")
             checklist = compute_checklist(self, gate)
             unsatisfied = [c.description for c in checklist.criteria if not c.satisfied]
             if unsatisfied and not override_reason:
                 raise RuleViolation(8, "criteria unsatisfied: " + "; ".join(unsatisfied))
             overrides = unsatisfied
+            if free:  # one audit record per gate passed without the Supervisor's approval
+                self.audit_approval({"collection": "engagement", "id": "ENG-001"}, ActionClass.gate_transition.value, f"gate {gate} passed without approval on the client's decision {decision_id}", actor=actor, reuse=False)
         gates = dict(eng.get("gates") or {})
         gates[gate] = {"status": status, "passed_in": decision_id if status == "passed" else None, "passed_at": utcnow() if status == "passed" else None}
         merged = deep_merge(eng, {"gates": gates, "updated_at": utcnow(), "updated_by": actor})
@@ -583,10 +746,12 @@ class Service:
         return prepared
 
     # ---- checkpoints and interventions -----------------------------------------------------
-    def checkpoint(self, done: Iterable[str] = (), decided: Iterable[str] = (), learned: Iterable[str] = (), next: Iterable[str] = (), blockers: Iterable[str] = (), actor: Optional[str] = None) -> dict:
+    def checkpoint(self, done: Iterable[str] = (), decided: Iterable[str] = (), learned: Iterable[str] = (), next: Iterable[str] = (), blockers: Iterable[str] = (), actor: Optional[str] = None, wake_at: Optional[datetime | str] = None, waiting_on: Iterable[str] = ()) -> dict:
+        """The session narrative the next session resumes from. `wake_at` (ISO 8601 with a UTC offset) asks the autopilot
+        to resume the Principal at that time; `waiting_on` names what the engagement is waiting for."""
         actor = actor or self.actor
         eng = self.store.read("engagement")
-        body = CheckpointBody(done=list(done), decided=list(decided), learned=list(learned), next=list(next), blockers=list(blockers), phase=eng.get("phase"), gates={g: (s or {}).get("status", "not_ready") for g, s in (eng.get("gates") or {}).items()})
+        body = CheckpointBody(done=list(done), decided=list(decided), learned=list(learned), next=list(next), blockers=list(blockers), wake_at=wake_at or None, waiting_on=[waiting_on] if isinstance(waiting_on, str) else list(waiting_on or []), phase=eng.get("phase"), gates={g: (s or {}).get("status", "not_ready") for g, s in (eng.get("gates") or {}).items()})
         event = self._event(EventOp.checkpoint, None, None, "checkpoint: " + (list(done)[0] if done else "session"), checkpoint=body, actor=actor)
         merged = deep_merge(eng, {"last_checkpoint": event["id"], "updated_at": utcnow(), "updated_by": actor})
         self.store.write(_dump(model_for("engagement").model_validate(merged)))

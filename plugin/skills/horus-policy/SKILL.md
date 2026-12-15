@@ -1,6 +1,6 @@
 ---
 name: horus-policy
-description: How Horus designs, appraises and plans policy across six advisory pathways: problem classification, option design, guiding principles, appraisal methods including regulatory impact assessment with the horus_appraisal toolkit, implementation and communication planning.
+description: How Horus designs, appraises and plans policy across six pathways: problem classification, option design, guiding principles, the appraisal standard (cost-benefit, distributional, sensitivity and impact simulation on every option, with the horus_appraisal toolkit), implementation and communication planning.
 ---
 
 # Horus policy design and appraisal
@@ -15,11 +15,11 @@ Build the long list from the pathway's option logic and from precedents in the e
 
 Draft five to seven candidate principles from the brief, the decision-maker lens and the diagnosis; prepare the directive questions (red lines, fiscal envelope, mandatory versus voluntary, timing against the political calendar); pre-test against the stakeholder reaction matrix; record the validated principles and directives as `decisions` and convert them into criteria weights for the comparison.
 
-## Appraisal (`references/appraisal/`)
+## Appraisal (`references/appraisal-standard.md`, `references/impact-simulation.md`, `references/appraisal/`)
 
-One file per kind: `ria.md`, `strategic-options.md`, `operating-model.md`, `delivery-intervention.md`, `business-case.md`, `service-concept.md`. Common to all: a baseline, impacts by dimension and by who bears them, monetisation where credible, distributional effects, feasibility (administrative, legal, political), risks, sensitivity, monitoring indicators, proportionality. The analyst writes the `appraisals` record with the kind's method-specific block.
+Every option gets four analyses: cost-benefit (or cost-effectiveness), distributional, sensitivity and an impact simulation, at the depth `proportionality_level` sets (`light`, `standard`, `full`); anything not applicable is justified, confirmed in the methodology decision and recorded in the appraisal. `impact-simulation.md` matches the model to the question and sets data, validation, behavioural response, uncertainty and the two-sentence explanation for a minister. One method file per kind: `ria.md`, `strategic-options.md`, `operating-model.md`, `delivery-intervention.md`, `business-case.md`, `service-concept.md`. The analyst writes the `appraisals` record with the kind's method block.
 
-Toolkit `horus_appraisal` (installed in the backend; run `backend/uvw run python -m horus_appraisal demo <dir>` to see the pattern): `cba` (discounting schedules green_book, omb_a4_2023, eu; NPV, BCR, payback, equivalent annual), `scm` (Standard Cost Model), `mca` (normalised weighted scores with rank robustness), `montecarlo` (distributions, percentiles, tornado, switching values), `distribution` (incidence and progressivity), `scenarios` (projections, trajectories, intervention effects), `fivecase` (optimism bias, appraisal summary table), `report` (CSV, Markdown, SVG charts in the Horus style). Inputs reference `assumptions` IDs; outputs become artefacts on the appraisal record.
+Toolkit `horus_appraisal` (`references/appraisal/model-specification.md`): one specification per model, merged from a shared base and one file per option, run from the engagement folder with `HORUS_WORKSPACE="$PWD" "$HORUS_BACKEND_DIR/uvw" run --no-sync python -m horus_appraisal run <spec>... --out <folder> --workspace .` (`check` validates; `example` runs the illustrative e-invoicing case; `schedules` lists the discount schedules). It evaluates every option and the counterfactual on the same random draws through simulation components (`adoption`, `compliance`, `stock_flow`, `behaviour`, `tax_transfer`) and writes the social, fiscal and party views, incidence by group, Monte Carlo ranges, one-way sensitivity, switching and break-even values, scenarios, cost-effectiveness and multi-criteria results, validation checks, exhibit specifications in Arabic and English and the appraisal blocks. Every input is an `assumptions` id, cross-checked against the register.
 
 ## Feasibility and politics (`references/feasibility-scoring.md`)
 

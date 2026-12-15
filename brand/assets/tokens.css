@@ -1,33 +1,94 @@
-/* Horus design tokens — Edition 1, October 2026 */
+/* Horus brand v2: design tokens.
+   One source for the website and for every rendered deliverable (decks, documents, email notes).
+   Two themes: obsidian (default: decks, website, covers) and paper (A4 documents, anything printed).
+   Load fonts from ../fonts/fonts.css. */
+
 :root {
-  /* surfaces (dark-first: Obsidian) */
-  --obsidian: #0A0B0D;   /* page */
-  --basalt:   #121418;   /* raised surface */
-  --graphite: #1C1F25;   /* lines, borders */
-  --slate:    #2A2E36;   /* hover lines */
-  /* text */
-  --platinum: #D6D8DD;   /* primary text on dark */
-  --silver:   #9DA3AD;   /* secondary text */
-  --steel:    #6B7280;   /* muted, captions */
-  /* accent */
-  --gold:      #C9A24A;  /* royal gold: seal, key figure, rules */
-  --gold-deep: #9A7A2F;  /* pressed, small text on light */
-  --gold-pale: #E8D7A4;  /* highlights on dark */
-  --lapis:     #3A6BFF;  /* live state only: Horus is active */
-  /* semantic, never used as accent */
-  --good: #3DA66B; --warn: #D08A2A; --critical: #C8453A;
+  /* ground and structure */
+  --h-obsidian: #08090B;        /* the page */
+  --h-basalt: #111317;          /* panels and cards */
+  --h-graphite: #181B20;        /* raised or hovered panel */
+  --h-rule: #262A31;            /* hairlines, panel borders */
+  --h-rule-strong: #3A3F48;     /* dividers that must be seen */
+
+  /* text on obsidian */
+  --h-white: #F1F2F4;           /* titles, key figures */
+  --h-text: #D3D6DB;            /* body */
+  --h-label: #9AA0AA;           /* labels, secondary */
+  --h-muted: #6B7280;           /* sources, footers, inactive */
+
+  /* the one metal */
+  --h-gold: #D4AE5A;
+  --h-gold-line: rgba(212, 174, 90, 0.45);   /* hairline border of a highlighted panel */
+  --h-gold-wash: rgba(212, 174, 90, 0.10);   /* tint behind a highlighted row or cell */
+  --h-gold-deep: #8A6A1F;                    /* gold for text and thin lines on paper (5:1 on white) */
+
+  /* paper theme */
+  --h-paper: #FFFFFF;
+  --h-paper-panel: #F5F4F0;
+  --h-paper-raised: #ECEBE6;
+  --h-ink: #08090B;             /* titles on paper */
+  --h-ink-2: #2A2E35;           /* body on paper */
+  --h-ink-3: #5B616C;           /* labels on paper */
+  --h-ink-4: #8B919B;           /* sources and footers on paper */
+  --h-rule-paper: #DADCE0;
+  --h-rule-paper-strong: #B9BDC4;
+
+  /* sign and status: exhibits only (gain and loss, on track and at risk); never decoration */
+  --h-positive: #7FBF9A;
+  --h-negative: #E07A66;
+  --h-caution: #E2B25C;
+  --h-positive-paper: #2F7D55;
+  --h-negative-paper: #B5442F;
+
   /* type */
-  --font-display: "Saira", "Archivo", Helvetica, Arial, sans-serif;
-  --font-text: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-data: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-  /* motion */
-  --ease: cubic-bezier(.2,.7,.2,1); --t-fast: 180ms; --t-base: 320ms; --t-slow: 720ms;
-  /* radius: none by default; 2px on controls */
-  --radius: 2px;
+  --h-font-sans: "Archivo", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --h-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --h-font-ar: "Archivo", "IBM Plex Sans Arabic", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --h-font-ar-display: "Archivo", "Alexandria", "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --h-display-stretch: 125%;    /* Archivo at full width: big numerals and the wordmark */
+  --h-track-label: 0.3em;       /* Latin mono labels only; Arabic is never letter-spaced */
+
+  /* shape */
+  --h-radius: 0;                /* corners are square */
+  --h-hairline: 1px;
 }
-/* light surface: Platinum (documents, print) */
-.theme-light, [data-theme="light"] {
-  --obsidian: #F2F3F5; --basalt: #FFFFFF; --graphite: #D9DCE2; --slate: #C3C7CF;
-  --platinum: #111318; --silver: #4B5160; --steel: #6B7280;
-  --gold: #9A7A2F; --gold-deep: #7A5F22; --gold-pale: #C9A24A;
+
+/* semantic aliases: write components against these, then switch theme on a wrapper */
+:root, .h-theme-obsidian {
+  --bg: var(--h-obsidian);
+  --panel: var(--h-basalt);
+  --panel-raised: var(--h-graphite);
+  --rule: var(--h-rule);
+  --rule-strong: var(--h-rule-strong);
+  --title: var(--h-white);
+  --body: var(--h-text);
+  --text: var(--body);
+  --label: var(--h-label);
+  --muted: var(--h-muted);
+  --accent: var(--h-gold);
+  --accent-line: var(--h-gold-line);
+  --accent-wash: var(--h-gold-wash);
+  --positive: var(--h-positive);
+  --negative: var(--h-negative);
 }
+.h-theme-paper {
+  --bg: var(--h-paper);
+  --panel: var(--h-paper-panel);
+  --panel-raised: var(--h-paper-raised);
+  --rule: var(--h-rule-paper);
+  --rule-strong: var(--h-rule-paper-strong);
+  --title: var(--h-ink);
+  --body: var(--h-ink-2);
+  --text: var(--body);
+  --label: var(--h-ink-3);
+  --muted: var(--h-ink-4);
+  --accent: var(--h-gold-deep);
+  --accent-line: rgba(138, 106, 31, 0.55);
+  --accent-wash: rgba(212, 174, 90, 0.16);
+  --positive: var(--h-positive-paper);
+  --negative: var(--h-negative-paper);
+}
+
+/* Arabic: no tracking, no capitals, more leading; Latin runs keep Archivo, digits stay Latin by default */
+:lang(ar) { letter-spacing: 0 !important; text-transform: none !important; font-synthesis: none; }

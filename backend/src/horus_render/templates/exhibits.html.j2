@@ -1,0 +1,28 @@
+{# Exhibits the engine draws itself in HTML: tables and framed images. Charts come from horus_render.charts. #}
+{% macro cell(c) -%}
+{% if c.rating is not none %}{{ harvey(c.rating) }}{% endif %}{% if c.text %}<span{% if c.tone %} class="tone-{{ c.tone }}"{% endif %}>{% if c.strong %}<strong>{{ c.text|t }}</strong>{% else %}{{ c.text|t }}{% endif %}</span>{% endif %}
+{%- endmacro %}
+
+{% macro table(columns, rows, aligns, numeric, highlight_row, highlight_col, total_row, density) %}
+<table class="xt xt-{{ density }}{% if total_row %} xt-total{% endif %}{% if numeric|select|list|length >= 2 %} xt-lead{% endif %}">
+  <thead><tr>
+    {% for c in columns %}<th class="{{ 'xt-corner' if loop.first else '' }}{% if highlight_col == loop.index %} hl{% endif %}{% if numeric[loop.index0] %} n{% endif %}"{% if aligns[loop.index0] is defined %} style="text-align:{{ aligns[loop.index0] }}"{% endif %}>{{ c.text|t }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr class="{% if highlight_row == loop.index %}hl{% endif %}{% if total_row and loop.last %} total{% endif %}">
+      {% for c in r %}{% if loop.first %}<th scope="row">{{ cell(c) }}</th>{% else %}<td class="{% if highlight_col == loop.index %}hl{% endif %}{% if numeric[loop.index0] %} n{% endif %}"{% if aligns[loop.index0] is defined %} style="text-align:{{ aligns[loop.index0] }}"{% endif %}>{{ cell(c) }}</td>{% endif %}{% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro image(uri, alt, frame, callouts) %}
+<div class="shot{% if frame %} shot-framed{% endif %}">
+  {% if frame %}<div class="shot-bar"><i></i><i></i><i></i><span>{{ frame|t }}</span></div>{% endif %}
+  <div class="shot-img"><img src="{{ uri }}" alt="{{ alt }}">
+  {% for c in callouts %}<b class="callout" style="left:{{ c.x }}%;top:{{ c.y }}%">{{ c.n|num }}</b>{% endfor %}
+  </div>
+</div>
+{% endmacro %}
