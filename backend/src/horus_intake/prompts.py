@@ -50,7 +50,8 @@ EMAIL_HOURS = (
     "Email at any hour when you answer someone or keep a promise made to them. A new approach that is not urgent (a first email to an "
     "official, a follow-up, a reminder) goes out in the recipient's working hours (09:00 to 17:00 local; Sunday to Thursday in Egypt and "
     "Saudi Arabia, Monday to Friday in the United Arab Emirates and most other countries): outside them, finish it, and set wake_at to the "
-    "start of their next working morning to send it."
+    "start of their next working morning to send it. Where the client has set other times or accepts email at any hour (in the scope "
+    "or in writing), follow that instead."
 )
 
 
@@ -160,6 +161,9 @@ def kickoff_text(request: dict, code: str, *, language: str, ack: str, promised_
         )
     else:
         task = (
+            "Where the scope sets its own timetable, deadlines, limits or rules (when each deliverable and meeting is due, how many messages, who may be "
+            "contacted, an evidence cut-off, what every page must say), they govern this engagement and come before the defaults in this prompt and in the "
+            "method, including the date the acknowledgement promised; plan the run backwards from the earliest of them. "
             "Run Phase 0 of the Horus method now (/horus:horus-method intake): import the documents, read them in full, draft the brief v0, list the clarifications "
             "that matter, create the stakeholders, classify the problem and select the pathway, and start the P0 profiles with researcher workers in the foreground. "
             "Then write to the requester as the client PM with your reading of the problem, the questions and the kick-off proposal, and send it yourself as the "

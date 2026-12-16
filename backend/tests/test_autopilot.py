@@ -34,6 +34,11 @@ FAKE_CLAUDE = textwrap.dedent(
     mode = json.load(open(mode_file)) if os.path.exists(mode_file) else {{}}
     sid = "sess-%d" % n
     print(json.dumps({{"type": "system", "subtype": "init", "session_id": sid, "mcp_servers": []}}))
+    model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
+    if mode.get("limit") and (mode.get("limit_spares") is None or model != mode.get("limit_spares")):
+        print(json.dumps({{"type": "rate_limit_event", "rate_limit_info": {{"status": "rejected", "resetsAt": mode.get("resets_at"), "rateLimitType": "seven_day_overage_included"}}}}))
+        print(json.dumps({{"type": "result", "subtype": "success", "is_error": True, "terminal_reason": "api_error", "result": mode["limit"], "session_id": sid, "num_turns": 1}}))
+        sys.exit(1)
     print(json.dumps({{"type": "assistant", "session_id": sid, "message": {{"content": [{{"type": "text", "text": "working"}}]}}}}))
     if mode.get("checkpoint"):
         from horus_state.service import Service
@@ -183,6 +188,9 @@ def test_kickoff_for_a_website_engagement(home):
     run = calls()[0]
     assert "--max-turns" in run["args"] and run["args"][run["args"].index("--max-turns") + 1] == "33"  # the kick-off's own limit
     assert "EGY-2026-001-test" in run["prompt"]
+    assert "they govern this engagement and come before the defaults" in run["prompt"]  # a scope's own timetable and rules come first
+    system = Path(run["args"][run["args"].index("--append-system-prompt-file") + 1]).read_text(encoding="utf-8")
+    assert "accepts email at any hour" in system
     assert autopilot.load_state(folder)["pending"]["kickoff"] is False
 
 
@@ -453,6 +461,62 @@ def test_signed_out_holds_everything(home):
     assert autopilot.load_global()["hold"]["kind"] == "signed_out"
     assert "signed" in decide(folder).headline.lower() or "sign" in decide(folder).headline.lower()
     assert len(tick(home, sign_in={"ok": True})["started"]) == 1  # the hold lifts itself once the sign-in is back
+
+
+FABLE_LIMIT = "You've hit your Fable limit · resets Dec 19 at 5am (Africa/Cairo). Switch to another model, or manage usage credits at https://claude.ai/settings/usage, to continue."
+
+
+def test_a_limit_of_the_main_model_alone_moves_the_runs_to_the_fallback(home):
+    folder = make(home, request=True)
+    from horus_intake import engage
+
+    engage.hand_over(folder)
+    resets = datetime.now(UTC) + timedelta(days=3)
+    set_mode(limit=FABLE_LIMIT, limit_spares="opus", resets_at=resets.timestamp())
+    first = tick(home)
+    assert [s["reason"] for s in first["started"]] == ["kickoff"] and "--model" not in calls()[0]["args"]  # the account's default model first
+    g = autopilot.load_global()
+    assert g["hold"] is None and g["model_hold"]["model"] == "Fable" and g["model_hold"]["fallback"] == "opus"
+    st = autopilot.load_state(folder)
+    assert st["pending"]["kickoff"] is True and st["session_id"] is None  # refused: nothing was started, no session to resume
+    assert st["failures"] == 0
+    second = tick(home)
+    assert [s["reason"] for s in second["started"]] == ["kickoff"]
+    args = calls()[1]["args"]
+    assert args[args.index("--model") + 1] == "opus" and args.index("--model") < args.index("--allowedTools")
+    assert autopilot.load_state(folder)["pending"]["kickoff"] is False
+    assert "Runs use opus until" in autopilot.render_status(home, sign_in={"ok": True}) and "the Fable limit was reached" in autopilot.render_status(home, sign_in={"ok": True})
+    autopilot.resume()  # the operator's resume tries the main model again
+    assert autopilot.load_global()["model_hold"] is None
+
+
+def test_a_limit_on_the_fallback_or_a_general_limit_holds_everything(home):
+    folder = make(home)
+    checkpoint(folder, done=["x"], next=["more"])
+    autopilot.enable(folder)
+    resets = datetime.now(UTC) + timedelta(hours=5)
+    set_mode(limit="You've hit your limit · resets 5am (Africa/Cairo)", resets_at=resets.timestamp())
+    tick(home)
+    g = autopilot.load_global()
+    assert g["hold"]["kind"] == "usage_limit" and g["model_hold"] is None  # one limit for every model: wait for the reset
+    assert tick(home)["started"] == []
+    autopilot.resume()
+    set_mode(limit=FABLE_LIMIT, resets_at=resets.timestamp())  # spares no model: the fallback is refused as well
+    tick(home)
+    assert autopilot.load_global()["model_hold"]["model"] == "Fable" and autopilot.load_global()["hold"] is None
+    tick(home)
+    assert calls()[-1]["args"][calls()[-1]["args"].index("--model") + 1] == "opus"
+    assert autopilot.load_global()["hold"]["kind"] == "usage_limit"
+
+
+def test_the_configured_model_is_used_and_an_empty_one_is_the_default(home):
+    folder = make(home)
+    now = datetime.now(UTC)
+    assert autopilot.run_model(autopilot.budget_for(folder), autopilot.load_global(), now) == (None, "the account's default model")
+    assert autopilot.run_model({"model": "sonnet", "fallback_model": "opus"}, {"model_hold": None}, now)[0] == "sonnet"
+    hold = {"model": "Fable", "fallback": "opus", "until": reader.iso(now - timedelta(minutes=1))}
+    assert autopilot.run_model({"model": "", "fallback_model": "opus"}, {"model_hold": hold}, now)[0] is None  # the reset has passed
+    assert autopilot.run_model({"model": "", "fallback_model": ""}, {"model_hold": {**hold, "until": reader.iso(now + timedelta(hours=1))}}, now)[0] is None
 
 
 def test_session_is_resumed_when_sound_and_fresh_otherwise(home):

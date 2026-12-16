@@ -60,6 +60,8 @@ DEFAULTS: dict[str, Any] = {
     "poll_seconds": 2.0,
     "grace_seconds": 20.0,
     "meeting_check_seconds": 30.0,
+    "model": "",  # the model of unattended runs; empty is the account's default, the most capable one Claude Code offers it
+    "fallback_model": "opus",  # used while the main model's own limit is reached (Claude Code says to switch models); empty waits instead
 }
 ASKED = ("max_runs_per_day", "max_continue_per_day", "max_turns", "continue_gap_minutes", "quiet_hours")
 # Across all engagements, in ~/.horus/autopilot/settings.json ("limits").
@@ -205,7 +207,7 @@ def disable(folder: Path, by: str = "operator", now: Optional[datetime] = None) 
 def load_global() -> dict:
     data = _read(global_dir() / "settings.json", {})
     data = data if isinstance(data, dict) else {}
-    return {"paused": bool(data.get("paused")), "paused_at": data.get("paused_at"), "defaults": dict(data.get("defaults") or {}), "limits": dict(data.get("limits") or {}), "hold": data.get("hold") or None}
+    return {"paused": bool(data.get("paused")), "paused_at": data.get("paused_at"), "defaults": dict(data.get("defaults") or {}), "limits": dict(data.get("limits") or {}), "hold": data.get("hold") or None, "model_hold": data.get("model_hold") or None}
 
 
 @contextlib.contextmanager
@@ -384,6 +386,17 @@ def hold_active(hold: Optional[dict], now: datetime) -> bool:
     return until is None or now < until
 
 
+def run_model(cfg: dict, g: dict, now: datetime) -> tuple[Optional[str], str]:
+    """The model the next run is started with (None: the account's default) and why: the fallback while the main
+    model's own usage limit holds, otherwise the configured model."""
+    main = str(cfg.get("model") or "").strip() or None
+    fallback = str(cfg.get("fallback_model") or "").strip() or None
+    hold = g.get("model_hold")
+    if fallback and fallback != main and hold and reader.parse_time(hold.get("until")) and hold_active(hold, now):
+        return fallback, f"the {hold.get('model') or 'main model'} limit was reached until {_local(reader.parse_time(hold.get('until')))}"
+    return main, "the configured model" if main else "the account's default model"
+
+
 def decide(view: reader.EngagementView, switch: dict, state: dict, cfg: dict, ctx: Context, *, running: bool = False, current: Optional[dict] = None, counts: tuple[int, int] = (0, 0), meetings: Optional[list] = None, force: bool = False) -> Decision:
     """Whether to wake the Principal on this engagement now, and in plain words what is going on if not."""
     now = ctx.now
@@ -543,7 +556,8 @@ def decide(view: reader.EngagementView, switch: dict, state: dict, cfg: dict, ct
             blocks.append((after_night, f"today's {cfg['max_continue_per_day']} continue runs are used; it carries on {_when(after_night, now)}, or sooner for an email or a meeting"))
         ended = reader.parse_time((last or {}).get("ended_at"))
         gap = float(cfg["unfinished_gap_minutes"] if unfinished else cfg["continue_gap_minutes"])
-        if ended and now < ended + timedelta(minutes=gap):
+        refused = (last or {}).get("outcome") in ("signed_out", "usage_limit")  # it did no work, so there is nothing to wait after
+        if ended and now < ended + timedelta(minutes=gap) and not refused:
             blocks.append((ended + timedelta(minutes=gap), f"the next run to continue starts at {_when(ended + timedelta(minutes=gap), now)} ({int(gap)} minutes after the last one)"))
         if int(state.get("continue_streak") or 0) >= int(cfg["no_progress_limit"]):
             blocks.append((None, f"the last {state.get('continue_streak')} runs did not move the work forward, so Horus is waiting for an email, a meeting, a follow-up time or you"))
@@ -681,9 +695,10 @@ def start_run(view: reader.EngagementView, decision: Decision, settings, cfg: di
         else:
             system_file.write_text(prompts.system_text(view.code, decision.reason, view.language, max_turns=max_turns, lead_minutes=int(cfg["meeting_lead_minutes"])), encoding="utf-8")
         minutes = cfg["max_meeting_run_minutes"] if decision.reason == "meeting_due" else cfg["max_run_minutes"]
+        model, model_why = run_model(cfg, load_global(), now)
         spec = runner.RunSpec(
             code=view.code, folder=str(folder), run_id=run_id, reason=decision.reason,
-            command=runner.build_command(settings.claude_bin, max_turns=max_turns, system_file=system_file, allowed=list(settings.allowed_tools), denied=list(settings.denied_tools), resume=resume),
+            command=runner.build_command(settings.claude_bin, max_turns=max_turns, system_file=system_file, allowed=list(settings.allowed_tools), denied=list(settings.denied_tools), resume=resume, model=model),
             prompt_file=str(prompt_file), system_file=str(system_file), log_file=str(runs / f"{run_id}.jsonl"), err_file=str(runs / f"{run_id}.err"),
             max_turns=max_turns, max_seconds=float(minutes) * 60, stall_seconds=float(cfg["stall_minutes"]) * 60, poll_seconds=float(cfg["poll_seconds"]),
             grace_seconds=float(cfg["grace_seconds"]), meeting_check_seconds=float(cfg["meeting_check_seconds"]), meeting_lead_minutes=float(cfg["meeting_lead_minutes"]),
@@ -696,8 +711,8 @@ def start_run(view: reader.EngagementView, decision: Decision, settings, cfg: di
         except OSError:
             pass
         _write(directory / "current.json", {"run": run_id, "reason": decision.reason, "started_at": reader.iso(now), "log": spec.log_file, "spec": str(spec_path), "session": "resumed" if resume else "fresh"})
-        ledger_add(folder, now=now, event="start", run=run_id, reason=decision.reason, session="resumed" if resume else "fresh", session_why=session_why, attempt=spec.attempt, why=decision.headline, turn_limit=max_turns)
-        log(f"{view.code}: run {run_id} started ({decision.reason}; {'resuming the last session' if resume else 'fresh session'}: {session_why})")
+        ledger_add(folder, now=now, event="start", run=run_id, reason=decision.reason, session="resumed" if resume else "fresh", session_why=session_why, attempt=spec.attempt, why=decision.headline, turn_limit=max_turns, model=model or "default")
+        log(f"{view.code}: run {run_id} started ({decision.reason}; {'resuming the last session' if resume else 'fresh session'}: {session_why}" + (f"; on {model}: {model_why}" if model else "") + ")")
         if detach:
             try:
                 runner.spawn_supervisor(spec_path, lock_fd)
@@ -746,13 +761,14 @@ def finish_run(spec: runner.RunSpec, run: dict, note: str = "") -> dict:
             "cost_usd": summary["cost_usd"], "checkpoint_written": wrote, "session_id": summary["session_id"], "resumed": bool(spec.resume), "result": said,
             "denials": len(summary["denials"]),
         }
-        if summary["session_id"]:
+        refused = outcome in ("signed_out", "usage_limit")  # Claude never got to work: nothing was started and there is no session to resume
+        if summary["session_id"] and not refused:
             state["session_resumes"] = int(state.get("session_resumes") or 0) + 1 if spec.resume else 0
             state["session_id"] = summary["session_id"]
-        elif not spec.resume:
+        elif not spec.resume and not refused:
             state["session_id"], state["session_resumes"] = None, 0
         done, pending = state["done"], state["pending"]
-        if delivering.get("kickoff") and turns:
+        if delivering.get("kickoff") and turns and not refused:
             pending["kickoff"] = False  # the engagement has been started; whatever is left is picked up as `continue`
         if outcome in ("ok", "turn_limit"):
             state["failures"], state["retry_after"], state["interruptions"] = 0, None, 0
@@ -826,7 +842,12 @@ def finish_run(spec: runner.RunSpec, run: dict, note: str = "") -> dict:
         except (TypeError, ValueError, OSError):
             resets = None
         until = resets if resets and resets > now else now + timedelta(minutes=60)
-        set_global_hold("usage_limit", until=until, detail="the Claude usage limit was reached")
+        used = runner.command_model(spec.command) if spec.command else None
+        fallback = str(cfg.get("fallback_model") or "").strip()
+        if summary.get("limit_model") and fallback and (used or "").lower() != fallback.lower():
+            set_model_hold(summary["limit_model"], until=until, fallback=fallback)  # the next pass tries again on the fallback
+        else:
+            set_global_hold("usage_limit", until=until, detail="the Claude usage limit was reached")
     if gave_up:
         log(f"{spec.code}: giving up after {failures} runs in a row that did not finish; the engagement is held until: ~/Horus/autopilot on {spec.code}")
         notify(f"{spec.code}: Horus stopped after {failures} runs in a row that did not finish. See ~/Horus/autopilot status")
@@ -859,6 +880,19 @@ def set_global_hold(kind: str, *, until: Optional[datetime] = None, detail: str 
     if fresh:
         log(f"all engagements are on hold: {detail}" + (f" (until {_local(until)})" if until else ""))
         notify(("Horus cannot work unattended: " if kind == "signed_out" else "Horus is waiting: ") + detail + (f" (until {_local(until, '%H:%M')})" if until else ""))
+
+
+def set_model_hold(label: str, *, until: datetime, fallback: str) -> None:
+    """The main model's own limit was reached and Claude Code says another model may be used: runs use `fallback`
+    until it resets, instead of every engagement stopping. Tells the operator once."""
+    now = _now()
+    with global_txn() as g:
+        before = g.get("model_hold") or {}
+        fresh = not hold_active(before, now) or before.get("model") != label
+        g["model_hold"] = {"model": label, "fallback": fallback, "since": reader.iso(now) if fresh else before.get("since"), "until": reader.iso(until)}
+    if fresh:
+        log(f"the {label} limit was reached; runs use {fallback} until {_local(until)}")
+        notify(f"Horus works on {fallback} until {_local(until, '%a %H:%M')}: the {label} limit was reached")
 
 
 SIGN_IN_AGAIN = "the Claude sign-in has ended. Sign in again with: ~/Horus/intake login"
@@ -1200,7 +1234,7 @@ def pause(now: Optional[datetime] = None) -> None:
 def resume() -> None:
     """Lift the pause, and any hold for a missing sign-in or a usage limit, so the next pass looks again."""
     with global_txn() as g:
-        g["paused"], g["paused_at"], g["hold"] = False, None, None
+        g["paused"], g["paused_at"], g["hold"], g["model_hold"] = False, None, None, None
     log("resumed by the operator")
 
 
@@ -1431,6 +1465,9 @@ def render_status(settings, *, code: Optional[str] = None, now: Optional[datetim
     if hold_active(g["hold"], now) and g["hold"].get("kind") == "usage_limit":
         until = reader.parse_time(g["hold"].get("until"))
         out.append(f"           The Claude usage limit was reached; Horus waits until {_when(until, now)}")
+    elif hold_active(g.get("model_hold"), now):
+        mh = g["model_hold"]
+        out.append(f"           Runs use {mh.get('fallback')} until {_when(reader.parse_time(mh.get('until')), now)}: the {mh.get('model')} limit was reached")
     mail = _mail_state()
     left = unmatched(7, now)
     if mail.get("error"):

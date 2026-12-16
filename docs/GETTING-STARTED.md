@@ -471,6 +471,8 @@ Everything is saved in the engagement folder under `deliverables`. You can open 
 - **An email waits in your queue instead of going out.** Horus refuses to send on its own from a personal address. Make sure `~/Horus/configure` was given the Horus mailbox, then run `~/Horus/send` on the email, or `~/Horus/horus approvals`.
 - **Replies from clients are not picked up.** The mailbox must receive mail (Part A, step 3) and the watcher must be running (`~/Horus/autopilot status`, `~/Horus/intake status`). A client's email switches its engagement on by itself, unless you switched it off. `~/Horus/autopilot mail` shows mail it could not match.
 - **The autopilot says the sign-in expired.** Run `~/Horus/intake login`, then `~/Horus/autopilot resume`.
+- **The autopilot says a usage limit was reached.** If only the most capable model is over its limit, Horus carries on with Opus by itself, and `~/Horus/autopilot status` shows until when. If the limit covers every model, Horus waits for the reset. Extra usage bought in Claude's settings ends the wait sooner; then run `~/Horus/autopilot resume`.
+- **Keep the Mac on power.** The watcher keeps the Mac awake while it runs, but only on power. On battery the Mac can sleep, and Horus stops until it wakes.
 - **Horus works at night.** There are no quiet hours by default. To rest it at night, run `~/Horus/autopilot budget` and set the quiet hours to `22:00-07:00`; meetings are exempt.
 - **A meeting did not start.** Check that the tunnel is on and that `~/Horus/check` shows the voice settings as ready. Try `~/Horus/test-meeting`. As a last resort use the fallback provider (Part B).
 - **No Google Meet link was created.** Run `~/Horus/configure-calendar`; it checks the sign-in and says what is missing.

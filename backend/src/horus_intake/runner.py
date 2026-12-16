@@ -109,17 +109,27 @@ def ensure_shims(folder: Optional[Path] = None, python: Optional[str] = None) ->
 
 
 # ---- the command ------------------------------------------------------------------------------------------
-def build_command(claude_bin: str, *, max_turns: int, system_file: Path, allowed: list[str], denied: list[str], resume: Optional[str] = None) -> list[str]:
+def build_command(claude_bin: str, *, max_turns: int, system_file: Path, allowed: list[str], denied: list[str], resume: Optional[str] = None, model: Optional[str] = None) -> list[str]:
     cmd = [
         claude_bin, "-p", "--output-format", "stream-json", "--verbose", "--max-turns", str(max_turns),
         "--permission-mode", "acceptEdits", "--permission-prompts", "none", "--append-system-prompt-file", str(system_file),
-        "--allowedTools", *allowed,
     ]
+    if model:  # otherwise the account's default model
+        cmd += ["--model", model]
+    cmd += ["--allowedTools", *allowed]
     if denied:
         cmd += ["--disallowedTools", *denied]
     if resume:
         cmd += ["--resume", resume]
     return cmd
+
+
+def command_model(cmd: list[str]) -> Optional[str]:
+    """The --model a run was started with, or None for the account's default."""
+    for i, part in enumerate(cmd[:-1]):
+        if part == "--model":
+            return cmd[i + 1]
+    return None
 
 
 def claude_signed_in(claude_bin: str, timeout: float = 30.0) -> dict:
@@ -351,6 +361,8 @@ AUTH_MARKS = (
     "invalid api key", "oauth token has expired", "claude auth login",
 )
 LIMIT_RE = re.compile(r"usage limit|hit your limit|limit reached|out of extra usage|rate limit exceeded", re.I)
+# One model's own limit, which another model does not share: "You've hit your Fable limit · resets ... Switch to another model"
+MODEL_LIMIT_RE = re.compile(r"hit your ([A-Za-z][A-Za-z0-9 .\-]{0,30}?) limit\b[^\n]*?switch to another model", re.I)
 
 
 def summarise_run(log_path: Path) -> dict:
@@ -360,7 +372,7 @@ def summarise_run(log_path: Path) -> dict:
     summary = {
         "log": str(log_path), "result": "", "is_error": None, "subtype": None, "terminal_reason": None, "num_turns": None, "cost_usd": None,
         "duration_s": None, "session_id": None, "denials": [], "mcp_failed": [], "api_errors": [], "signed_out": False, "usage_limited": False,
-        "limit_resets_at": None, "events": 0, "has_result": False, "last_text": "", "activity": 0,
+        "limit_resets_at": None, "limit_type": None, "limit_model": None, "model": None, "events": 0, "has_result": False, "last_text": "", "activity": 0,
     }
     try:
         text = log_path.read_text(encoding="utf-8", errors="ignore")
@@ -385,6 +397,7 @@ def summarise_run(log_path: Path) -> dict:
         if event.get("session_id") and not summary["session_id"]:
             summary["session_id"] = event["session_id"]
         if kind == "system" and event.get("subtype") == "init":
+            summary["model"] = event.get("model") or summary["model"]
             summary["mcp_failed"] = [str(s.get("name")) for s in (event.get("mcp_servers") or []) if isinstance(s, dict) and s.get("status") == "failed"]
         elif kind == "system" and event.get("subtype") == "api_retry":
             if event.get("error"):
@@ -394,6 +407,7 @@ def summarise_run(log_path: Path) -> dict:
             if info.get("status") == "rejected":
                 summary["usage_limited"] = True
                 summary["limit_resets_at"] = info.get("resetsAt") or summary["limit_resets_at"]
+                summary["limit_type"] = info.get("rateLimitType") or summary["limit_type"]
         elif kind == "assistant":
             if not event.get("parent_tool_use_id"):
                 summary["activity"] += 1
@@ -429,6 +443,9 @@ def summarise_run(log_path: Path) -> dict:
         summary["signed_out"] = True
     if LIMIT_RE.search(failed_text):
         summary["usage_limited"] = True
+    own = MODEL_LIMIT_RE.search(failed_text)
+    if own:
+        summary["usage_limited"], summary["limit_model"] = True, own.group(1).strip()
     if not summary["result"] and err_text.strip():
         summary["result"] = err_text.strip()[-2000:]
     return summary

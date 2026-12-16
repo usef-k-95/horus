@@ -76,6 +76,8 @@ case "$cmd" in
     exit 0;;
   loop) # what the helper application runs in the background
     printf '%s intake watcher started (checks every %s seconds)\n' "$(stamp)" "$INTERVAL"
+    # Keep the Mac awake while the watcher runs, so Horus works through the night (on power only; the display may still sleep).
+    /usr/bin/caffeinate -i -s -w $$ >/dev/null 2>&1 &
     while :; do run pull --quiet; run autopilot tick --quiet; sleep "$INTERVAL"; done;;
   pull) run pull "$@";;
   pending) run pending;;
