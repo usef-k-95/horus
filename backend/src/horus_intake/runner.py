@@ -42,6 +42,10 @@ KEEP_ENV = (
 NEVER_ENV = ("UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV", "VIRTUAL_ENV_PROMPT", "PYTHONHOME", "PYTHONPATH")
 SYSTEM_PATH = ("/usr/bin", "/bin", "/usr/sbin", "/sbin")
 SHIM_COMMANDS = ("horus", "horus-mail", "horus-meet", "horus-render", "horus-calendar", "horus-voice", "horus-evidence")
+# How long Claude Code waits for a tool server to start (its default is 30 seconds). The state server has taken from
+# under a second to over 30 when the Mac was busy (the watcher is a background job, which macOS throttles), and a run
+# whose state server missed the limit could not work at all. The operator may pass another value in MCP_TIMEOUT.
+MCP_START_TIMEOUT_MS = "120000"
 
 
 def clean_path(value: Optional[str], base: Optional[Mapping[str, str]] = None) -> str:
@@ -68,6 +72,7 @@ def child_env(base: Optional[Mapping[str, str]] = None, *, workspace: Optional[P
     env.setdefault("LANG", "en_US.UTF-8")
     env["PYTHONUTF8"] = "1"
     env["DISABLE_AUTOUPDATER"] = "1"
+    env.setdefault("MCP_TIMEOUT", MCP_START_TIMEOUT_MS)
     if workspace is not None:
         env["HORUS_WORKSPACE"] = str(workspace)
         env["HORUS_UNATTENDED"] = "1"

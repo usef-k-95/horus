@@ -796,7 +796,8 @@ def finish_run(spec: runner.RunSpec, run: dict, note: str = "") -> dict:
         elif outcome == "stopped":
             state["hold"] = {"kind": "operator_stop", "since": reader.iso(now), "reason": "you stopped the run"}
         mark = _mark(ck.next) if ck else None
-        if spec.reason == "continue" and outcome not in ("signed_out", "usage_limit", "stopped", "preempted"):
+        # A run whose tools did not start did no work: the failure backoff retries it, and it says nothing about the work.
+        if spec.reason == "continue" and outcome not in ("signed_out", "usage_limit", "stopped", "preempted", "tools_failed"):
             progressed = wrote and mark != state.get("next_mark")
             state["continue_streak"] = 0 if progressed else int(state.get("continue_streak") or 0) + 1
             streak_hit = state["continue_streak"] == int(cfg["no_progress_limit"])

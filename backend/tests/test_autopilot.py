@@ -33,7 +33,12 @@ FAKE_CLAUDE = textwrap.dedent(
     mode_file = os.path.join(home, "fake-mode.json")
     mode = json.load(open(mode_file)) if os.path.exists(mode_file) else {{}}
     sid = "sess-%d" % n
-    print(json.dumps({{"type": "system", "subtype": "init", "session_id": sid, "mcp_servers": []}}))
+    servers = [{{"name": "plugin:horus:horus-state", "status": "failed"}}] if mode.get("tools_fail") else []
+    print(json.dumps({{"type": "system", "subtype": "init", "session_id": sid, "mcp_servers": servers}}), flush=True)
+    if mode.get("tools_fail"):
+        import time
+        time.sleep(20)  # the runner sees the state server failed and stops the session
+        sys.exit(0)
     model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
     if mode.get("limit") and (mode.get("limit_spares") is None or model != mode.get("limit_spares")):
         print(json.dumps({{"type": "rate_limit_event", "rate_limit_info": {{"status": "rejected", "resetsAt": mode.get("resets_at"), "rateLimitType": "seven_day_overage_included"}}}}))
@@ -410,6 +415,24 @@ def test_one_run_per_engagement(home):
 
 
 # ---- failure, retry, give up --------------------------------------------------------------------------------------
+def test_a_run_whose_tools_did_not_start_is_retried_and_does_not_count_as_stuck(home, monkeypatch):
+    told = []
+    monkeypatch.setattr(autopilot, "notify", lambda text: told.append(text))
+    folder = make(home)
+    checkpoint(folder, done=["x"], next=["more"])
+    autopilot.enable(folder)
+    set_mode(tools_fail=True)
+    now = datetime.now(UTC)
+    assert len(tick(home, now=now)["started"]) == 1
+    st = autopilot.load_state(folder)
+    assert st["last_run"]["outcome"] == "tools_failed" and st["failures"] == 1 and st["continue_streak"] == 0 and not st["hold"]
+    assert any("tools did not start" in t for t in told)
+    assert len(tick(home, now=now + timedelta(minutes=25))["started"]) == 1  # retried, not stopped as stuck
+    st = autopilot.load_state(folder)
+    assert st["failures"] == 2 and st["continue_streak"] == 0 and not st["hold"]
+    assert "did not move" not in decide(folder, now=now + timedelta(minutes=50)).headline
+
+
 def test_failed_runs_are_retried_with_backoff_then_given_up(home, monkeypatch):
     told = []
     monkeypatch.setattr(autopilot, "notify", lambda text: told.append(text))
@@ -552,6 +575,13 @@ def test_child_environment_is_scrubbed(monkeypatch):
     base["MY_PROXY_NAME"] = "ok"
     env = runner.child_env(base)
     assert "UV_PROJECT_ENVIRONMENT" not in env and "VIRTUAL_ENV" not in env and env["MY_PROXY_NAME"] == "ok"
+
+
+def test_the_tool_servers_get_two_minutes_to_start():
+    env = runner.child_env({"HOME": "/Users/x", "PATH": "/usr/bin"})
+    assert env["MCP_TIMEOUT"] == runner.MCP_START_TIMEOUT_MS == "120000"
+    env = runner.child_env({"HOME": "/Users/x", "PATH": "/usr/bin", "MCP_TIMEOUT": "90000", "HORUS_AUTOPILOT_PASS_ENV": "MCP_TIMEOUT"})
+    assert env["MCP_TIMEOUT"] == "90000"  # the operator's own value
 
 
 def test_the_spawned_claude_never_sees_the_virtual_environment(home, monkeypatch):
